@@ -3,6 +3,7 @@
 [![tests](https://github.com/arhammeister/plainmetrics/actions/workflows/tests.yml/badge.svg)](https://github.com/arhammeister/plainmetrics/actions/workflows/tests.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/arhammeister/plainmetrics/badge)](https://securityscorecards.dev/viewer/?uri=github.com/arhammeister/plainmetrics)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/thesis_guide_en.ipynb)
 
 Econometrics tests that explain their results in plain English.
 
@@ -64,6 +65,17 @@ Next step: Refit with robust standard errors, for example
 ```
 
 (Guide links hidden here with `pm.set_options(show_guide_links=False)`.)
+
+## Try it in your browser
+
+Two ready-to-run Google Colab notebooks walk a student through a thesis
+regression on their own CSV or Excel file: upload the data, run the
+regression, run the classic assumption checks in one call, read each
+verdict and next step, try the usual fixes, draw the plots and save the
+results to Excel. Nothing needs installing.
+
+- Bahasa Indonesia: [Panduan skripsi](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/panduan_skripsi_id.ipynb)
+- English: [Thesis guide](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/thesis_guide_en.ipynb)
 
 ## Install
 
