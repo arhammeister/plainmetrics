@@ -12,6 +12,11 @@ For the panel data example you also need linearmodels:
 pip install "plainmetrics[panel]"
 ```
 
+No Python on your computer? Open the
+[Colab notebook in Bahasa Indonesia](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/panduan_skripsi_id.ipynb)
+or [in English](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/thesis_guide_en.ipynb)
+and run it in your browser.
+
 ## Check a regression
 
 Fit a model with statsmodels as usual, then pass it to `diagnose`:

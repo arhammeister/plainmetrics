@@ -69,6 +69,14 @@ plain English. Everything from 0.1.0 works as before.
 - `suggest()` now points to `explain()` for any fitted model and to the
   Bayesian checks for posterior samples.
 
+**Notebooks for students**
+
+- Two Google Colab notebooks in `notebooks/`, in Bahasa Indonesia and
+  English, for a thesis regression on the student's own CSV or Excel file:
+  upload, regression table in plain words, classic assumption checks,
+  common fixes, plots, write-up and an Excel export. They pin the version
+  released on PyPI, and a test runs every cell.
+
 **Project and release standards**
 
 - Releases now carry SLSA build provenance (GitHub artifact attestations),
