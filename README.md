@@ -25,7 +25,7 @@ model = smf.ols("foodexp ~ income", data=data).fit()
 report = pm.diagnose(model)
 
 print(report.summary())
-print(report[0])          # full explanation of the first test
+print(report[0])  # full explanation of the first test
 ```
 
 ```text
@@ -91,11 +91,11 @@ fields give you the raw numbers.
 
 ```python
 r = pm.adf(df["price"])
-r.problem      # True, False, or None when unclear
-r.p_value      # the raw number, for example 0.41
-r.verdict      # "The series looks like it wanders (unit root not ruled out, ...)"
-r.next_step    # "Use the change in the series instead, ..."
-r.to_dict()    # everything, ready for JSON or a table
+r.problem  # True, False, or None when unclear
+r.p_value  # the raw number, for example 0.41
+r.verdict  # "The series looks like it wanders (unit root not ruled out, ...)"
+r.next_step  # "Use the change in the series instead, ..."
+r.to_dict()  # everything, ready for JSON or a table
 ```
 
 `diagnose()` and `stationarity()` return a `Report`, which holds several

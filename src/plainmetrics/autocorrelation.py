@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from statsmodels.stats.diagnostic import acorr_breusch_godfrey
 from statsmodels.stats.stattools import durbin_watson as _sm_dw
 
@@ -74,19 +72,14 @@ def durbin_watson(model) -> Result:
         )
     if problem:
         meaning = _MEANING_PROBLEM
-        next_step = (
-            "Confirm with breusch_godfrey(model), which gives a p-value. "
-            + _NEXT_PROBLEM
-        )
+        next_step = "Confirm with breusch_godfrey(model), which gives a p-value. " + _NEXT_PROBLEM
     else:
         meaning = (
             "By the usual rule of thumb, each error does not seem tied to the "
             "one before it. Durbin-Watson only looks one step back, so it can "
             "miss longer patterns."
         )
-        next_step = (
-            "For a formal p-value and longer lags, run breusch_godfrey(model)."
-        )
+        next_step = "For a formal p-value and longer lags, run breusch_godfrey(model)."
     return Result(
         test="Durbin-Watson statistic (autocorrelation)",
         checks=_CHECKS,
@@ -103,7 +96,7 @@ def durbin_watson(model) -> Result:
     )
 
 
-def breusch_godfrey(model, nlags: Optional[int] = None, alpha: float = 0.05) -> Result:
+def breusch_godfrey(model, nlags: int | None = None, alpha: float = 0.05) -> Result:
     """Breusch-Godfrey test for autocorrelation up to ``nlags`` periods back.
 
     Parameters

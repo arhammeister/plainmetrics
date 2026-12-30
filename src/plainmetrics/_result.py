@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import textwrap
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from . import _config
 
@@ -13,7 +13,7 @@ WIDTH = 78
 _MARKS = {True: "[!!]", False: "[ok]", None: "[??]"}
 
 
-def format_number(x: Optional[float], digits: int = 3) -> str:
+def format_number(x: float | None, digits: int = 3) -> str:
     """Format a number for people, not machines."""
     if x is None:
         return "n/a"
@@ -32,7 +32,7 @@ def format_number(x: Optional[float], digits: int = 3) -> str:
     return f"{x:.{digits}f}"
 
 
-def format_p(p: Optional[float]) -> str:
+def format_p(p: float | None) -> str:
     """Format a p-value the way it is usually reported."""
     if p is None:
         return "n/a"
@@ -44,7 +44,7 @@ def format_p(p: Optional[float]) -> str:
     return f"{p:.3f}"
 
 
-def p_phrase(p: Optional[float]) -> str:
+def p_phrase(p: float | None) -> str:
     """Write a p-value inside a sentence: "p = 0.034" or "p < 0.001"."""
     text = format_p(p)
     return f"p {text}" if text.startswith("<") else f"p = {text}"
@@ -96,15 +96,15 @@ class Result:
 
     test: str
     checks: str
-    statistic: Optional[float]
-    p_value: Optional[float]
-    alpha: Optional[float]
-    problem: Optional[bool]
+    statistic: float | None
+    p_value: float | None
+    alpha: float | None
+    problem: bool | None
     verdict: str
     meaning: str
     next_step: str
-    guide: Optional[Dict[str, str]] = None
-    details: Dict[str, Any] = field(default_factory=dict)
+    guide: dict[str, str] | None = None
+    details: dict[str, Any] = field(default_factory=dict)
     statistic_name: str = "statistic"
 
     def __post_init__(self):
@@ -144,12 +144,10 @@ class Result:
             _wrap("Next step", self.next_step),
         ]
         if self.guide and _config.show_guide_links:
-            lines.append(
-                _wrap("Longer guide", f"{self.guide['title']}: {self.guide['url']}")
-            )
+            lines.append(_wrap("Longer guide", f"{self.guide['title']}: {self.guide['url']}"))
         return "\n".join(lines)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Return the result as a plain dictionary (handy for tables or JSON)."""
         return {
             "test": self.test,
@@ -175,16 +173,16 @@ class Report:
     """A group of results, for example from :func:`plainmetrics.diagnose`."""
 
     title: str
-    results: List[Result]
-    notes: List[str] = field(default_factory=list)
+    results: list[Result]
+    notes: list[str] = field(default_factory=list)
 
     @property
-    def problems(self) -> List[Result]:
+    def problems(self) -> list[Result]:
         """Results that point to a problem."""
         return [r for r in self.results if r.problem is True]
 
     @property
-    def unclear(self) -> List[Result]:
+    def unclear(self) -> list[Result]:
         """Results that could not give a clear answer."""
         return [r for r in self.results if r.problem is None]
 

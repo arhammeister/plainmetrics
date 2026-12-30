@@ -12,6 +12,7 @@ explanation layer on top.
 
 ```python
 import plainmetrics as pm
+
 print(pm.diagnose(model))
 ```
 

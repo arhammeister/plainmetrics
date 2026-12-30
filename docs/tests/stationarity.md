@@ -3,7 +3,7 @@
 ```python
 pm.adf(series, trend="c", alpha=0.05, maxlag=None)
 pm.kpss(series, trend="c", alpha=0.05)
-pm.stationarity(series, trend="c", alpha=0.05)   # both together
+pm.stationarity(series, trend="c", alpha=0.05)  # both together
 ```
 
 **Question:** does the series wander with no fixed level (a unit root), or

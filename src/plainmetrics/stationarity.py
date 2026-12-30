@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import warnings
-from typing import Optional
 
-from statsmodels.tsa.stattools import adfuller, kpss as _sm_kpss
+from statsmodels.tsa.stattools import adfuller
+from statsmodels.tsa.stattools import kpss as _sm_kpss
 
 from ._compat import as_series, call_tuple, check_alpha
 from ._result import Report, Result, p_phrase
@@ -44,7 +44,7 @@ def _check_trend(trend: str) -> str:
     return trend
 
 
-def adf(series, trend: str = "c", alpha: float = 0.05, maxlag: Optional[int] = None) -> Result:
+def adf(series, trend: str = "c", alpha: float = 0.05, maxlag: int | None = None) -> Result:
     """Augmented Dickey-Fuller (ADF) unit root test.
 
     Parameters
@@ -75,10 +75,7 @@ def adf(series, trend: str = "c", alpha: float = 0.05, maxlag: Optional[int] = N
     stationary = p < alpha
     around = _TRENDS[trend]
     if stationary:
-        verdict = (
-            f"The series looks stationary around {around} ({p_phrase(p)}, "
-            f"below {alpha:g})."
-        )
+        verdict = f"The series looks stationary around {around} ({p_phrase(p)}, below {alpha:g})."
         meaning = _MEANING_STEADY
         next_step = (
             "You can use the series in levels. To double-check, run kpss() on "
@@ -86,8 +83,7 @@ def adf(series, trend: str = "c", alpha: float = 0.05, maxlag: Optional[int] = N
         )
     else:
         verdict = (
-            f"The series looks like it wanders (unit root not ruled out, "
-            f"{p_phrase(p)}, not below {alpha:g})."
+            f"The series looks like it wanders (unit root not ruled out, {p_phrase(p)}, not below {alpha:g})."
         )
         meaning = _MEANING_WANDERS
         next_step = _NEXT_WANDERS
@@ -150,17 +146,11 @@ def kpss(series, trend: str = "c", alpha: float = 0.05) -> Result:
     wanders = p < alpha
     around = _TRENDS[trend]
     if wanders:
-        verdict = (
-            f"The series does not look stationary around {around} "
-            f"({p_text}, below {alpha:g})."
-        )
+        verdict = f"The series does not look stationary around {around} ({p_text}, below {alpha:g})."
         meaning = _MEANING_WANDERS
         next_step = _NEXT_WANDERS
     else:
-        verdict = (
-            f"No clear evidence against stationarity around {around} "
-            f"({p_text}, not below {alpha:g})."
-        )
+        verdict = f"No clear evidence against stationarity around {around} ({p_text}, not below {alpha:g})."
         meaning = _MEANING_STEADY
         next_step = "Run adf() on the series too; the two tests together give a firmer answer."
     return Result(

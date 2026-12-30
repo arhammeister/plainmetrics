@@ -1,4 +1,3 @@
-import numpy as np
 import pandas as pd
 import pytest
 import statsmodels.api as sm
@@ -9,8 +8,8 @@ from statsmodels.stats.stattools import durbin_watson, jarque_bera
 import plainmetrics as pm
 from plainmetrics._compat import call_tuple
 
-
 # --- numbers match statsmodels exactly -------------------------------------
+
 
 def test_breusch_pagan_matches_statsmodels(het_model):
     lm, p, _, _ = het_breuschpagan(het_model.resid, het_model.model.exog)
@@ -53,6 +52,7 @@ def test_reset_matches_statsmodels(clean_model):
 
 
 # --- verdicts on data with known answers -----------------------------------
+
 
 def test_heteroskedasticity_found(het_model):
     assert pm.breusch_pagan(het_model).problem is True
@@ -148,6 +148,7 @@ def test_vif_needs_two_predictors(het_model):
 
 
 # --- diagnose ---------------------------------------------------------------
+
 
 def test_diagnose_cross_section(het_model):
     rep = pm.diagnose(het_model)

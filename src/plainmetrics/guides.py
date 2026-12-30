@@ -7,11 +7,9 @@ team. They are optional reading. The package works fully without them, and
 
 from __future__ import annotations
 
-from typing import Dict, Optional
-
 _BASE = "https://arhamster74.gumroad.com/l/"
 
-GUIDES: Dict[str, Dict[str, str]] = {
+GUIDES: dict[str, dict[str, str]] = {
     "normality": {"title": "Guide #6, Normality Tests", "url": _BASE + "pjvxdf"},
     "regression": {"title": "Guide #8, Multiple Linear Regression", "url": _BASE + "fagsuu"},
     "functional_form": {"title": "Guide #16, Ramsey RESET Test", "url": _BASE + "cvjadi"},
@@ -33,7 +31,7 @@ GUIDES: Dict[str, Dict[str, str]] = {
 }
 
 
-def guide_for(topic: str) -> Optional[Dict[str, str]]:
+def guide_for(topic: str) -> dict[str, str] | None:
     """Return the guide for a topic, or ``None`` if there is none."""
     g = GUIDES.get(topic)
     return dict(g) if g else None

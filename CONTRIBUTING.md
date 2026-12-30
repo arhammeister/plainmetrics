@@ -23,8 +23,9 @@ git clone https://github.com/arhammeister/plainmetrics
 cd plainmetrics
 python -m venv .venv
 source .venv/bin/activate          # on Windows: .venv\Scripts\activate
-pip install -e ".[test]"
+pip install -e ".[dev]"
 pytest
+ruff check .
 ```
 
 ## Adding a test
@@ -42,6 +43,20 @@ pytest
    - one on data where the right answer is known (a problem built in, and
      none built in), with a fixed random seed
 6. Add a docs page under `docs/tests/` and a line to the table in README.md.
+
+## Test policy
+
+Every new feature or test function comes with automated tests, and a pull
+request is not merged until they pass in CI. For a new statistical test we
+ask for at least:
+
+- a test that the statistic and p-value match statsmodels, scipy or a hand
+  calculation, and
+- a test on data with a known answer (a problem built in, and none built
+  in), using a fixed random seed.
+
+Bug fixes come with a test that fails before the fix and passes after it.
+Code must pass `ruff check .` and `ruff format --check .`.
 
 ## Writing rules for explanations
 

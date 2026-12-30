@@ -18,6 +18,7 @@ comparison.
 
 ```python
 from linearmodels import PanelOLS, RandomEffects
+
 fixed = PanelOLS.from_formula("y ~ 1 + x + EntityEffects", df).fit()
 random = RandomEffects.from_formula("y ~ 1 + x", df).fit()
 print(pm.hausman(fixed, random))

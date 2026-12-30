@@ -25,8 +25,8 @@ data = sm.datasets.engel.load_pandas().data
 model = smf.ols("foodexp ~ income", data=data).fit()
 
 report = pm.diagnose(model)
-print(report.summary())   # one line per test
-print(report)             # summary plus every full explanation
+print(report.summary())  # one line per test
+print(report)  # summary plus every full explanation
 ```
 
 If your rows are in time order (months, quarters, years), say so, and the

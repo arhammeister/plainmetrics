@@ -42,10 +42,7 @@ def _build(name, stat, p, alpha, extra):
             f"below {alpha:g}). This is heteroskedasticity."
         )
     else:
-        verdict = (
-            f"No clear sign that the spread of the errors changes "
-            f"({p_phrase(p)}, not below {alpha:g})."
-        )
+        verdict = f"No clear sign that the spread of the errors changes ({p_phrase(p)}, not below {alpha:g})."
     return Result(
         test=name,
         checks=_CHECKS,

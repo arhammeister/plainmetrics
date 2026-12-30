@@ -15,7 +15,7 @@ model = smf.ols("TOTEMP ~ GNPDEFL + GNP + UNEMP + ARMED + POP + YEAR", data=data
 # The rows are years, so the autocorrelation checks make sense here.
 report = pm.diagnose(model, time_series=True)
 
-print(report.summary())      # one line per test
+print(report.summary())  # one line per test
 print()
 for result in report.problems:  # full explanation, problems only
     print(result)

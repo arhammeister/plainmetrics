@@ -32,6 +32,7 @@ dependencies = [
 [project.optional-dependencies]
 panel = ["linearmodels>=4.27"]
 test = ["pytest>=7", "linearmodels>=4.27"]
+dev = ["pytest>=7", "linearmodels>=4.27", "ruff>=0.6", "build", "twine"]
 docs = ["mkdocs>=1.5", "mkdocs-material>=9"]
 
 [project.urls]
@@ -49,3 +50,15 @@ include = ["src", "tests", "docs", "examples", "README.md", "LICENSE", "CHANGELO
 testpaths = ["tests"]
 addopts = "-ra"
 filterwarnings = ["error::FutureWarning:plainmetrics"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+"examples/*" = ["S101"]

@@ -31,7 +31,11 @@ def _params_cov(res):
         if cov_fn is None:
             raise TypeError("Could not find the covariance matrix (.cov or .cov_params()).")
         cov = cov_fn()
-    cov = pd.DataFrame(cov, index=params.index, columns=params.index) if not isinstance(cov, pd.DataFrame) else cov
+    cov = (
+        pd.DataFrame(cov, index=params.index, columns=params.index)
+        if not isinstance(cov, pd.DataFrame)
+        else cov
+    )
     return params, cov
 
 
@@ -65,8 +69,7 @@ def hausman(fixed, random, alpha: float = 0.05) -> Result:
     common = [n for n in b_fe.index if n in b_re.index and str(n) not in _CONST_NAMES]
     if not common:
         raise ValueError(
-            "The two models share no coefficients apart from the constant. "
-            "Use the same predictors in both."
+            "The two models share no coefficients apart from the constant. Use the same predictors in both."
         )
     diff = (b_fe[common] - b_re[common]).to_numpy(dtype=float)
     v_diff = (v_fe.loc[common, common] - v_re.loc[common, common]).to_numpy(dtype=float)
@@ -111,8 +114,7 @@ def hausman(fixed, random, alpha: float = 0.05) -> Result:
             "precision, and keeps variables that do not change over time."
         )
         next_step = (
-            "You can report random effects. Show the fixed effects results "
-            "alongside as a robustness check."
+            "You can report random effects. Show the fixed effects results alongside as a robustness check."
         )
     if notes:
         meaning += " " + " ".join(notes)

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from ._compat import check_alpha, get_fitted
 from ._result import Report
 from .autocorrelation import breusch_godfrey, durbin_watson
@@ -13,7 +11,7 @@ from .normality import jarque_bera
 from .specification import reset
 
 
-def diagnose(model, time_series: bool = False, alpha: float = 0.05, nlags: Optional[int] = None) -> Report:
+def diagnose(model, time_series: bool = False, alpha: float = 0.05, nlags: int | None = None) -> Report:
     """Run the standard regression checks and explain each one.
 
     Runs Breusch-Pagan and White (uneven spread), Jarque-Bera (bell shape),

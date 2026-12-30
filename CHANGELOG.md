@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Security policy, pull request template and issue template settings.
+- Test policy written into CONTRIBUTING.md.
+- Code is checked with ruff in CI; CodeQL and OpenSSF Scorecard workflows
+  run once the repository is public.
+- GitHub Actions are pinned to exact versions, and Dependabot keeps them and
+  the Python dependencies up to date.
+
 ## 0.1.0 (unreleased)
 
 First release.

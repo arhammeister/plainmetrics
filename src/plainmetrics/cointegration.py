@@ -47,7 +47,9 @@ def engle_granger(y, x, trend: str = "c", alpha: float = 0.05) -> Result:
     alpha = check_alpha(alpha)
     if trend not in _EG_TRENDS:
         raise ValueError("trend must be 'c', 'ct' or 'n'.")
-    data = pd.concat([pd.Series(np.asarray(y, dtype=float).ravel()), pd.DataFrame(np.asarray(x, dtype=float))], axis=1).dropna()
+    data = pd.concat(
+        [pd.Series(np.asarray(y, dtype=float).ravel()), pd.DataFrame(np.asarray(x, dtype=float))], axis=1
+    ).dropna()
     if len(data) < 20:
         raise ValueError("Cointegration tests need at least 20 complete observations.")
     yv = data.iloc[:, 0].to_numpy()
@@ -59,8 +61,7 @@ def engle_granger(y, x, trend: str = "c", alpha: float = 0.05) -> Result:
     tied = p < alpha
     if tied:
         verdict = (
-            f"The series are cointegrated: they keep a stable long-run link "
-            f"({p_phrase(p)}, below {alpha:g})."
+            f"The series are cointegrated: they keep a stable long-run link ({p_phrase(p)}, below {alpha:g})."
         )
         meaning = (
             "Even though each series wanders, the gap between them keeps closing "
@@ -73,13 +74,9 @@ def engle_granger(y, x, trend: str = "c", alpha: float = 0.05) -> Result:
             "than two series."
         )
     else:
-        verdict = (
-            f"No clear long-run link between the series ({p_phrase(p)}, "
-            f"not below {alpha:g})."
-        )
+        verdict = f"No clear long-run link between the series ({p_phrase(p)}, not below {alpha:g})."
         meaning = (
-            "A regression of these series in levels may show a link that is not "
-            "real (a spurious regression)."
+            "A regression of these series in levels may show a link that is not real (a spurious regression)."
         )
         next_step = (
             "Work with the changes (differences) of the series instead. If you "
@@ -159,7 +156,7 @@ def johansen(data, det_order: int = 0, k_ar_diff: int = 1, alpha: float = 0.05) 
 
     def _rank(stats, cvs):
         r = 0
-        for s, c in zip(stats, cvs):
+        for s, c in zip(stats, cvs, strict=True):
             if s > c:
                 r += 1
             else:
@@ -180,10 +177,7 @@ def johansen(data, det_order: int = 0, k_ar_diff: int = 1, alpha: float = 0.05) 
         problem = True
     elif rank < n_series:
         link_word = "link" if rank == 1 else "links"
-        verdict = (
-            f"{rank} long-run {link_word} found among the {n_series} series "
-            f"(trace test, {level})."
-        )
+        verdict = f"{rank} long-run {link_word} found among the {n_series} series (trace test, {level})."
         meaning = (
             f"The series wander, but {rank} combination(s) of them stay steady, "
             "so they are tied together in the long run."
@@ -203,8 +197,7 @@ def johansen(data, det_order: int = 0, k_ar_diff: int = 1, alpha: float = 0.05) 
         problem = None
     if rank_me != rank:
         meaning += (
-            f" The maximum eigenvalue test gives {rank_me} instead, so treat the "
-            "exact number with some care."
+            f" The maximum eigenvalue test gives {rank_me} instead, so treat the exact number with some care."
         )
     return Result(
         test="Johansen test (cointegration)",
@@ -230,7 +223,7 @@ def johansen(data, det_order: int = 0, k_ar_diff: int = 1, alpha: float = 0.05) 
             "columns": [str(c) for c in df.columns],
             "trace_vs_critical": [
                 f"r <= {i}: {format_number(s)} vs {format_number(c)}"
-                for i, (s, c) in enumerate(zip(trace, trace_cv))
+                for i, (s, c) in enumerate(zip(trace, trace_cv, strict=True))
             ],
         },
     )

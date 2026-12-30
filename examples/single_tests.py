@@ -16,7 +16,7 @@ df = pd.DataFrame({"x": x, "y": 3 + 2 * x + rng.normal(scale=x)})  # spread grow
 model = smf.ols("y ~ x", data=df).fit()
 
 result = pm.breusch_pagan(model)
-print(result)          # plain-English explanation
+print(result)  # plain-English explanation
 print()
 print(result.problem)  # True: uneven spread found
 print(result.p_value)  # the raw number, for your own tables

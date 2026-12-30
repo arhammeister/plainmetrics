@@ -37,7 +37,15 @@ def test_format_number():
 
 def test_explain_contains_all_parts():
     text = str(_r())
-    for part in ["[!!] Demo test", "Checks:", "Numbers:", "Verdict:", "What it means:", "Next step:", "Longer guide:"]:
+    for part in [
+        "[!!] Demo test",
+        "Checks:",
+        "Numbers:",
+        "Verdict:",
+        "What it means:",
+        "Next step:",
+        "Longer guide:",
+    ]:
         assert part in text
     assert all(len(line) <= 78 for line in text.splitlines())
 
