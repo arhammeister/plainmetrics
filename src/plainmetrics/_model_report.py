@@ -118,7 +118,9 @@ class ModelReport(Report):
                 lines.append(_fill(f"- {c.sentence}"))
             lines.append("")
         if self.reading:
-            lines.append(textwrap.fill(f"How to read them: {self.reading}", width=WIDTH, subsequent_indent="  "))
+            lines.append(
+                textwrap.fill(f"How to read them: {self.reading}", width=WIDTH, subsequent_indent="  ")
+            )
             lines.append("")
         if self.fit:
             lines.append("How well it fits:")
