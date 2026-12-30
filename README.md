@@ -71,6 +71,8 @@ Next step: Refit with robust standard errors, for example
 pip install plainmetrics            # core
 pip install "plainmetrics[panel]"   # adds linearmodels for panel and IV examples
 pip install "plainmetrics[plots]"   # adds matplotlib for pm.plot()
+pip install "plainmetrics[bayes]"   # adds ArviZ for Bayesian leave-one-out checks
+pip install "plainmetrics[all]"     # everything above
 ```
 
 Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or newer.
@@ -94,6 +96,47 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Does the past of x help predict y? | `granger(y, x)` | Granger causality |
 | Are my instruments strong and valid? Was IV needed? | `diagnose_iv(result)` | First-stage F, Sargan, Wu-Hausman |
 | Which checks fit my data? | `suggest(obj)` | |
+| **What does my whole model say, and is it sound?** | `explain(model)` | reads 15 kinds of model, frequentist and Bayesian (new in 0.2.0) |
+| Do predicted probabilities match outcomes? (logit, probit) | `hosmer_lemeshow(model)` | Hosmer-Lemeshow |
+| Is a yes/no model's form right? | `link_test(model)` | Pregibon link test |
+| How well does it tell yes from no? | `classification(model)` | AUC, accuracy, sensitivity, specificity |
+| Does a predictor predict the outcome perfectly? | `separation(model)` | separation check |
+| Do counts vary more than Poisson allows? Too many zeros? | `overdispersion(model)`, `excess_zeros(model)` | Cameron-Trivedi, zero-inflation score test |
+| Do a few rows steer the results? | `influence(model)` | Cook's distance |
+| Do fixed effects matter, or would pooled OLS do? | `poolability(fixed)` | F test for fixed effects |
+| Is it bell-shaped, by every common test? | `normality_tests(x)`, `anderson_darling`, `lilliefors`, `dagostino`, `shapiro_francia` | six normality tests with one overall verdict |
+| Did my Bayesian sampler work? Does the model fit? | `bayes.diagnose(idata)` | R-hat, ESS, divergences, E-BFMI, tree depth, posterior predictive check, PSIS-LOO |
+
+## Explain a whole model
+
+New in 0.2.0: `pm.explain()` reads any common regression and says what it
+means. Here it is on the Spector and Mazzeo (1980) data that ships with
+statsmodels: did a new teaching method (PSI) raise the chance of a better
+grade?
+
+```python
+spector = sm.datasets.spector.load_pandas().data
+model = smf.logit("GRADE ~ GPA + TUCE + PSI", data=spector).fit()
+print(pm.explain(model).summary())
+```
+
+Each coefficient comes back as a sentence on a scale people can picture,
+for example (from the output):
+
+```text
+- PSI: going from 0 to 1 multiplies the odds that GRADE is 1 by 10.791,
+  that is 979.1% higher, holding the other predictors fixed (95%
+  confidence interval 1.339 to 86.938). On average that makes GRADE = 1
+  about 35.8 percentage points more likely. The evidence that it is not
+  zero is clear (p = 0.025).
+```
+
+followed by the fit and the checks that suit a logit model (separation,
+Hosmer-Lemeshow, link test, AUC). It works the same way for OLS, WLS,
+probit, Poisson, negative binomial, GLM, quantile, robust and penalised
+regression, panel and IV models from linearmodels, and Bayesian models
+from PyMC or Bambi. See [docs/explain.md](docs/explain.md) and
+[docs/bayes.md](docs/bayes.md).
 
 ## More ways to see the results
 

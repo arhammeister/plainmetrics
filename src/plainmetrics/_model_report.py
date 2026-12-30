@@ -132,6 +132,11 @@ class ModelReport(Report):
         """The reading of the model, then one line per check."""
         if not self.results and not self.notes:
             return self.reading_text()
+        if not self.results:
+            notes = "\n".join(
+                textwrap.fill(f"Note: {n}", width=WIDTH, subsequent_indent="      ") for n in self.notes
+            )
+            return self.reading_text() + "\n\n" + "-" * WIDTH + "\n" + notes
         return self.reading_text() + "\n\n" + "-" * WIDTH + "\n" + super().summary(language)
 
     def coefficients_frame(self):

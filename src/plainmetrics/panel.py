@@ -134,3 +134,87 @@ def hausman(fixed, random, alpha: float = 0.05) -> Result:
         outcome=("problem" if use_fe else "ok"),
         params={"p": p_phrase(p), "alpha": f"{alpha:g}", "pd_warning": bool(notes)},
     )
+
+
+def poolability(fixed, alpha: float = 0.05) -> Result:
+    """F test for fixed effects: do the units really differ?
+
+    Tests whether the entity (and time) effects in a fixed effects model are
+    all zero. If they are, one pooled OLS regression would do.
+
+    Parameters
+    ----------
+    fixed : linearmodels PanelOLS result with entity or time effects
+        For example ``PanelOLS.from_formula('y ~ x + EntityEffects', df).fit()``.
+    alpha : float, default 0.05
+
+    Returns
+    -------
+    Result
+
+    Notes
+    -----
+    Reads linearmodels' ``f_pooled`` statistic. Its null hypothesis is that
+    all the effects are zero (pooled OLS is fine). It is computed with the
+    usual, non-robust variance.
+    """
+    alpha = check_alpha(alpha)
+    test = getattr(fixed, "f_pooled", None)
+    if test is None or not hasattr(test, "stat"):
+        raise TypeError(
+            "Expected a linearmodels PanelOLS result with entity or time effects, for example "
+            "PanelOLS.from_formula('y ~ x + EntityEffects', df).fit()."
+        )
+    stat = float(test.stat)
+    p = float(test.pval)
+    df_num = int(test.df)
+    df_den = getattr(test, "df_denom", None)
+    df_den = None if df_den is None else int(df_den)
+    effects = []
+    model = getattr(fixed, "model", None)
+    if getattr(model, "entity_effects", False):
+        effects.append("unit")
+    if getattr(model, "time_effects", False):
+        effects.append("period")
+    what = " and ".join(effects) or "fixed"
+    problem = p < alpha
+    if problem:
+        verdict = (
+            f"The {what} effects matter: the units differ in ways the predictors do not capture "
+            f"({p_phrase(p)}, below {alpha:g})."
+        )
+        meaning = (
+            "A single pooled regression would ignore these differences and could mix them into your "
+            "coefficients. The fixed effects model is preferred over pooled OLS."
+        )
+        next_step = (
+            "Keep the fixed effects. To choose between fixed and random effects, run "
+            "pm.hausman(fixed, random)."
+        )
+    else:
+        verdict = f"No clear sign that the {what} effects matter ({p_phrase(p)}, not below {alpha:g})."
+        meaning = (
+            "The units do not differ much once the predictors are in the model, so a pooled OLS "
+            "regression gives similar answers with more precision."
+        )
+        next_step = "You can use pooled OLS. Show the fixed effects results alongside as a robustness check."
+    return Result(
+        test="F test for fixed effects (poolability)",
+        checks=(
+            "Whether the fixed effects add anything: do the units (people, firms, countries) differ in "
+            "ways your predictors leave out? If not, one pooled regression is enough."
+        ),
+        statistic=stat,
+        p_value=p,
+        alpha=alpha,
+        problem=problem,
+        verdict=verdict,
+        meaning=meaning,
+        next_step=next_step,
+        guide=guide_for("panel"),
+        details={"df_num": df_num, "df_den": df_den, "effects": effects},
+        statistic_name="F",
+        key="poolability",
+        outcome="problem" if problem else "ok",
+        params={"p": p_phrase(p), "alpha": f"{alpha:g}"},
+    )

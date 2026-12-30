@@ -20,6 +20,8 @@ def _design(model_or_data):
     if hasattr(model_or_data, "model") and hasattr(model_or_data.model, "exog"):
         exog = np.asarray(model_or_data.model.exog, dtype=float)
         names = list(getattr(model_or_data.model, "exog_names", [f"x{i}" for i in range(exog.shape[1])]))
+        # Some models (negative binomial) list extra parameters such as alpha after the predictors.
+        names = names[: exog.shape[1]]
         return pd.DataFrame(exog, columns=names)
     df = pd.DataFrame(model_or_data).apply(pd.to_numeric, errors="coerce").dropna()
     import statsmodels.api as sm
@@ -61,7 +63,7 @@ def vif(model_or_data, warn_at: float = 5.0, serious_at: float = 10.0) -> Result
             values[str(c)] = v if np.isfinite(v) else float("inf")
     serious = {k: v for k, v in values.items() if v > serious_at}
     watch = {k: v for k, v in values.items() if warn_at < v <= serious_at}
-    worst = max(values, key=values.get)
+    worst = max(values, key=lambda k: values[k])
 
     def _list(d):
         return ", ".join(f"{k} ({format_number(v, 1)})" for k, v in sorted(d.items(), key=lambda kv: -kv[1]))
