@@ -94,11 +94,58 @@ _TEMPLATES = {
         "The Sargan test rejected the joint validity of the instruments ({s}).",
         "The Sargan test did not reject the validity of the overidentifying instruments ({s}).",
     ),
+    # Added in 0.2.0
+    "Hosmer-Lemeshow": (
+        "chi-squared",
+        "The Hosmer-Lemeshow test indicated that predicted probabilities did not match observed outcomes ({s}).",
+        "The Hosmer-Lemeshow test gave no clear sign of poor calibration ({s}).",
+    ),
+    "Link test": (
+        "z",
+        "Pregibon's link test suggested that the model was misspecified ({s}).",
+        "Pregibon's link test gave no clear sign of misspecification ({s}).",
+    ),
+    "Cameron-Trivedi": (
+        "z",
+        "The Cameron-Trivedi test indicated that the variance of the counts differed from the mean ({s}).",
+        "The Cameron-Trivedi test gave no clear sign of overdispersion ({s}).",
+    ),
+    "Excess zeros": (
+        "z",
+        "A score test indicated more zero counts than the Poisson model predicts ({s}).",
+        "A score test gave no clear sign of excess zeros ({s}).",
+    ),
+    "F test for fixed effects": (
+        "F",
+        "An F test showed that the fixed effects were jointly significant, so pooled OLS was rejected ({s}).",
+        "An F test did not show that the fixed effects were jointly significant ({s}).",
+    ),
+    "Anderson-Darling": (
+        "A2",
+        "The Anderson-Darling test indicated that the residuals were not normally distributed ({s}).",
+        "The Anderson-Darling test gave no clear sign of non-normal residuals ({s}).",
+    ),
+    "Lilliefors": (
+        "D",
+        "The Lilliefors test indicated that the residuals were not normally distributed ({s}).",
+        "The Lilliefors test gave no clear sign of non-normal residuals ({s}).",
+    ),
+    "D'Agostino-Pearson": (
+        "K2",
+        "The D'Agostino-Pearson test indicated that the residuals were not normally distributed ({s}).",
+        "The D'Agostino-Pearson test gave no clear sign of non-normal residuals ({s}).",
+    ),
+    "Shapiro-Francia": (
+        "W'",
+        "The Shapiro-Francia test indicated that the residuals were not normally distributed ({s}).",
+        "The Shapiro-Francia test gave no clear sign of non-normal residuals ({s}).",
+    ),
 }
 
 _REMEDIES = {
     "heteroskedasticity": "Heteroskedasticity-robust (HC3) standard errors are appropriate in this case.",
     "autocorrelation": "Newey-West (HAC) standard errors are appropriate in this case.",
+    "overdispersion": "A negative binomial model, or robust standard errors, is appropriate in this case.",
 }
 
 
@@ -133,6 +180,16 @@ def _sentence(r: Result) -> str | None:
         return f"A Granger causality test with {lag} lag(s) {verb} that x helps predict y (F = {format_number(r.statistic, 2)}, {_p(r.p_value)})."
     if t.startswith("First-stage F"):
         return f"The lowest first-stage F statistic was {format_number(r.statistic, 2)}."
+    if t.startswith("Classification and AUC"):
+        return f"The model's area under the ROC curve was {format_number(r.statistic, 2)}."
+    if t.startswith("Cook's distance"):
+        return f"The largest Cook's distance was {format_number(r.statistic, 2)}."
+    if t.startswith("Separation check"):
+        return (
+            "There were signs of separation in the binary outcome."
+            if r.problem
+            else "There was no sign of separation in the binary outcome."
+        )
     if t.startswith("Wu-Hausman"):
         verb = (
             "rejected"

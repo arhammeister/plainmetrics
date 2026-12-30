@@ -1,6 +1,100 @@
 # Changelog
 
-## 0.1.0 (2026-12-30)
+All notable changes to plainmetrics are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
+follow [Semantic Versioning](https://semver.org/).
+
+## [0.2.0] - 2026-12-31
+
+This release reads whole regression models, frequentist and Bayesian, in
+plain English. Everything from 0.1.0 works as before.
+
+### Added
+
+**Explain a whole model**
+
+- `explain(model)`: one call that says what kind of model it is, what each
+  coefficient means on a scale people can picture, how well the model fits,
+  and runs the checks that suit that model. Reads OLS, WLS, GLS, logit,
+  probit, Poisson, negative binomial, GLM (any family and link), quantile
+  regression, robust regression (RLM), lasso/ridge/elastic net, linearmodels
+  panel models (fixed effects, random effects, pooled) and IV models, and
+  Bayesian posterior samples.
+- Coefficients are explained as percent changes when y is logged,
+  elasticities when both sides are logged, odds ratios and average changes
+  in percentage points for logit, percentage points for probit, rate ratios
+  for counts, changes at the chosen percentile for quantile regression,
+  and within-entity changes for fixed effects. Dummies read as "going from
+  0 to 1", categories against the reference group, interactions as "the
+  effect of x changes with z".
+- `ModelReport` and `Coefficient` objects, with `coefficient(name)`,
+  `coefficients_frame()`, `to_dict()`, `to_markdown()` and Jupyter display.
+  `ModelReport` is a `Report`, so `.results`, `.problems`, `.summary()` and
+  `.write_up()` work as before.
+- `model_kind(model)`: which kind of model plainmetrics takes it for.
+
+**New checks**
+
+- Yes/no models: `hosmer_lemeshow()`, `link_test()`, `classification()`
+  (AUC, accuracy, sensitivity, specificity, against always guessing the
+  common outcome), `separation()`.
+- Count models: `overdispersion()` (Cameron-Trivedi) and `excess_zeros()`.
+- `influence()`: Cook's distance, naming the most influential rows.
+- `poolability()`: F test for fixed effects against pooled OLS.
+- Normality: `anderson_darling()`, `lilliefors()`, `dagostino()`,
+  `shapiro_francia()`, and `normality_tests()`, which runs all six tests
+  with one overall verdict. Works on residuals of statsmodels and
+  linearmodels models, and explains why normality is not checked for
+  logit, probit, count, quantile and robust models.
+
+**Bayesian models (`plainmetrics.bayes`)**
+
+- `bayes.diagnose(idata)`: R-hat, effective sample size (bulk and tail),
+  divergences, E-BFMI, tree depth, posterior predictive check and PSIS-LOO,
+  for ArviZ InferenceData or DataTree from PyMC, Bambi and others.
+- `explain(idata)`: posterior mean, highest density interval, probability
+  of direction and, with `rope=`, the probability that an effect is too
+  small to matter.
+- R-hat, ESS, E-BFMI and HDI are computed with NumPy and match ArviZ to
+  many decimal places in the tests. ArviZ is an optional extra
+  (`pip install "plainmetrics[bayes]"`), needed only for PSIS-LOO.
+
+**Explanations and output**
+
+- Write-up sentences for the new tests, and "How to read it" lines at the
+  student level.
+- Bahasa Indonesia names for every new check, and full translations for
+  the new normality tests, Hosmer-Lemeshow, link test, overdispersion and
+  the fixed effects F test.
+- `suggest()` now points to `explain()` for any fitted model and to the
+  Bayesian checks for posterior samples.
+
+**Project and release standards**
+
+- Releases now carry SLSA build provenance (GitHub artifact attestations),
+  PyPI attestations (PEP 740), a CycloneDX software bill of materials and
+  SHA-256 checksums. The publish workflow checks that the tag matches the
+  package version.
+- CI adds a 90% coverage floor, mypy type checking and a strict docs build.
+- Pre-commit hooks (ruff, mypy and basic file checks), CODEOWNERS, Read the
+  Docs settings, a test for the reading level of explanations, and a
+  written quality standard, git workflow and release checklist in
+  CONTRIBUTING.md.
+- New docs pages: explaining a whole model, Bayesian models, yes/no and
+  count checks, and all normality tests.
+- A Sponsor button and a "Support plainmetrics" section in the README.
+
+### Changed
+
+- A report with no checks now says "No checks were run" instead of "No
+  problems found".
+
+### Fixed
+
+- `vif()` no longer fails on negative binomial models, whose parameter
+  list includes alpha.
+
+## [0.1.0] - 2026-12-30
 
 First release.
 

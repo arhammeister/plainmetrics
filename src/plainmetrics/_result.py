@@ -291,7 +291,13 @@ class Report:
             lines.append(textwrap.fill(r.short(language), width=WIDTH, subsequent_indent="     "))
         n = len(self.problems)
         lines.append("")
-        if n == 0:
+        if not self.results:
+            lines.append(
+                label("no checks", language)
+                if language != "en"
+                else "No checks were run. See the notes below."
+            )
+        elif n == 0:
             lines.append(
                 label("none", language) if language != "en" else "No problems found by these checks."
             )

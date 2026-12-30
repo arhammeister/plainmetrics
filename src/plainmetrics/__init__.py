@@ -8,25 +8,57 @@ the verdict, what it means and what to do next.
 >>> print(pm.adf(df["price"]))           # doctest: +SKIP
 """
 
+from . import bayes
 from ._config import set_options
+from ._model_report import Coefficient, ModelReport
 from ._result import Report, Result
 from .autocorrelation import breusch_godfrey, durbin_watson, ljung_box
+from .binary import classification, hosmer_lemeshow, link_test, separation
 from .causality import granger
 from .cointegration import engle_granger, johansen
+from .count import excess_zeros, overdispersion
 from .diagnose import diagnose
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
+from .influence import influence
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
+from .models import explain, model_kind
 from .multicollinearity import vif
-from .normality import jarque_bera, shapiro_wilk
-from .panel import hausman
+from .normality import (
+    anderson_darling,
+    dagostino,
+    jarque_bera,
+    lilliefors,
+    normality_tests,
+    shapiro_francia,
+    shapiro_wilk,
+)
+from .panel import hausman, poolability
 from .plots import plot
 from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
+    "bayes",
+    "explain",
+    "model_kind",
+    "ModelReport",
+    "Coefficient",
+    "hosmer_lemeshow",
+    "link_test",
+    "classification",
+    "separation",
+    "overdispersion",
+    "excess_zeros",
+    "influence",
+    "poolability",
+    "anderson_darling",
+    "lilliefors",
+    "dagostino",
+    "shapiro_francia",
+    "normality_tests",
     "Advice",
     "suggest",
     "plot",

@@ -9,6 +9,8 @@ CONTRIBUTING.md.
 
 from __future__ import annotations
 
+from typing import Any
+
 LANGUAGES = ("en", "id")
 
 LABELS = {
@@ -25,6 +27,7 @@ LABELS = {
         "one": "1 pemeriksaan menunjukkan masalah. Rincian di bawah.",
         "many": "{n} pemeriksaan menunjukkan masalah. Rincian di bawah.",
         "Note": "Catatan",
+        "no checks": "Tidak ada pemeriksaan yang dijalankan. Lihat catatan di bawah.",
     }
 }
 
@@ -44,6 +47,26 @@ TEST_NAMES = {
         "Engle-Granger test (cointegration)": "Uji Engle-Granger (kointegrasi)",
         "Hausman test (fixed vs random effects)": "Uji Hausman (fixed vs random effects)",
         "Variance inflation factors (multicollinearity)": "Variance inflation factor (multikolinearitas)",
+        # Added in 0.2.0
+        "Hosmer-Lemeshow test (calibration)": "Uji Hosmer-Lemeshow (kalibrasi)",
+        "Link test (model form)": "Uji link (bentuk model)",
+        "Classification and AUC (discrimination)": "Klasifikasi dan AUC (daya pembeda)",
+        "Separation check (perfect prediction)": "Pemeriksaan separasi (prediksi sempurna)",
+        "Cameron-Trivedi test (overdispersion)": "Uji Cameron-Trivedi (overdispersi)",
+        "Excess zeros test (zero inflation)": "Uji kelebihan nol (zero inflation)",
+        "Cook's distance (influential observations)": "Jarak Cook (observasi berpengaruh)",
+        "F test for fixed effects (poolability)": "Uji F untuk fixed effects (poolability)",
+        "Anderson-Darling test (normality)": "Uji Anderson-Darling (normalitas)",
+        "Lilliefors (Kolmogorov-Smirnov) test (normality)": "Uji Lilliefors (Kolmogorov-Smirnov) (normalitas)",
+        "D'Agostino-Pearson test (normality)": "Uji D'Agostino-Pearson (normalitas)",
+        "Shapiro-Francia test (normality)": "Uji Shapiro-Francia (normalitas)",
+        "R-hat (chain convergence)": "R-hat (konvergensi rantai)",
+        "Effective sample size (ESS)": "Ukuran sampel efektif (ESS)",
+        "Divergent transitions (sampler problems)": "Transisi divergen (masalah sampler)",
+        "E-BFMI (sampler energy)": "E-BFMI (energi sampler)",
+        "Tree depth (sampler efficiency)": "Kedalaman pohon (efisiensi sampler)",
+        "Posterior predictive check (model fit)": "Pemeriksaan prediktif posterior (kecocokan model)",
+        "PSIS-LOO cross-validation (predictive fit)": "Validasi silang PSIS-LOO (kecocokan prediksi)",
     }
 }
 
@@ -372,6 +395,146 @@ CATALOG = {
                 "next_step": _NO_CHANGE,
             },
         },
+        # Added in 0.2.0
+        **{
+            key: {
+                "checks": checks,
+                "problem": {
+                    "verdict": "{What} tidak berbentuk lonceng ({p}, di bawah {alpha}).",
+                    "meaning": (
+                        "Metode yang mengasumsikan bentuk lonceng bisa memberi p-value yang meleset, terutama "
+                        "pada sampel kecil.{sw_extra}"
+                    ),
+                    "next_step": (
+                        "Lihat histogram atau Q-Q plot dan periksa pencilan (outlier). Log bisa membantu variabel "
+                        "positif yang menceng; metode bootstrap atau berbasis peringkat tidak memerlukan bentuk lonceng."
+                    ),
+                },
+                "ok": {
+                    "verdict": (
+                        "Tidak ada tanda jelas bahwa {what} menyimpang dari bentuk lonceng ({p}, tidak di bawah {alpha})."
+                    ),
+                    "meaning": "Metode yang mengasumsikan bentuk lonceng aman dari sisi ini.",
+                    "next_step": _NO_CHANGE,
+                },
+            }
+            for key, checks in (
+                (
+                    "anderson_darling",
+                    "Apakah nilai-nilainya berbentuk lonceng, dengan perhatian khusus pada ekor, tempat pencilan berada.",
+                ),
+                (
+                    "lilliefors",
+                    "Apakah nilai-nilainya berbentuk lonceng, dengan mencari selisih terbesar antara sebaran kumulatif "
+                    "data dan kurva lonceng.",
+                ),
+                (
+                    "dagostino",
+                    "Apakah nilai-nilainya berbentuk lonceng, dengan menggabungkan uji kemencengan (skewness) dan uji "
+                    "ekor tebal (kurtosis).",
+                ),
+                (
+                    "shapiro_francia",
+                    "Apakah nilai-nilainya berbentuk lonceng, dengan memeriksa seberapa dekat nilai yang diurutkan "
+                    "dengan nilai dari kurva lonceng.",
+                ),
+            )
+        },
+        "hosmer_lemeshow": {
+            "checks": (
+                "Apakah peluang yang diprediksi model sesuai dengan kejadian sebenarnya. Kasus dibagi ke dalam "
+                "kelompok menurut peluang prediksinya, lalu jumlah hasil 'ya' yang diharapkan dibandingkan dengan "
+                "jumlah sebenarnya."
+            ),
+            "problem": {
+                "verdict": "Peluang yang diprediksi tidak cocok dengan hasil yang terjadi ({p}, di bawah {alpha}).",
+                "meaning": (
+                    "Pada sebagian kelompok kasus, model mengharapkan jauh lebih banyak, atau lebih sedikit, hasil "
+                    "'ya' daripada yang terjadi. Arah koefisien mungkin tetap benar, tetapi peluang yang diberikan "
+                    "model meleset."
+                ),
+                "next_step": (
+                    "Cari prediktor yang terlewat, bentuk lengkung (tambahkan suku kuadrat) atau interaksi. Jalankan "
+                    "pm.link_test(model) untuk memeriksa bentuk model."
+                ),
+            },
+            "ok": {
+                "verdict": "Tidak ada selisih jelas antara peluang prediksi dan hasil ({p}, tidak di bawah {alpha}).",
+                "meaning": (
+                    "Di setiap kelompok, jumlah hasil 'ya' yang diharapkan model dekat dengan jumlah yang terjadi. "
+                    "Ini disebut kalibrasi yang baik."
+                ),
+                "next_step": _NO_CHANGE,
+            },
+        },
+        "link_test": {
+            "checks": (
+                "Apakah bentuk model sudah benar. Model diestimasi ulang dengan prediksinya sendiri dan kuadrat "
+                "prediksi itu. Jika kuadratnya membantu, ada yang terlewat dalam model."
+            ),
+            "problem": {
+                "verdict": (
+                    "Bentuk model tampaknya keliru: kuadrat prediksi masih menambah informasi ({p}, di bawah {alpha})."
+                ),
+                "meaning": (
+                    "Ada sesuatu yang penting bagi hasil yang belum masuk model, misalnya prediktor yang terlewat, "
+                    "efek yang melengkung, atau interaksi antar prediktor."
+                ),
+                "next_step": (
+                    "Coba tambahkan suku kuadrat untuk prediktor kontinu, misalnya I(usia**2), atau interaksi yang "
+                    "masuk akal, lalu uji lagi."
+                ),
+            },
+            "ok": {
+                "verdict": "Tidak ada tanda jelas bahwa bentuk model keliru ({p}, tidak di bawah {alpha}).",
+                "meaning": "Kuadrat prediksi tidak menambah apa-apa yang jelas, jadi prediktor masuk dengan cara yang wajar.",
+                "next_step": _NO_CHANGE,
+            },
+        },
+        "overdispersion": {
+            "checks": (
+                "Apakah data cacah (count) menyebar lebih lebar daripada yang diasumsikan model Poisson. Poisson "
+                "mengharapkan varians sama dengan rata-rata."
+            ),
+            "over": {
+                "verdict": (
+                    "Data cacah bervariasi lebih besar daripada yang diizinkan Poisson ({p}, di bawah {alpha}). "
+                    "Inilah overdispersi; variansnya sekitar {ratio} kali yang diharapkan Poisson."
+                ),
+                "meaning": (
+                    "Koefisien Poisson masih cukup layak, tetapi standard error-nya terlalu kecil, sehingga p-value "
+                    "tampak lebih kuat daripada seharusnya."
+                ),
+                "next_step": (
+                    "Gunakan model binomial negatif, misalnya smf.negativebinomial('y ~ x', data=df).fit(), atau "
+                    "tetap Poisson dengan standard error robust .fit(cov_type='HC0')."
+                ),
+            },
+            "ok": {
+                "verdict": "Tidak ada tanda jelas bahwa varians berbeda dari rata-rata ({p}, tidak di bawah {alpha}).",
+                "meaning": "Asumsi Poisson bahwa varians sama dengan rata-rata cukup wajar untuk data ini.",
+                "next_step": _NO_CHANGE,
+            },
+        },
+        "poolability": {
+            "checks": (
+                "Apakah fixed effects menambah sesuatu: apakah unit (orang, perusahaan, negara) berbeda dengan cara "
+                "yang tidak tertangkap prediktor? Jika tidak, satu regresi gabungan (pooled) sudah cukup."
+            ),
+            "problem": {
+                "verdict": "Fixed effects penting: unit-unit berbeda dengan cara yang tidak tertangkap prediktor ({p}, di bawah {alpha}).",
+                "meaning": (
+                    "Regresi gabungan (pooled OLS) akan mengabaikan perbedaan ini dan bisa mencampurkannya ke dalam "
+                    "koefisien. Model fixed effects lebih tepat daripada pooled OLS."
+                ),
+                "next_step": "Pertahankan fixed effects. Untuk memilih fixed atau random effects, jalankan pm.hausman(fixed, random).",
+            },
+            "ok": {
+                "verdict": "Tidak ada tanda jelas bahwa fixed effects penting ({p}, tidak di bawah {alpha}).",
+                "meaning": "Unit-unit tidak banyak berbeda setelah prediktor masuk model, jadi pooled OLS memberi jawaban serupa.",
+                "next_step": "Anda bisa memakai pooled OLS. Tampilkan hasil fixed effects sebagai uji ketahanan.",
+            },
+        },
     }
 }
 
@@ -388,6 +551,14 @@ STARTING_ASSUMPTION = {
         "kpss": "deret stabil (stasioner)",
         "engle_granger": "deret-deret tidak memiliki hubungan jangka panjang",
         "hausman": "random effects sudah tepat (memberi jawaban yang sama dengan fixed effects)",
+        "anderson_darling": "nilai-nilainya berbentuk lonceng",
+        "lilliefors": "nilai-nilainya berbentuk lonceng",
+        "dagostino": "nilai-nilainya berbentuk lonceng",
+        "shapiro_francia": "nilai-nilainya berbentuk lonceng",
+        "hosmer_lemeshow": "peluang yang diprediksi sesuai dengan kejadian sebenarnya",
+        "link_test": "bentuk model sudah benar",
+        "overdispersion": "varians data cacah sama dengan rata-ratanya",
+        "poolability": "semua fixed effects nol, sehingga pooled OLS sudah cukup",
     }
 }
 
@@ -459,7 +630,7 @@ def _derived(result, language: str) -> dict:
 
 def translate(result, field: str, language: str) -> str | None:
     """Return ``field`` of ``result`` in ``language``, or None if not translated."""
-    entry = CATALOG.get(language, {}).get(result.key)
+    entry: Any = CATALOG.get(language, {}).get(result.key)
     if not entry:
         return None
     template = entry.get("checks") if field == "checks" else entry.get(result.outcome, {}).get(field)

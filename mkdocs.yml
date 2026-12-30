@@ -8,11 +8,14 @@ nav:
   - Getting started: getting-started.md
   - Reading a result: reading-results.md
   - Output, languages and write-ups: output-options.md
+  - Explain a whole model: explain.md
+  - Bayesian models: bayes.md
   - Tests:
       - Regression checks (diagnose): tests/diagnose.md
       - Heteroskedasticity: tests/heteroskedasticity.md
       - Autocorrelation: tests/autocorrelation.md
-      - Normality: tests/normality.md
+      - Normality (all tests): tests/normality.md
+      - Yes/no and count models: tests/binary-count.md
       - Multicollinearity (VIF): tests/vif.md
       - Functional form (RESET): tests/reset.md
       - Stationarity (ADF, KPSS): tests/stationarity.md

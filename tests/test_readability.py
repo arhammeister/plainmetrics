@@ -1,0 +1,54 @@
+"""Plain-language check: explanations should read at about a grade 8 level.
+
+Uses the Flesch-Kincaid grade formula with a simple syllable count. Numbers
+in brackets are dropped first, since they are read as figures, not words.
+The bar is on the average, so one longer sentence does not fail the build.
+"""
+
+import re
+
+import numpy as np
+import pandas as pd
+import statsmodels.formula.api as smf
+
+import plainmetrics as pm
+
+
+def _syllables(word: str) -> int:
+    w = re.sub(r"[^a-z]", "", word.lower())
+    if not w:
+        return 0
+    w = re.sub(r"e$", "", w)
+    return max(1, len(re.findall(r"[aeiouy]+", w)))
+
+
+def _fk_grade(text: str) -> float:
+    text = re.sub(r"\([^)]*\)", "", text)
+    sentences = [s for s in re.split(r"[.!?]+\s", text) if s.strip()]
+    words = re.findall(r"[A-Za-z][A-Za-z'-]*", text)
+    return (
+        0.39 * len(words) / max(1, len(sentences))
+        + 11.8 * sum(map(_syllables, words)) / max(1, len(words))
+        - 15.59
+    )
+
+
+def test_new_explanations_read_at_grade_8(rng):
+    n = 500
+    d = pd.DataFrame({"x": rng.normal(size=n), "z": rng.normal(size=n)})
+    d["y"] = (rng.random(n) < 1 / (1 + np.exp(-d.x))).astype(int)
+    d["c"] = rng.poisson(np.exp(0.3 + 0.4 * d.x))
+    d["v"] = d.x + rng.normal(size=n)
+    reports = [
+        pm.explain(smf.ols("v ~ x + z", d).fit()),
+        pm.explain(smf.logit("y ~ x + z", d).fit(disp=0)),
+        pm.explain(smf.poisson("c ~ x + z", d).fit(disp=0)),
+        pm.normality_tests(d.v),
+    ]
+    texts = []
+    for r in reports:
+        for res in r.results:
+            texts += [res.checks, res.verdict, res.meaning]
+        texts += [c.sentence for c in getattr(r, "coefficients", [])]
+    grades = [_fk_grade(t) for t in texts]
+    assert np.mean(grades) <= 8.0, f"average grade {np.mean(grades):.1f}"

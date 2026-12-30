@@ -50,11 +50,22 @@ def suggest(obj, time_series: bool | None = None) -> Advice:
     Advice
         Print it for a numbered list of checks with the code to run.
     """
+    from .bayes import _is_inference_data
+
+    if _is_inference_data(obj):
+        return Advice(
+            "Bayesian posterior samples",
+            [
+                ("Read every parameter in plain English and run the Bayesian checks.", "pm.explain(idata)"),
+                ("Run only the convergence and fit checks.", "pm.bayes.diagnose(idata)"),
+            ],
+        )
     # Fitted models first.
     if hasattr(obj, "first_stage"):
         return Advice(
             "an instrumental variable (IV) model",
             [
+                ("Read the whole model in plain English, with the IV checks.", "pm.explain(result)"),
                 ("Check instrument strength, validity and whether IV was needed.", "pm.diagnose_iv(result)"),
             ],
         )
@@ -76,7 +87,18 @@ def suggest(obj, time_series: bool | None = None) -> Advice:
             steps.insert(
                 1, ("Check the residuals for longer patterns over time.", "pm.ljung_box(model, lags=12)")
             )
+        steps.insert(
+            0, ("Read the whole model in plain English, with the checks that suit it.", "pm.explain(model)")
+        )
         return Advice("a fitted regression", steps)
+    if hasattr(obj, "params") and hasattr(obj, "model"):
+        return Advice(
+            "a fitted model",
+            [
+                ("Read the whole model in plain English, with the checks that suit it.", "pm.explain(model)"),
+                ("See which kind of model plainmetrics takes it for.", "pm.model_kind(model)"),
+            ],
+        )
 
     if isinstance(obj, pd.Series) or (isinstance(obj, np.ndarray) and obj.ndim == 1):
         return Advice(
