@@ -1,0 +1,76 @@
+# Getting started
+
+## Install
+
+```bash
+pip install plainmetrics
+```
+
+For the panel data example you also need linearmodels:
+
+```bash
+pip install "plainmetrics[panel]"
+```
+
+## Check a regression
+
+Fit a model with statsmodels as usual, then pass it to `diagnose`:
+
+```python
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+import plainmetrics as pm
+
+data = sm.datasets.engel.load_pandas().data
+model = smf.ols("foodexp ~ income", data=data).fit()
+
+report = pm.diagnose(model)
+print(report.summary())   # one line per test
+print(report)             # summary plus every full explanation
+```
+
+If your rows are in time order (months, quarters, years), say so, and the
+autocorrelation tests are added:
+
+```python
+report = pm.diagnose(model, time_series=True)
+```
+
+## Run one test
+
+Each test is also its own function:
+
+```python
+print(pm.breusch_pagan(model))
+print(pm.vif(model))
+print(pm.adf(data["income"]))
+```
+
+## Use the numbers
+
+Every function returns a `Result` (or a `Report` holding several):
+
+```python
+r = pm.breusch_pagan(model)
+if r.problem:
+    model = smf.ols("foodexp ~ income", data=data).fit(cov_type="HC3")
+```
+
+See [Reading a result](reading-results.md) for every field.
+
+## Change the significance level
+
+Most functions take `alpha` (default 0.05):
+
+```python
+pm.diagnose(model, alpha=0.01)
+```
+
+## Hide the guide links
+
+Each explanation ends with a link to a longer paid guide on the topic. To
+turn these off:
+
+```python
+pm.set_options(show_guide_links=False)
+```

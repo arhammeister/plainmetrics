@@ -1,0 +1,65 @@
+# Contributing to plainmetrics
+
+Thank you for helping. You do not need to be an econometrics expert: clearer
+wording, examples and bug reports are as useful as new tests.
+
+## Ways to help
+
+- **Report a bug or a confusing explanation.** Open an issue with the code
+  you ran and the output you got.
+- **Improve wording.** If an explanation would confuse a first-year student,
+  it needs fixing. Small wording pull requests are welcome.
+- **Add a test.** See "Adding a test" below.
+- **Translate.** We would like explanations in other languages (see the
+  good first issues).
+
+Issues labelled `good first issue` are a gentle place to start. The list we
+started with is in [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md).
+
+## Set up
+
+```bash
+git clone https://github.com/arhammeister/plainmetrics
+cd plainmetrics
+python -m venv .venv
+source .venv/bin/activate          # on Windows: .venv\Scripts\activate
+pip install -e ".[test]"
+pytest
+```
+
+## Adding a test
+
+1. Put it in the module for its topic under `src/plainmetrics/`, or a new
+   module if none fits.
+2. Use statsmodels or scipy for the statistics. Our job is the explanation,
+   not a new implementation, unless there is a clear reason (see `reset`).
+3. Return a `Result` with every text field filled in: `checks`, `verdict`,
+   `meaning` and `next_step`.
+4. Export it from `src/plainmetrics/__init__.py`.
+5. Add tests in `tests/`:
+   - one that checks the statistic and p-value match statsmodels (or a
+     hand calculation)
+   - one on data where the right answer is known (a problem built in, and
+     none built in), with a fixed random seed
+6. Add a docs page under `docs/tests/` and a line to the table in README.md.
+
+## Writing rules for explanations
+
+- Plain English. If you must use a term (heteroskedasticity, unit root),
+  explain it in the same sentence.
+- One idea per sentence. Short sentences.
+- Never say a test "proves" anything. A test that does not reject says "no
+  clear sign of", not "there is no".
+- Always name the p-value and the significance level in the verdict.
+- Label rules of thumb as rules of thumb.
+- Give a next step the reader can act on, with code where it helps.
+- No hype, no exclamation marks, no long dashes.
+
+## Pull requests
+
+- Keep each pull request to one change.
+- Run `pytest` before you push. CI runs it on several Python versions.
+- Describe what a user would see before and after your change.
+
+By contributing you agree that your work is released under the MIT License.
+Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).

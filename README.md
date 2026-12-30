@@ -1,0 +1,142 @@
+# plainmetrics
+
+Econometrics tests that explain their results in plain English.
+
+Most statistics packages give you a test statistic and a p-value and stop
+there. Students and applied researchers then have to work out what the
+numbers mean, whether they matter, and what to do about them. plainmetrics
+runs the standard tests (through statsmodels) and tells you, for each one:
+
+- **what the test checks**, in one sentence
+- **the verdict**, with the p-value that led to it
+- **what it means** for your analysis
+- **the next step**, often with the exact code to run
+
+Here it is on the Engel food spending data that ships with statsmodels
+(food spending against household income, 235 households):
+
+```python
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+import plainmetrics as pm
+
+data = sm.datasets.engel.load_pandas().data
+model = smf.ols("foodexp ~ income", data=data).fit()
+report = pm.diagnose(model)
+
+print(report.summary())
+print(report[0])          # full explanation of the first test
+```
+
+```text
+Regression check (n = 235, 1 predictor)
+
+[!!] Breusch-Pagan test (heteroskedasticity): The spread of the errors is not
+     constant (p < 0.001, below 0.05). This is heteroskedasticity.
+[!!] White test (heteroskedasticity): The spread of the errors is not constant
+     (p < 0.001, below 0.05). This is heteroskedasticity.
+[!!] Jarque-Bera test (normality): The errors (residuals) are not bell-shaped
+     (skew -0.67, kurtosis 12.64; p < 0.001, below 0.05).
+[!!] Ramsey RESET test (functional form): The model may be the wrong shape (p
+     < 0.001, below 0.05).
+
+4 checks point to a problem. Details below.
+Note: VIF was skipped because the model has only one predictor.
+Note: Autocorrelation checks were skipped because the rows are not marked as
+      time ordered. Use diagnose(model, time_series=True) if they are.
+
+[!!] Breusch-Pagan test (heteroskedasticity)
+Checks: Whether the errors (residuals) spread out evenly, or fan out as some
+        values get larger. Even spread is called homoskedasticity.
+Numbers: statistic = 109.263, p-value < 0.001, alpha = 0.05
+Verdict: The spread of the errors is not constant (p < 0.001, below 0.05).
+         This is heteroskedasticity.
+What it means: Your coefficients are still unbiased, but the usual standard
+               errors are wrong, so the p-values and confidence intervals in
+               the regression table cannot be trusted as they are.
+Next step: Refit with robust standard errors, for example
+           .fit(cov_type='HC3'), and read the p-values from that table. If the
+           spread grows with the size of y, a log of y may also help.
+```
+
+(Guide links hidden here with `pm.set_options(show_guide_links=False)`.)
+
+## Install
+
+```bash
+pip install plainmetrics            # core
+pip install "plainmetrics[panel]"   # adds linearmodels for panel examples
+```
+
+Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or newer.
+
+## What is included in v0.1
+
+| Question | Function | Test |
+|---|---|---|
+| All the usual regression checks at once | `diagnose(model)` | runs the ones below that fit |
+| Is the spread of the errors constant? | `breusch_pagan(model)`, `white(model)` | Breusch-Pagan, White |
+| Do errors follow each other over time? | `durbin_watson(model)`, `breusch_godfrey(model)` | Durbin-Watson, Breusch-Godfrey |
+| Are the errors bell-shaped? | `jarque_bera(model_or_series)` | Jarque-Bera |
+| Do predictors overlap too much? | `vif(model_or_dataframe)` | Variance inflation factors |
+| Is the model the wrong shape? | `reset(model)` | Ramsey RESET |
+| Does a series wander or stay steady? | `adf(s)`, `kpss(s)`, `stationarity(s)` | ADF, KPSS, both together |
+| Are wandering series tied together? | `engle_granger(y, x)`, `johansen(df)` | Engle-Granger, Johansen |
+| Fixed or random effects? | `hausman(fixed, random)` | Hausman |
+
+## Using the results in code
+
+Every function returns a `Result`. Printing it gives the explanation; its
+fields give you the raw numbers.
+
+```python
+r = pm.adf(df["price"])
+r.problem      # True, False, or None when unclear
+r.p_value      # the raw number, for example 0.41
+r.verdict      # "The series looks like it wanders (unit root not ruled out, ...)"
+r.next_step    # "Use the change in the series instead, ..."
+r.to_dict()    # everything, ready for JSON or a table
+```
+
+`diagnose()` and `stationarity()` return a `Report`, which holds several
+results. `report.summary()` gives one line per test, `report.problems` lists
+only the results that found a problem, and `report.to_frame()` gives a
+pandas DataFrame.
+
+## How we word things
+
+- A test that does not reject its null hypothesis is reported as "no clear
+  sign of" a problem, never as proof that the problem is absent.
+- Every verdict names the p-value and the significance level it used.
+- Rules of thumb (Durbin-Watson, VIF) are labelled as rules of thumb.
+- When a test is unreliable for your data (too few rows, a covariance matrix
+  that is not positive definite), the explanation says so.
+
+## Longer guides
+
+Each explanation ends with a link to a longer step-by-step PDF guide on the
+same topic from our "Econometrics, Simply Explained" series. The guides are
+paid and entirely optional; the package works fully without them. To hide
+the links:
+
+```python
+pm.set_options(show_guide_links=False)
+```
+
+## Documentation
+
+See the [docs folder](docs/index.md): a getting-started page and one page per
+group of tests, with what each test assumes and how to read it.
+
+## Contributing
+
+New tests, clearer wording, translations and bug reports are all welcome.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Issues marked "good first issue" are
+a gentle place to start.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+plainmetrics is built on [statsmodels](https://www.statsmodels.org/), which
+does the statistics. Our part is the explanation layer.

@@ -1,0 +1,20 @@
+site_name: plainmetrics
+site_description: Econometrics tests that explain their results in plain English.
+repo_url: https://github.com/arhammeister/plainmetrics
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Reading a result: reading-results.md
+  - Tests:
+      - Regression checks (diagnose): tests/diagnose.md
+      - Heteroskedasticity: tests/heteroskedasticity.md
+      - Autocorrelation: tests/autocorrelation.md
+      - Normality: tests/normality.md
+      - Multicollinearity (VIF): tests/vif.md
+      - Functional form (RESET): tests/reset.md
+      - Stationarity (ADF, KPSS): tests/stationarity.md
+      - Cointegration: tests/cointegration.md
+      - Panel data (Hausman): tests/hausman.md
+  - Contributing: contributing.md
