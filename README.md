@@ -149,6 +149,15 @@ the links:
 pm.set_options(show_guide_links=False)
 ```
 
+## Support plainmetrics
+
+plainmetrics is free and stays free, under the MIT License. If it saves you
+time, you can support its upkeep by buying one of our step-by-step guides at
+[Numbers Simply Explained](https://arhamster74.gumroad.com), or with the
+Sponsor button at the top of this page. Every purchase helps us add new
+techniques and keep the explanations accurate. Bug reports, wording fixes and
+a star on GitHub help too.
+
 ## Documentation
 
 See the [docs folder](docs/index.md): a getting-started page and one page per

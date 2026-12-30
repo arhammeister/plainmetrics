@@ -1,0 +1,6 @@
+# Shows the "Sponsor" button on the repository page.
+# The button appears once Sponsorships is turned on in
+# Settings > General > Features.
+custom: ["https://arhamster74.gumroad.com"]
+# Uncomment once the GitHub Sponsors profile is approved:
+# github: [arhammeister]
