@@ -8,6 +8,14 @@ from plainmetrics import bayes
 from plainmetrics.bayes import _ebfmi, _ess, _hdi, _rhat
 
 
+def _from_dict(groups, **kwargs):
+    """Build ArviZ results from a dict of groups, in ArviZ 1.x or 0.x."""
+    az = pytest.importorskip("arviz")
+    if int(az.__version__.split(".")[0]) >= 1:
+        return az.from_dict(groups, **kwargs)
+    return az.from_dict(**groups, **kwargs)
+
+
 def _ar(rng, phi, shape):
     x = np.zeros(shape)
     e = rng.normal(size=shape)
@@ -27,7 +35,7 @@ def test_rhat_and_ess_match_arviz(rng, phi):
     az = pytest.importorskip("arviz")
     x = _ar(rng, phi, (4, 800))
     x[1] += 0.2 * phi  # a little disagreement between chains
-    idata = az.from_dict({"posterior": {"b": x}}) if hasattr(az, "from_dict") else None
+    idata = _from_dict({"posterior": {"b": x}})
     assert _rhat(x) == pytest.approx(_az_value(az.rhat(idata), "b"), rel=1e-10)
     assert _ess(x, "bulk") == pytest.approx(_az_value(az.ess(idata, method="bulk"), "b"), rel=1e-8)
     assert _ess(x, "tail") == pytest.approx(_az_value(az.ess(idata, method="tail", prob=0.05), "b"), rel=1e-8)
@@ -36,15 +44,16 @@ def test_rhat_and_ess_match_arviz(rng, phi):
 def test_hdi_and_bfmi_match_arviz(rng):
     az = pytest.importorskip("arviz")
     x = rng.gamma(2.0, size=(4, 1000))
-    idata = az.from_dict({"posterior": {"b": x}, "sample_stats": {"energy": x}})
-    ref = az.hdi(idata, prob=0.94)["b"]
+    idata = _from_dict({"posterior": {"b": x}, "sample_stats": {"energy": x}})
+    new_api = int(az.__version__.split(".")[0]) >= 1
+    ref = (az.hdi(idata, prob=0.94) if new_api else az.hdi(idata, hdi_prob=0.94))["b"]
     lo, hi = _hdi(x, 0.94)
     ref = np.asarray(getattr(ref, "values", ref)).ravel()
     assert (lo, hi) == (pytest.approx(ref[0]), pytest.approx(ref[1]))
     ref_bfmi = az.bfmi(idata)
-    ref_bfmi = np.asarray(
-        getattr(ref_bfmi, "values", None) if not hasattr(ref_bfmi, "children") else ref_bfmi["energy"].values
-    )
+    if hasattr(ref_bfmi, "children"):  # ArviZ 1.x returns a DataTree
+        ref_bfmi = ref_bfmi["energy"].values
+    ref_bfmi = np.asarray(ref_bfmi, dtype=float)
     assert _ebfmi(x) == pytest.approx(ref_bfmi.ravel(), rel=1e-10)
 
 
@@ -73,7 +82,7 @@ def test_vector_parameters_are_labelled(rng):
 
 @pytest.fixture
 def idata(rng):
-    az = pytest.importorskip("arviz")
+    pytest.importorskip("arviz")
     C, D, N = 4, 500, 80
     x = rng.normal(size=N)
     y = 1 + 0.5 * x + rng.normal(size=N)
@@ -85,7 +94,7 @@ def idata(rng):
     yrep = mu + s[..., None] * rng.normal(size=(C, D, N))
     div = np.zeros((C, D), bool)
     div[0, :3] = True
-    return az.from_dict(
+    return _from_dict(
         {
             "posterior": {"Intercept": a, "x": b, "sigma": s, "group": rng.normal(0, 0.3, (C, D, 3))},
             "sample_stats": {
@@ -129,10 +138,10 @@ def test_loo_matches_arviz(idata):
 
 
 def test_ppc_flags_wrong_spread(rng):
-    az = pytest.importorskip("arviz")
+    pytest.importorskip("arviz")
     y = rng.normal(scale=3, size=100)
     yrep = rng.normal(scale=1, size=(2, 300, 100))
-    d = az.from_dict(
+    d = _from_dict(
         {
             "posterior": {"m": rng.normal(size=(2, 300))},
             "posterior_predictive": {"y": yrep},
@@ -180,8 +189,8 @@ def test_missing_groups_are_explained(rng):
 
 
 def _tree_without_stats(rng):
-    az = pytest.importorskip("arviz")
-    return az.from_dict({"posterior": {"b": rng.normal(size=(2, 100))}})
+    pytest.importorskip("arviz")
+    return _from_dict({"posterior": {"b": rng.normal(size=(2, 100))}})
 
 
 def test_wrong_input_message():
@@ -194,11 +203,11 @@ def test_suggest_for_bayes(idata):
 
 
 def test_energy_and_tree_depth_problems(rng):
-    az = pytest.importorskip("arviz")
+    pytest.importorskip("arviz")
     sticky = np.cumsum(rng.normal(size=(2, 400)), axis=1)  # energy that barely moves between draws
     hit = np.zeros((2, 400), bool)
     hit[:, :50] = True
-    d = az.from_dict(
+    d = _from_dict(
         {
             "posterior": {"b": rng.normal(size=(2, 400))},
             "sample_stats": {"energy": sticky, "reached_max_treedepth": hit},
@@ -211,10 +220,10 @@ def test_energy_and_tree_depth_problems(rng):
 
 
 def test_ppc_counts_include_zeros(rng):
-    az = pytest.importorskip("arviz")
+    pytest.importorskip("arviz")
     y = rng.poisson(1.0, size=200)
     yrep = rng.poisson(1.0, size=(2, 300, 200))
-    d = az.from_dict(
+    d = _from_dict(
         {
             "posterior": {"m": rng.normal(size=(2, 300))},
             "posterior_predictive": {"y": yrep},
@@ -226,7 +235,7 @@ def test_ppc_counts_include_zeros(rng):
     assert r.problem is False
     zi = np.where(rng.random(200) < 0.4, 0, y)
     bad = bayes.ppc(
-        az.from_dict(
+        _from_dict(
             {
                 "posterior": {"m": rng.normal(size=(2, 300))},
                 "posterior_predictive": {"y": yrep},
