@@ -99,6 +99,9 @@ def engle_granger(y, x, trend: str = "c", alpha: float = 0.05) -> Result:
             "critical_values": {"1%": float(crit[0]), "5%": float(crit[1]), "10%": float(crit[2])},
             "nobs": int(len(data)),
         },
+        key="engle_granger",
+        outcome=("problem" if not tied else "ok"),
+        params={"p": p_phrase(p), "alpha": f"{alpha:g}"},
     )
 
 

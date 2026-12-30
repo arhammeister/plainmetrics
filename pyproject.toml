@@ -31,8 +31,9 @@ dependencies = [
 
 [project.optional-dependencies]
 panel = ["linearmodels>=4.27"]
-test = ["pytest>=7", "linearmodels>=4.27"]
-dev = ["pytest>=7", "linearmodels>=4.27", "ruff>=0.6", "build", "twine"]
+plots = ["matplotlib>=3.5"]
+test = ["pytest>=7", "linearmodels>=4.27", "matplotlib>=3.5"]
+dev = ["pytest>=7", "linearmodels>=4.27", "matplotlib>=3.5", "ruff>=0.6", "build", "twine"]
 docs = ["mkdocs>=1.5", "mkdocs-material>=9"]
 
 [project.urls]

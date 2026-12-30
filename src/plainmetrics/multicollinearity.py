@@ -110,4 +110,13 @@ def vif(model_or_data, warn_at: float = 5.0, serious_at: float = 10.0) -> Result
         guide=guide_for("multicollinearity"),
         details={"vif": values, "warn_at": warn_at, "serious_at": serious_at},
         statistic_name="highest VIF",
+        key="vif",
+        outcome=("problem" if serious else "watch" if watch else "ok"),
+        params={
+            "list": _list(serious) if serious else _list(watch) if watch else "",
+            "worst": worst,
+            "worst_value": format_number(values[worst], 1),
+            "serious_at": f"{serious_at:g}",
+            "infinite": any(v == float("inf") for v in serious.values()),
+        },
     )

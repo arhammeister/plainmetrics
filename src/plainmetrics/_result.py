@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import textwrap
 from dataclasses import dataclass, field
+from html import escape
 from typing import Any
 
 from . import _config
@@ -48,6 +49,13 @@ def p_phrase(p: float | None) -> str:
     """Write a p-value inside a sentence: "p = 0.034" or "p < 0.001"."""
     text = format_p(p)
     return f"p {text}" if text.startswith("<") else f"p = {text}"
+
+
+def _md_escape(text: str) -> str:
+    """Escape the characters that Markdown would treat as formatting."""
+    for ch in ("\\", "*", "_", "`", "[", "]", "<", ">", "|"):
+        text = text.replace(ch, "\\" + ch)
+    return text
 
 
 def _wrap(label: str, text: str) -> str:
@@ -106,6 +114,11 @@ class Result:
     guide: dict[str, str] | None = None
     details: dict[str, Any] = field(default_factory=dict)
     statistic_name: str = "statistic"
+    #: Identifies the message set, so the explanation can be shown in other
+    #: languages (see ``set_options(language=...)``).
+    key: str = ""
+    outcome: str = ""
+    params: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self):
         # Keep plain Python types, so `result.problem is True` works and
@@ -117,15 +130,38 @@ class Result:
         if self.p_value is not None:
             self.p_value = float(self.p_value)
 
+    def text(self, field: str, language: str | None = None) -> str:
+        """One part of the explanation ("checks", "verdict", "meaning" or
+        "next_step") in the chosen language, falling back to English."""
+        language = _config.check_language(language or _config.language)
+        if language != "en":
+            from ._i18n import translate
+
+            out = translate(self, field, language)
+            if out is not None:
+                return out
+        return getattr(self, field)
+
+    def name(self, language: str | None = None) -> str:
+        """The test's name in the chosen language."""
+        language = _config.check_language(language or _config.language)
+        from ._i18n import test_name
+
+        return test_name(self.test, language)
+
     @property
     def mark(self) -> str:
         """A short marker: ``[ok]``, ``[!!]`` (problem) or ``[??]`` (unclear)."""
         return _MARKS[self.problem]
 
-    def numbers_line(self) -> str:
+    def numbers_line(self, language: str | None = None) -> str:
+        from ._i18n import label
+
+        language = _config.check_language(language or _config.language)
         parts = []
         if self.statistic is not None:
-            parts.append(f"{self.statistic_name} = {format_number(self.statistic)}")
+            stat_name = label(self.statistic_name, language)
+            parts.append(f"{stat_name} = {format_number(self.statistic)}")
         if self.p_value is not None:
             text = format_p(self.p_value)
             parts.append(f"p-value {text}" if text.startswith("<") else f"p-value = {text}")
@@ -133,19 +169,78 @@ class Result:
             parts.append(f"alpha = {format_number(self.alpha, 2)}")
         return ", ".join(parts)
 
-    def explain(self) -> str:
-        """Return the full plain-English explanation as text."""
-        lines = [
-            f"{self.mark} {self.test}",
-            _wrap("Checks", self.checks),
-            _wrap("Numbers", self.numbers_line()),
-            _wrap("Verdict", self.verdict),
-            _wrap("What it means", self.meaning),
-            _wrap("Next step", self.next_step),
-        ]
-        if self.guide and _config.show_guide_links:
-            lines.append(_wrap("Longer guide", f"{self.guide['title']}: {self.guide['url']}"))
+    def short(self, language: str | None = None) -> str:
+        """One line: mark, test, verdict."""
+        return f"{self.mark} {self.name(language)}: {self.text('verdict', language)}"
+
+    def explain(self, level: str | None = None, language: str | None = None) -> str:
+        """Return the plain-English explanation as text.
+
+        Parameters
+        ----------
+        level : {"student", "standard", "researcher"}, optional
+            How much to say. Defaults to the package setting
+            (``set_options(level=...)``), which starts as "standard".
+            "student" adds how the verdict follows from the numbers;
+            "researcher" gives the verdict, numbers and next step only.
+        language : {"en", "id"}, optional
+            Language of the text. Defaults to ``set_options(language=...)``.
+        """
+        lines = [f"{self.mark} {self.name(language)}"]
+        for lab, text in self._rows(level, language):
+            lines.append(_wrap(lab, text))
         return "\n".join(lines)
+
+    def _rows(self, level: str | None = None, language: str | None = None):
+        from ._i18n import label
+
+        level = _config.check_level(level or _config.level)
+        language = _config.check_language(language or _config.language)
+        rows = []
+        if level != "researcher":
+            rows.append(("Checks", self.text("checks", language)))
+        rows.append(("Numbers", self.numbers_line(language)))
+        rows.append(("Verdict", self.text("verdict", language)))
+        if level == "student":
+            hint = None
+            if language != "en":
+                from ._i18n import how_to_read as how_to_read_i18n
+
+                hint = how_to_read_i18n(self, language)
+            if hint is None:
+                from ._glossary import how_to_read
+
+                hint = how_to_read(self)
+            if hint:
+                rows.append(("How to read it", hint))
+        if level != "researcher":
+            rows.append(("What it means", self.text("meaning", language)))
+        rows.append(("Next step", self.text("next_step", language)))
+        if self.guide and _config.show_guide_links and level != "researcher":
+            rows.append(("Longer guide", f"{self.guide['title']}: {self.guide['url']}"))
+        return [(label(lab, language), text) for lab, text in rows]
+
+    def to_markdown(self, level: str | None = None, language: str | None = None) -> str:
+        """The explanation as Markdown, for notebooks, reports or a README."""
+        lines = [f"**{_md_escape(self.mark)} {_md_escape(self.name(language))}**", ""]
+        for label, text in self._rows(level, language):
+            lines.append(f"- **{label}:** {_md_escape(text)}")
+        return "\n".join(lines)
+
+    def _repr_html_(self) -> str:
+        colour = {True: "#b45309", False: "#047857", None: "#4b5563"}[self.problem]
+        word = {True: "Problem found", False: "No problem found", None: "See verdict"}[self.problem]
+        body = "".join(
+            f"<tr><th style='text-align:left;vertical-align:top;padding:2px 8px 2px 0'>{escape(label)}</th>"
+            f"<td style='text-align:left;padding:2px 0'>{escape(text)}</td></tr>"
+            for label, text in self._rows()
+        )
+        return (
+            f"<div style='border-left:4px solid {colour};padding:4px 10px;margin:6px 0'>"
+            f"<div><strong>{escape(self.name())}</strong> "
+            f"<span style='color:{colour}'>{word}</span></div>"
+            f"<table style='border:none;margin-top:4px'>{body}</table></div>"
+        )
 
     def to_dict(self) -> dict[str, Any]:
         """Return the result as a plain dictionary (handy for tables or JSON)."""
@@ -186,35 +281,81 @@ class Report:
         """Results that could not give a clear answer."""
         return [r for r in self.results if r.problem is None]
 
-    def summary(self) -> str:
+    def summary(self, language: str | None = None) -> str:
         """A short overview: one line per test."""
-        lines = [self.title, ""]
+        from ._i18n import label, report_text
+
+        language = _config.check_language(language or _config.language)
+        lines = [report_text(self.title, language), ""]
         for r in self.results:
-            lines.append(
-                textwrap.fill(
-                    f"{r.mark} {r.test}: {r.verdict}",
-                    width=WIDTH,
-                    subsequent_indent="     ",
-                )
-            )
+            lines.append(textwrap.fill(r.short(language), width=WIDTH, subsequent_indent="     "))
         n = len(self.problems)
         lines.append("")
         if n == 0:
-            lines.append("No problems found by these checks.")
+            lines.append(
+                label("none", language) if language != "en" else "No problems found by these checks."
+            )
         elif n == 1:
-            lines.append("1 check points to a problem. Details below.")
+            lines.append(
+                label("one", language) if language != "en" else "1 check points to a problem. Details below."
+            )
         else:
-            lines.append(f"{n} checks point to a problem. Details below.")
+            lines.append(
+                label("many", language).format(n=n)
+                if language != "en"
+                else f"{n} checks point to a problem. Details below."
+            )
+        note_word = label("Note", language)
         for note in self.notes:
-            lines.append(textwrap.fill(f"Note: {note}", width=WIDTH, subsequent_indent="      "))
+            text = report_text(note, language)
+            lines.append(
+                textwrap.fill(
+                    f"{note_word}: {text}", width=WIDTH, subsequent_indent=" " * (len(note_word) + 2)
+                )
+            )
         return "\n".join(lines)
 
-    def explain(self) -> str:
-        """The summary followed by the full explanation of every test."""
-        blocks = [self.summary()]
+    def explain(self, level: str | None = None, language: str | None = None) -> str:
+        """The summary followed by the explanation of every test."""
+        blocks = [self.summary(language)]
         for r in self.results:
-            blocks.append(r.explain())
+            blocks.append(r.explain(level, language))
         return ("\n\n" + "-" * WIDTH + "\n").join(blocks)
+
+    def to_markdown(self, level: str | None = None, language: str | None = None) -> str:
+        """The whole report as Markdown."""
+        from ._i18n import label, report_text
+
+        language = _config.check_language(language or _config.language)
+        parts = [f"### {_md_escape(report_text(self.title, language))}", ""]
+        for r in self.results:
+            parts.append(f"- {_md_escape(r.short(language))}")
+        for note in self.notes:
+            parts.append(f"- *{label('Note', language)}: {_md_escape(report_text(note, language))}*")
+        for r in self.results:
+            parts += ["", r.to_markdown(level, language)]
+        return "\n".join(parts)
+
+    def _repr_html_(self) -> str:
+        n = len(self.problems)
+        head = (
+            "No problems found by these checks."
+            if n == 0
+            else ("1 check points to a problem." if n == 1 else f"{n} checks point to a problem.")
+        )
+        notes = "".join(f"<li><em>{escape(x)}</em></li>" for x in self.notes)
+        return (
+            f"<div><h4 style='margin:4px 0'>{escape(self.title)}</h4><p>{escape(head)}</p>"
+            + "".join(r._repr_html_() for r in self.results)
+            + (f"<ul>{notes}</ul>" if notes else "")
+            + "</div>"
+        )
+
+    def write_up(self) -> str:
+        """A methods paragraph describing these checks, ready to edit into a thesis or paper."""
+        from .writeup import write_up
+
+        return write_up(self)
 
     def to_frame(self):
         """Return the results as a pandas DataFrame, one row per test."""

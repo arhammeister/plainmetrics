@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- New tests: `shapiro_wilk()`, `goldfeld_quandt()`, `ljung_box()`, `granger()`,
+  and IV checks `weak_instruments()`, `overidentification()`, `endogeneity()`
+  and `diagnose_iv()` for linearmodels results.
+- Reading levels: `set_options(level="student" | "standard" | "researcher")`.
+- Bahasa Indonesia: `set_options(language="id")`, covering 14 tests and the
+  report summaries.
+- Jupyter display for results and reports, and `to_markdown()`.
+- `Report.write_up()`: a methods paragraph for a thesis or paper.
+- `plot()`: four diagnostic panels titled with each test's verdict.
+- `suggest()`: lists the checks that fit a model, series or DataFrame.
 - Security policy, pull request template and issue template settings.
 - Test policy written into CONTRIBUTING.md.
 - Code is checked with ruff in CI; CodeQL and OpenSSF Scorecard workflows

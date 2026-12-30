@@ -87,4 +87,7 @@ def reset(model, power: int = 3, alpha: float = 0.05) -> Result:
         next_step=next_step,
         guide=guide_for("functional_form"),
         details={"power": power, "df_num": q, "df_denom": float(df_resid)},
+        key="reset",
+        outcome=("problem" if wrong else "ok"),
+        params={"p": p_phrase(p), "alpha": f"{alpha:g}"},
     )

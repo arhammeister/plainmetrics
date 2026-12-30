@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 from statsmodels.stats.diagnostic import het_breuschpagan, het_white
 
 from ._compat import check_alpha, exog_of, get_fitted, has_constant, resid_of
@@ -34,7 +35,7 @@ _NEXT_PROBLEM = (
 _NEXT_OK = "No change needed for this issue. Keep the usual standard errors."
 
 
-def _build(name, stat, p, alpha, extra):
+def _build(name, stat, p, alpha, extra, key=""):
     problem = p < alpha
     if problem:
         verdict = (
@@ -55,6 +56,13 @@ def _build(name, stat, p, alpha, extra):
         next_step=_NEXT_PROBLEM if problem else _NEXT_OK,
         guide=guide_for("heteroskedasticity"),
         details=extra,
+        key=key,
+        outcome="problem" if problem else "ok",
+        params={
+            "p": p_phrase(p),
+            "alpha": f"{alpha:g}",
+            **{k: v for k, v in extra.items() if isinstance(v, str)},
+        },
     )
 
 
@@ -92,6 +100,7 @@ def breusch_pagan(model, alpha: float = 0.05) -> Result:
         lm_p,
         alpha,
         {"f_statistic": float(f), "f_p_value": float(f_p)},
+        key="heteroskedasticity",
     )
 
 
@@ -132,4 +141,60 @@ def white(model, alpha: float = 0.05) -> Result:
         lm_p,
         alpha,
         {"f_statistic": float(f), "f_p_value": float(f_p)},
+        key="heteroskedasticity",
     )
+
+
+def goldfeld_quandt(model, sort_by: int | str | None = None, alpha: float = 0.05) -> Result:
+    """Goldfeld-Quandt test: is the error spread larger in one part of the data?
+
+    Sorts the rows by one predictor, drops the middle, and compares the
+    error spread in the low and high groups.
+
+    Parameters
+    ----------
+    model : fitted statsmodels regression
+    sort_by : int or str, optional
+        Column position or name of the predictor to sort by. Defaults to
+        the first predictor after the constant.
+    alpha : float, default 0.05
+
+    Returns
+    -------
+    Result
+
+    Notes
+    -----
+    The null hypothesis is equal spread in both groups. This version tests
+    whether the spread increases with the sorting variable.
+    """
+    from statsmodels.stats.diagnostic import het_goldfeldquandt
+
+    from ._compat import call_tuple
+
+    alpha = check_alpha(alpha)
+    model = get_fitted(model)
+    exog = exog_of(model)
+    names = list(getattr(model.model, "exog_names", [f"x{i}" for i in range(exog.shape[1])]))
+    if sort_by is None:
+        idx = 1 if has_constant(model) and exog.shape[1] > 1 else 0
+    elif isinstance(sort_by, str):
+        if sort_by not in names:
+            raise ValueError(f"'{sort_by}' is not a predictor in the model. Choose from {names}.")
+        idx = names.index(sort_by)
+    else:
+        idx = int(sort_by)
+    endog = np.asarray(model.model.endog, dtype=float)
+    out = call_tuple(het_goldfeldquandt, endog, exog, idx=idx, alternative="increasing")
+    f, p = float(out[0]), float(out[1])
+    res = _build(
+        "Goldfeld-Quandt test (heteroskedasticity)",
+        f,
+        p,
+        alpha,
+        {"sorted_by": names[idx]},
+        key="goldfeld_quandt",
+    )
+    res.checks = f"Whether the errors spread out more for high values of {names[idx]} than for low ones."
+    res.statistic_name = "F"
+    return res

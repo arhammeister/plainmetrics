@@ -104,6 +104,9 @@ def adf(series, trend: str = "c", alpha: float = 0.05, maxlag: int | None = None
             "nobs": nobs,
             "critical_values": {k: float(v) for k, v in dict(crit).items()},
         },
+        key="adf",
+        outcome=("ok" if stationary else "problem"),
+        params={"p": p_phrase(p), "alpha": f"{alpha:g}", "trend": trend},
     )
 
 
@@ -170,6 +173,9 @@ def kpss(series, trend: str = "c", alpha: float = 0.05) -> Result:
             "p_value_bound": bound,
             "critical_values": {k: float(v) for k, v in dict(crit).items()},
         },
+        key="kpss",
+        outcome=("problem" if wanders else "ok"),
+        params={"p": p_text, "alpha": f"{alpha:g}", "trend": trend},
     )
 
 

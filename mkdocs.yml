@@ -7,6 +7,7 @@ nav:
   - Home: index.md
   - Getting started: getting-started.md
   - Reading a result: reading-results.md
+  - Output, languages and write-ups: output-options.md
   - Tests:
       - Regression checks (diagnose): tests/diagnose.md
       - Heteroskedasticity: tests/heteroskedasticity.md
@@ -17,4 +18,5 @@ nav:
       - Stationarity (ADF, KPSS): tests/stationarity.md
       - Cointegration: tests/cointegration.md
       - Panel data (Hausman): tests/hausman.md
+      - More tests (Shapiro-Wilk, Goldfeld-Quandt, Ljung-Box, Granger, IV): tests/more-tests.md
   - Contributing: contributing.md

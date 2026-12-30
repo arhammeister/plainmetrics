@@ -65,12 +65,13 @@ Next step: Refit with robust standard errors, for example
 
 ```bash
 pip install plainmetrics            # core
-pip install "plainmetrics[panel]"   # adds linearmodels for panel examples
+pip install "plainmetrics[panel]"   # adds linearmodels for panel and IV examples
+pip install "plainmetrics[plots]"   # adds matplotlib for pm.plot()
 ```
 
 Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or newer.
 
-## What is included in v0.1
+## What is included
 
 | Question | Function | Test |
 |---|---|---|
@@ -83,6 +84,27 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Does a series wander or stay steady? | `adf(s)`, `kpss(s)`, `stationarity(s)` | ADF, KPSS, both together |
 | Are wandering series tied together? | `engle_granger(y, x)`, `johansen(df)` | Engle-Granger, Johansen |
 | Fixed or random effects? | `hausman(fixed, random)` | Hausman |
+| Is the spread larger for high values of one variable? | `goldfeld_quandt(model)` | Goldfeld-Quandt |
+| Bell shape, small samples | `shapiro_wilk(model_or_series)` | Shapiro-Wilk |
+| Patterns over time in a series or residuals | `ljung_box(x)` | Ljung-Box |
+| Does the past of x help predict y? | `granger(y, x)` | Granger causality |
+| Are my instruments strong and valid? Was IV needed? | `diagnose_iv(result)` | First-stage F, Sargan, Wu-Hausman |
+| Which checks fit my data? | `suggest(obj)` | |
+
+## More ways to see the results
+
+- **Reading level:** `pm.set_options(level="student")` adds how each verdict
+  follows from the numbers; `"researcher"` keeps only the numbers, verdict and
+  next step.
+- **Bahasa Indonesia:** `pm.set_options(language="id")`. Fourteen tests are
+  translated so far.
+- **Jupyter:** results show as a tidy coloured table.
+- **Thesis write-up:** `pm.diagnose(model).write_up()` gives a methods
+  paragraph to edit into your work.
+- **Plots:** `pm.plot(model)` draws four diagnostic panels, each titled with
+  its verdict (`pip install "plainmetrics[plots]"`).
+
+See [Output, languages and write-ups](docs/output-options.md).
 
 ## Using the results in code
 

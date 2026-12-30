@@ -93,6 +93,9 @@ def durbin_watson(model) -> Result:
         guide=guide_for("autocorrelation"),
         details={"rule_of_thumb": "between 1.5 and 2.5 is usually fine"},
         statistic_name="Durbin-Watson",
+        key="durbin_watson",
+        outcome=("positive" if dw < 1.5 else "negative" if dw > 2.5 else "ok"),
+        params={"dw": format_number(dw, 2)},
     )
 
 
@@ -159,4 +162,96 @@ def breusch_godfrey(model, nlags: int | None = None, alpha: float = 0.05) -> Res
         next_step=next_step,
         guide=guide_for("autocorrelation"),
         details={"nlags": nlags, "f_statistic": f, "f_p_value": f_p},
+        key="breusch_godfrey",
+        outcome=("problem" if problem else "ok"),
+        params={"p": p_phrase(lm_p), "alpha": f"{alpha:g}", "lags": nlags},
+    )
+
+
+def ljung_box(model_or_series, lags: int | None = None, alpha: float = 0.05) -> Result:
+    """Ljung-Box test: are values (or residuals) linked to earlier ones?
+
+    Works on a single series or on a fitted model's residuals, so it is
+    useful for checking ARIMA-type models and plain time series.
+
+    Parameters
+    ----------
+    model_or_series : fitted model with ``.resid``, or array-like
+    lags : int, optional
+        How many periods back to check. Defaults to ``min(10, n // 5)``.
+    alpha : float, default 0.05
+
+    Returns
+    -------
+    Result
+
+    Notes
+    -----
+    The null hypothesis is no autocorrelation up to ``lags``.
+    """
+    import numpy as np
+    from statsmodels.stats.diagnostic import acorr_ljungbox
+
+    from ._compat import as_series
+
+    alpha = check_alpha(alpha)
+    if hasattr(model_or_series, "resid"):
+        x = np.asarray(model_or_series.resid, dtype=float)
+        x = x[np.isfinite(x)]
+        what = "the errors (residuals)"
+    else:
+        x = as_series(model_or_series)
+        what = "the series"
+    n = x.size
+    if lags is None:
+        lags = max(1, min(10, n // 5))
+    lags = int(lags)
+    if lags < 1:
+        raise ValueError("lags must be at least 1.")
+    table = acorr_ljungbox(x, lags=[lags], return_df=True)
+    stat = float(table["lb_stat"].iloc[-1])
+    p = float(table["lb_pvalue"].iloc[-1])
+    problem = p < alpha
+    lag_word = "period" if lags == 1 else "periods"
+    if problem:
+        verdict = (
+            f"Values in {what} are linked to earlier values within {lags} {lag_word} "
+            f"({p_phrase(p)}, below {alpha:g})."
+        )
+        meaning = (
+            "There is a pattern over time that the model has not captured, so forecasts "
+            "and standard errors that assume independent errors can be off."
+        )
+        next_step = (
+            "Add lags to the model (for example an AR term), or model the series with "
+            "ARIMA. For a regression, Newey-West (HAC) standard errors help."
+        )
+    else:
+        verdict = (
+            f"No clear sign that {what} are linked to earlier values within {lags} {lag_word} "
+            f"({p_phrase(p)}, not below {alpha:g})."
+        )
+        meaning = "The values look like independent noise over this range of lags."
+        next_step = "No change needed for this issue."
+    return Result(
+        test="Ljung-Box test (autocorrelation)",
+        checks="Whether values in a series, or a model's errors, are linked to earlier values.",
+        statistic=stat,
+        p_value=p,
+        alpha=alpha,
+        problem=problem,
+        verdict=verdict,
+        meaning=meaning,
+        next_step=next_step,
+        guide=guide_for("autocorrelation"),
+        details={"lags": lags, "nobs": int(n)},
+        statistic_name="Q",
+        key="ljung_box",
+        outcome=("problem" if problem else "ok"),
+        params={
+            "p": p_phrase(p),
+            "alpha": f"{alpha:g}",
+            "lags": lags,
+            "model": what.startswith("the errors"),
+        },
     )

@@ -4,7 +4,7 @@ Printing a result shows six parts:
 
 | Part | What it tells you |
 |---|---|
-| Mark | `[ok]` no problem found, `[!!]` a problem found, `[??]` unclear |
+| Mark | `[ok]` no problem found, `[!!]` a problem found, `[??]` unclear (for example Johansen finding as many links as series) |
 | Checks | What the test looks for, in one sentence |
 | Numbers | The test statistic, the p-value (if the test has one) and the significance level |
 | Verdict | The answer, with the p-value that led to it |
@@ -48,6 +48,12 @@ clear sign of" rather than "there is no".
 | ADF, KPSS | the series looks like it wanders |
 | Engle-Granger, Johansen | no long-run link was found, so a regression in levels is risky |
 | Hausman | random effects looks biased; use fixed effects |
+| Goldfeld-Quandt | the spread grows with the sorting variable |
+| Shapiro-Wilk | the errors are not bell-shaped |
+| Ljung-Box | values are linked to earlier values |
+| First-stage F | instruments are weak (F below 10) |
+| Sargan | at least one instrument looks invalid |
+| Granger, Wu-Hausman | never: either answer is a finding, so these are always `[ok]` and the verdict carries the answer |
 
 ## Reports
 

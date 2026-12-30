@@ -10,8 +10,9 @@ wording, examples and bug reports are as useful as new tests.
 - **Improve wording.** If an explanation would confuse a first-year student,
   it needs fixing. Small wording pull requests are welcome.
 - **Add a test.** See "Adding a test" below.
-- **Translate.** We would like explanations in other languages (see the
-  good first issues).
+- **Translate.** Explanations live in English in each test module, and
+  translations live in `src/plainmetrics/_i18n.py`, keyed by each result's
+  `key` and `outcome`. Bahasa Indonesia is started; new languages are welcome.
 
 Issues labelled `good first issue` are a gentle place to start. The list we
 started with is in [GOOD_FIRST_ISSUES.md](https://github.com/arhammeister/plainmetrics/blob/main/GOOD_FIRST_ISSUES.md).

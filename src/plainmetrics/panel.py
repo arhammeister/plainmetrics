@@ -130,4 +130,7 @@ def hausman(fixed, random, alpha: float = 0.05) -> Result:
         next_step=next_step,
         guide=guide_for("panel"),
         details={"df": dof, "coefficients_compared": [str(c) for c in common], "warnings": notes},
+        key="hausman",
+        outcome=("problem" if use_fe else "ok"),
+        params={"p": p_phrase(p), "alpha": f"{alpha:g}", "pd_warning": bool(notes)},
     )
