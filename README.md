@@ -1,5 +1,9 @@
 # plainmetrics
 
+[![tests](https://github.com/arhammeister/plainmetrics/actions/workflows/tests.yml/badge.svg)](https://github.com/arhammeister/plainmetrics/actions/workflows/tests.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/arhammeister/plainmetrics/badge)](https://securityscorecards.dev/viewer/?uri=github.com/arhammeister/plainmetrics)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Econometrics tests that explain their results in plain English.
 
 Most statistics packages give you a test statistic and a p-value and stop
