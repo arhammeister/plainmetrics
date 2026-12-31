@@ -87,6 +87,13 @@ follow [Semantic Versioning](https://semver.org/).
   k and reasons when they disagree.
 - `fit.compare()` validates clusters on outside variables; checks, advice and plots.
 
+**Path diagrams**
+
+- `pm.path_diagram(fit)` (also `fit.plot("diagram")`) draws the path diagram of a PLS-SEM, CFA or SEM fit
+  with matplotlib only: constructs as ovals, indicators as boxes, loadings, weights and path coefficients
+  with significance stars, R² on endogenous constructs, mediators lifted above the direct path,
+  interaction terms dashed, covariances as curved arrows. Save it as PNG or SVG for a thesis or paper.
+
 **Conjoint analysis** (matches R conjoint and survival::clogit)
 
 - `pm.conjoint()`: rating or ranking conjoint with part-worths, importance, holdout validation and a market
@@ -97,6 +104,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The chi-square difference test of `fit.compare()` treats a tiny negative difference (optimizer rounding)
+  as zero, so equal-fitting nested models are compared on every SciPy version.
 - `pm.advise()` no longer fails when a family or source has no short title or citation registered.
 
 ## [0.4.0] - 2027-01-01

@@ -24,7 +24,7 @@ Tulis satu baris per konstruk: nama konstruk, `=~` ("diukur oleh"), lalu butir-b
 ```python
 import plainmetrics as pm
 
-pm.set_options(language="id")   # semua penjelasan dalam Bahasa Indonesia
+pm.set_options(language="id")  # semua penjelasan dalam Bahasa Indonesia
 
 df = pm.datasets.load("holzinger_swineford_1939")
 hs_model = """
@@ -55,11 +55,11 @@ Keluarannya dimulai dengan penjelasan metode, lalu bagian-bagian berikut:
 
 ```python
 fit.fit_measures[["chisq", "df", "pvalue", "cfi", "tli", "rmsea", "srmr"]]
-fit.loadings()               # loading tak terstandar dan terstandar, SE, z, p, selang kepercayaan
-fit.reliability              # omega, AVE, akar AVE, korelasi terbesar (kriteria Fornell-Larcker)
-fit.htmt                     # HTMT; fit.htmt2 memakai rata-rata geometrik
-fit.r2                       # R-squared setiap butir dan konstruk yang diprediksi
-fit.residual_correlations    # korelasi teramati dikurangi korelasi model
+fit.loadings()  # loading tak terstandar dan terstandar, SE, z, p, selang kepercayaan
+fit.reliability  # omega, AVE, akar AVE, korelasi terbesar (kriteria Fornell-Larcker)
+fit.htmt  # HTMT; fit.htmt2 memakai rata-rata geometrik
+fit.r2  # R-squared setiap butir dan konstruk yang diprediksi
+fit.residual_correlations  # korelasi teramati dikurangi korelasi model
 fit.residuals("standardized")  # residual sebagai statistik z (|z| > 2,58 perlu dilihat), seperti lavaan
 fit.modification_indices.head(10)
 ```
@@ -87,7 +87,7 @@ model = """
 """
 fit = pm.sem(model, data)
 print(fit)
-fit.defined          # efek tidak langsung dan total: estimasi, SE metode delta, p, selang kepercayaan
+fit.defined  # efek tidak langsung dan total: estimasi, SE metode delta, p, selang kepercayaan
 ```
 
 Analisis jalur dengan variabel teramati saja (misalnya rata-rata skor tiap skala) juga bisa,
@@ -104,8 +104,8 @@ Efek tidak langsung a*b sering tidak berdistribusi normal, jadi uji yang dianjur
 
 ```python
 boot = fit.bootstrap(n_boot=2000, seed=1)
-boot.loc[["tidak_langsung", "total"]]   # est, boot.se, ci.lower, ci.upper
-bc = fit.bootstrap(n_boot=2000, seed=1, ci="bc")   # selang terkoreksi bias ("bca.simple" di lavaan)
+boot.loc[["tidak_langsung", "total"]]  # est, boot.se, ci.lower, ci.upper
+bc = fit.bootstrap(n_boot=2000, seed=1, ci="bc")  # selang terkoreksi bias ("bca.simple" di lavaan)
 ```
 
 Efek didukung bila selangnya tidak mencakup 0.
@@ -136,14 +136,14 @@ Pengguna AMOS sering melaporkan nilai p **bootstrap Bollen-Stine** untuk chi-squ
 `test = "bollen.stine"` di lavaan); pemeriksaan chi-square kemudian menyebutkannya:
 
 ```python
-fit.bollen_stine(n_boot=2000, seed=1)   # chisq, df, pvalue, boot.larger, n_ok, n_boot
+fit.bollen_stine(n_boot=2000, seed=1)  # chisq, df, pvalue, boot.larger, n_ok, n_boot
 ```
 
 ## Resep: meminta saran saat ada masalah
 
 ```python
 saran = pm.advise(fit)
-print(saran)                   # pilihan A/B/C: kapan cocok, untung-ruginya, kode, kalimat laporan
+print(saran)  # pilihan A/B/C: kapan cocok, untung-ruginya, kode, kalimat laporan
 saran.decision("sem").recommended
 ```
 
@@ -168,8 +168,8 @@ disamakan, dua faktor digabung), uji apakah batasan itu memperburuk kecocokan, s
 oblique = pm.cfa(hs_model, df)
 ortogonal = pm.cfa(hs_model, df, orthogonal=True)
 hasil = oblique.compare(ortogonal)
-print(hasil)                 # kesimpulan, artinya, dan langkah berikutnya
-hasil.details["table"]       # Df, AIC, BIC, Chisq, Chisq diff, RMSEA, Df diff, Pr(>Chisq)
+print(hasil)  # kesimpulan, artinya, dan langkah berikutnya
+hasil.details["table"]  # Df, AIC, BIC, Chisq, Chisq diff, RMSEA, Df diff, Pr(>Chisq)
 ```
 
 Dengan `estimator="MLR"` atau `"MLM"` uji yang dipakai adalah selisih terskala Satorra-Bentler
@@ -180,8 +180,8 @@ lebih baik).
 
 ```python
 orde2 = pm.cfa(hs_model + "\n g =~ visual + textual + speed", df)
-orde2.reliability          # omega dan AVE setiap faktor orde pertama
-orde2.reliability_higher   # omega_L1 faktor g, seperti compRelSEM(fit, higher = "g") di semTools
+orde2.reliability  # omega dan AVE setiap faktor orde pertama
+orde2.reliability_higher  # omega_L1 faktor g, seperti compRelSEM(fit, higher = "g") di semTools
 ```
 
 Korelasi faktor orde pertama dengan `g` adalah loading orde kedua, sehingga pasangan itu tidak
@@ -196,10 +196,12 @@ yang makin ketat, seperti `cfa(..., group = , group.equal = )` di lavaan:
 
 ```python
 inv = pm.measurement_invariance(hs_model, df, group="school")
-print(inv.explain(language="id"))   # kecocokan setiap tingkat, perbandingan, rata-rata laten, lalu setiap pemeriksaan
-inv.fits                            # konfigural, metrik, skalar, ketat: chisq, df, CFI, TLI, RMSEA, SRMR, AIC, BIC
-inv.comparisons                     # setiap tingkat dibanding tingkat sebelumnya: selisih chi-square, ΔCFI, ΔRMSEA, holds
-inv.latent_means                    # perbedaan rata-rata laten (pakai hanya bila invariansi skalar terpenuhi)
+print(
+    inv.explain(language="id")
+)  # kecocokan setiap tingkat, perbandingan, rata-rata laten, lalu setiap pemeriksaan
+inv.fits  # konfigural, metrik, skalar, ketat: chisq, df, CFI, TLI, RMSEA, SRMR, AIC, BIC
+inv.comparisons  # setiap tingkat dibanding tingkat sebelumnya: selisih chi-square, ΔCFI, ΔRMSEA, holds
+inv.latent_means  # perbedaan rata-rata laten (pakai hanya bila invariansi skalar terpenuhi)
 print(inv.write_up(language="id"))
 ```
 
@@ -211,7 +213,7 @@ gagal, bebaskan butir yang berbeda (invariansi parsial), ditulis seperti `group.
 
 ```python
 inv = pm.measurement_invariance(hs_model, df, group="school", partial=["x3 ~ 1", "x7 ~ 1"])
-print(pm.advise(inv).explain(language="id"))   # apa yang perlu dilakukan, lengkap dengan kode
+print(pm.advise(inv).explain(language="id"))  # apa yang perlu dilakukan, lengkap dengan kode
 ```
 
 `inv.partial_suggestions` menyebut, untuk setiap tingkat yang gagal, parameter yang bila
@@ -224,16 +226,29 @@ turunan (`:=`) tidak dipakai di sini; uji model pengukurannya (baris `=~`).
 ## Resep lain
 
 ```python
-pm.cfa(hs_model, df, std_lv=True)        # varians faktor = 1, semua loading bebas
-pm.cfa(hs_model, df, orthogonal=True)    # faktor tidak berkorelasi
-pm.cfa("visual =~ x1 + a*x2 + a*x3", df)                      # loading sama (label sama)
-pm.cfa(hs_model + "\n g =~ visual + textual + speed", df)        # faktor orde kedua
-fit.plot("loadings")                  # grafik loading terstandar (garis 0,50 dan 0,70)
+pm.cfa(hs_model, df, std_lv=True)  # varians faktor = 1, semua loading bebas
+pm.cfa(hs_model, df, orthogonal=True)  # faktor tidak berkorelasi
+pm.cfa("visual =~ x1 + a*x2 + a*x3", df)  # loading sama (label sama)
+pm.cfa(hs_model + "\n g =~ visual + textual + speed", df)  # faktor orde kedua
+fit.plot("loadings")  # grafik loading terstandar (garis 0,50 dan 0,70)
 fit.plot("residuals", language="id")  # peta panas korelasi residual
-fit.factor_scores()                   # skor faktor (metode regresi, seperti lavPredict)
+fit.factor_scores()  # skor faktor (metode regresi, seperti lavPredict)
 fit.factor_scores(method="bartlett")  # skor Bartlett, seperti lavPredict(method = "Bartlett")
-print(fit.write_up(language="id"))    # paragraf metode dan hasil untuk skripsi
+print(fit.write_up(language="id"))  # paragraf metode dan hasil untuk skripsi
 ```
+
+## Resep: diagram jalur
+
+```python
+fig = pm.path_diagram(fit, language="id")  # atau fit.plot("diagram")
+fig.savefig("model.png", dpi=300)  # untuk Word atau poster
+fig.savefig("model.svg")  # tetap tajam di ukuran apa pun, untuk jurnal
+```
+
+Konstruk digambar sebagai oval dan indikator sebagai kotak. Panah reflektif mengarah dari konstruk ke
+item; panah formatif mengarah dari item ke konstruk. Angka di panah adalah loading terstandar (std.all)
+dan koefisien jalur, dengan tanda bintang signifikansi (`*` p < 0,05, `**` p < 0,01, `***` p < 0,001;
+untuk PLS-SEM bintang muncul setelah bootstrap). Konstruk endogen menampilkan R² di dalam ovalnya.
 
 ## Pedoman yang dipakai
 
@@ -260,9 +275,9 @@ tersedia tetap terpakai, gunakan full-information maximum likelihood (FIML), sam
 `missing = "ml"` di lavaan:
 
 ```python
-fit = pm.cfa(hs_model, df, missing="ml")   # "fiml" juga bisa
-fit.means                                  # rata-rata butir yang diimplikasikan model
-print(fit)                                 # menyebut berapa persen jawaban yang kosong
+fit = pm.cfa(hs_model, df, missing="ml")  # "fiml" juga bisa
+fit.means  # rata-rata butir yang diimplikasikan model
+print(fit)  # menyebut berapa persen jawaban yang kosong
 ```
 
 FIML adalah cara yang dianjurkan bila data kosong terjadi secara acak (missing at random);

@@ -30,7 +30,7 @@ fit = pm.pls_sem(
     """,
     seed=1,  # the bootstrap (5,000 resamples by default) gives the same numbers every time
 )
-print(fit)            # the plain reading, section by section, then every check in full
+print(fit)  # the plain reading, section by section, then every check in full
 print(fit.summary())  # the reading with one line per check
 ```
 
@@ -54,9 +54,9 @@ fit = pm.pls_sem(df, measurement, [("COMP", "CUSA"), ("LIKE", "CUSA")], seed=1)
 
 ```python
 measurement = {
-    "COMP": ["comp_1", "comp_2", "comp_3"],                          # reflective
+    "COMP": ["comp_1", "comp_2", "comp_3"],  # reflective
     "QUAL": {"items": [f"qual_{i}" for i in range(1, 9)], "mode": "B"},  # formative
-    "CUSA": "cusa",                                                  # single item
+    "CUSA": "cusa",  # single item
 }
 fit = pm.pls_sem(df, measurement, {"COMP": ["QUAL"], "CUSA": ["COMP"]}, seed=1)
 ```
@@ -82,7 +82,21 @@ CUSL ~ COMP + LIKE + CUSA
 """
 fit = pm.pls_sem(df, model, seed=1)
 form = fit.outer[fit.outer["mode"] == "B"]
-print(form[["construct", "item", "weight", "weight_t", "weight_p", "weight_ci_low", "weight_ci_high", "loading", "vif"]])
+print(
+    form[
+        [
+            "construct",
+            "item",
+            "weight",
+            "weight_t",
+            "weight_p",
+            "weight_ci_low",
+            "weight_ci_high",
+            "loading",
+            "vif",
+        ]
+    ]
+)
 ```
 
 For formative items the check uses the rule of Hair et al. (2022, ch. 5):
@@ -93,19 +107,19 @@ keep an item with a non-significant weight when its loading is 0.50 or more.
 Every number is a pandas DataFrame on the result:
 
 ```python
-fit.outer                # one row per item: loading, weight, indicator reliability, VIF (+ bootstrap columns)
-fit.reliability          # Cronbach's alpha, rho_A, rho_C, AVE per construct
-fit.htmt                 # HTMT matrix (lower triangle)
-fit.htmt_ci              # HTMT with bootstrap intervals and the one-sided 95% upper bound
-fit.fornell_larcker      # square root of AVE on the diagonal, correlations below
-fit.cross_loadings       # every item against every construct
-fit.paths                # estimate, se, t, p, p_boot, ci_low, ci_high, significant, f2
-fit.r2                   # R-squared, adjusted R-squared, AIC, BIC
-fit.inner_vif            # collinearity of predictors
-fit.total_effects        # total effects (with bootstrap columns)
-fit.indirect_effects     # every specific indirect effect, with its interval and type of mediation
-fit.scores               # construct scores
-fit.table("reliability") # the same tables by name; fit.tables lists them all
+fit.outer  # one row per item: loading, weight, indicator reliability, VIF (+ bootstrap columns)
+fit.reliability  # Cronbach's alpha, rho_A, rho_C, AVE per construct
+fit.htmt  # HTMT matrix (lower triangle)
+fit.htmt_ci  # HTMT with bootstrap intervals and the one-sided 95% upper bound
+fit.fornell_larcker  # square root of AVE on the diagonal, correlations below
+fit.cross_loadings  # every item against every construct
+fit.paths  # estimate, se, t, p, p_boot, ci_low, ci_high, significant, f2
+fit.r2  # R-squared, adjusted R-squared, AIC, BIC
+fit.inner_vif  # collinearity of predictors
+fit.total_effects  # total effects (with bootstrap columns)
+fit.indirect_effects  # every specific indirect effect, with its interval and type of mediation
+fit.scores  # construct scores
+fit.table("reliability")  # the same tables by name; fit.tables lists them all
 ```
 
 Save them for your thesis:
@@ -122,9 +136,9 @@ with pd.ExcelWriter("pls_results.xlsx") as xl:  # needs openpyxl
 
 ```python
 fit = pm.pls_sem(df, model, bootstrap=5000, seed=2027)  # thesis setting (the default number)
-fit = pm.pls_sem(df, model, bootstrap=1000, seed=1)     # quicker while you try models
-fit = pm.pls_sem(df, model, bootstrap=0)                # no significance, instant
-fit = pm.pls_sem(df, model, ci=0.90, seed=1)            # 90% intervals
+fit = pm.pls_sem(df, model, bootstrap=1000, seed=1)  # quicker while you try models
+fit = pm.pls_sem(df, model, bootstrap=0)  # no significance, instant
+fit = pm.pls_sem(df, model, ci=0.90, seed=1)  # 90% intervals
 ```
 
 Significance is read from the percentile interval (it must leave out 0). The
@@ -160,8 +174,8 @@ The check compares `upper_95` (the one-sided 95% upper bound) with 0.85 and
 ```python
 pred = fit.plspredict(folds=10, repeats=10, seed=1)  # Hair et al. (2022) setting
 print(pred.metrics)  # Q2_predict, RMSE and MAE of PLS and of the LM benchmark per item
-print(pred.power)    # verdict per endogenous construct: high, medium, low, none
-print(fit)           # the reading now has a PLSpredict section and check
+print(pred.power)  # verdict per endogenous construct: high, medium, low, none
+print(fit)  # the reading now has a PLSpredict section and check
 ```
 
 `folds=None` runs leave-one-out (no randomness). `technique="EA"` predicts
@@ -188,7 +202,7 @@ fit = pm.pls_sem(
     seed=1,
 )
 print(fit.paths[fit.paths["from"] == "CUSA*SC"])  # the interaction path, its interval and f-squared
-print(fit.simple_slopes)                         # effect of CUSA at SC = -1, 0, +1 SD
+print(fit.simple_slopes)  # effect of CUSA at SC = -1, 0, +1 SD
 fit.plot("slopes")
 ```
 
@@ -232,8 +246,12 @@ Hair et al. (2022, ch. 5) check a formative construct against a single global
 item that measures the same concept. That is a two-construct PLS-SEM model:
 
 ```python
-red = pm.pls_sem(df, "QUAL <~ qual_1 + qual_2 + qual_3 + qual_4 + qual_5 + qual_6 + qual_7 + qual_8; "
-                     "QUAL_G =~ qual_global; QUAL_G ~ QUAL", bootstrap=0)
+red = pm.pls_sem(
+    df,
+    "QUAL <~ qual_1 + qual_2 + qual_3 + qual_4 + qual_5 + qual_6 + qual_7 + qual_8; "
+    "QUAL_G =~ qual_global; QUAL_G ~ QUAL",
+    bootstrap=0,
+)
 print(red.paths["estimate"])  # 0.708 or more supports convergent validity
 ```
 
@@ -241,10 +259,10 @@ print(red.paths["estimate"])  # 0.708 or more supports convergent validity
 
 ```python
 fit = pm.pls_sem(df, model, weighting="factor", seed=1)  # "path" (default), "centroid" or "factor"
-fit = pm.pls_sem(df, model, max_iter=1000, tol=1e-7)     # if the algorithm does not converge
-fit = pm.pls_sem(df, model, missing="drop")              # drop rows with missing answers
-fit = pm.pls_sem(df, model, missing="raise")             # stop if anything is missing (corp_rep has 11
-                                                         # missing answers, so this raises an error listing them)
+fit = pm.pls_sem(df, model, max_iter=1000, tol=1e-7)  # if the algorithm does not converge
+fit = pm.pls_sem(df, model, missing="drop")  # drop rows with missing answers
+fit = pm.pls_sem(df, model, missing="raise")  # stop if anything is missing (corp_rep has 11
+# missing answers, so this raises an error listing them)
 ```
 
 The default, `missing="mean"`, replaces a missing answer by the item mean, as
@@ -253,13 +271,28 @@ seminr and SmartPLS do.
 ## Plots
 
 ```python
-fit.plot("paths")     # path coefficients with their intervals
+fit.plot("paths")  # path coefficients with their intervals
 fit.plot("loadings")  # outer loadings with the 0.708 and 0.40 lines
-fit.plot("weights")   # outer weights of formative items
-fit.plot("htmt")      # HTMT heatmap
+fit.plot("weights")  # outer weights of formative items
+fit.plot("htmt")  # HTMT heatmap
 ```
 
 Each returns a matplotlib Figure (install matplotlib first).
+
+## Draw the path diagram
+
+```python
+fig = pm.path_diagram(fit)  # or fit.plot("diagram")
+fig.savefig("model.png", dpi=300)  # for Word or a poster
+fig.savefig("model.svg")  # sharp at any size, for a journal or LaTeX
+pm.path_diagram(fit, language="id")  # title and note in Bahasa Indonesia
+```
+
+Constructs are ovals and indicators are boxes. Reflective arrows point from the construct to its items;
+formative arrows point from the items to the construct. Arrows carry the loadings (or formative weights) and
+path coefficients with significance stars from the bootstrap (`*` p < .05, `**` p < .01, `***` p < .001),
+and each endogenous construct shows its R². Interaction terms are dashed ovals. The layout puts causes on
+the left and outcomes on the right, and lifts mediators above the direct path. Only matplotlib is needed.
 
 ## Decide what to do about a weak item or an HTMT problem
 
@@ -275,8 +308,8 @@ AVE, or how to handle two constructs that are not distinct.
 ## Write it up, in English or Bahasa Indonesia
 
 ```python
-print(fit.write_up())               # methods-and-results paragraph
+print(fit.write_up())  # methods-and-results paragraph
 print(fit.write_up(language="id"))  # the same in Bahasa Indonesia
 pm.set_options(language="id")
-print(fit)                          # the whole reading in Bahasa Indonesia
+print(fit)  # the whole reading in Bahasa Indonesia
 ```

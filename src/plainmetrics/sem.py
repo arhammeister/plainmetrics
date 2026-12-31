@@ -605,9 +605,14 @@ class SEMResult:
         ``kind="loadings"``: standardised loadings per item, coloured by factor, with lines at
         0.50 and 0.70 (Hair et al., 2019). ``kind="residuals"``: a heatmap of the residual
         correlations (observed minus model-implied); cells beyond +/-0.10 deserve a look
-        (Kline, 2016).
+        (Kline, 2016). ``kind="diagram"``: the path diagram, returned as a matplotlib Figure (see
+        :func:`plainmetrics.path_diagram`).
         """
         language = _config.check_language(language or _config.language)
+        if kind == "diagram":
+            from ._pathdiagram import path_diagram
+
+            return path_diagram(self, language=language, ax=ax)
         import matplotlib.pyplot as plt
 
         if kind == "loadings":
@@ -661,7 +666,7 @@ class SEMResult:
             ax.figure.colorbar(im, ax=ax, shrink=0.8)
             ax.set_title(pick(("Residual correlations", "Korelasi residual"), language))
             return ax
-        raise ValueError(f"kind must be 'loadings' or 'residuals', not {kind!r}.")
+        raise ValueError(f"kind must be 'loadings', 'residuals' or 'diagram', not {kind!r}.")
 
 
 # ---------------------------------------------------------------------------------------------------

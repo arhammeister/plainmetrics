@@ -155,7 +155,9 @@ fit.plot("clusters")  # rows on the first two principal components, coloured by 
 fit.plot("silhouette")  # silhouette plot
 fit.plot("profiles")  # each cluster's means in standard deviations (a "snake plot")
 tree.plot("dendrogram")  # hierarchical only
-choice.plot("elbow"); choice.plot("gap"); choice.plot("silhouette")
+choice.plot("elbow")
+choice.plot("gap")
+choice.plot("silhouette")
 ```
 
 Each returns a matplotlib Figure (`fig.savefig("clusters.png", dpi=200)`).

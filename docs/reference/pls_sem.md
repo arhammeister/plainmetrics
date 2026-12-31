@@ -109,6 +109,20 @@ model with interaction terms (run it on the main-effects model).
 | `predictions` | Averaged out-of-sample PLS predictions of each indicator. |
 | `folds`, `repeats`, `technique`, `seed` | The settings used. |
 
+## `path_diagram(fit, *, language=None, standardized=True, figsize=None, ax=None)`
+
+Draws the path diagram of a fit from `pls_sem()`, `cfa()` or `sem()` and returns a matplotlib Figure
+(also `fit.plot("diagram")`). Constructs are ovals, indicators and observed variables are boxes; arrows
+carry loadings, weights and path coefficients with significance stars (`*` p < .05, `**` p < .01,
+`***` p < .001; for PLS-SEM the stars need the bootstrap), and endogenous constructs show their R².
+
+- `language`: `"en"` or `"id"` for the title and the note under the figure.
+- `standardized`: CFA and SEM only; `True` shows std.all estimates, `False` the raw ones.
+- `figsize`: size in inches; by default it grows with the model. `ax`: draw into an existing Axes.
+
+Save it with `fig.savefig("model.png", dpi=300)` or `fig.savefig("model.svg")`. Raises `TypeError` for
+any other kind of fit. Needs matplotlib (`pip install "plainmetrics[plots]"`).
+
 ## Checks
 
 Each check is a `Result` with `key`, `problem` (`True` = problem, `False` =

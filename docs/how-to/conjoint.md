@@ -29,12 +29,12 @@ print(fit)  # what the method is, part-worths, importance, fit, then every check
 ## Get the numbers as tables
 
 ```python
-fit.partworths             # part-worth of every level (whole sample), with SE and CI
-fit.importance             # importance in %: 'average' (per person, then averaged) and 'aggregate'
+fit.partworths  # part-worth of every level (whole sample), with SE and CI
+fit.importance  # importance in %: 'average' (per person, then averaged) and 'aggregate'
 fit.individual_partworths  # one row per person; ready for segmentation
-fit.respondent_fit         # R2, adjusted R2, Pearson and Kendall of each person's model
-fit.coefficients           # the pooled regression
-fit.fit_stats              # R2, F test, profile-level Pearson r and Kendall tau
+fit.respondent_fit  # R2, adjusted R2, Pearson and Kendall of each person's model
+fit.coefficients  # the pooled regression
+fit.fit_stats  # R2, F test, profile-level Pearson r and Kendall tau
 fit.ideal_profile, fit.ideal_utility
 ```
 
@@ -50,7 +50,9 @@ fit = pm.conjoint(data, "rank", ["price", "brand"], respondent="id", response_ty
 ## Dummy coding instead of effects coding
 
 ```python
-fit = pm.conjoint(tea, "rating", ["price", "variety", "kind", "aroma"], respondent="respondent", coding="dummy")
+fit = pm.conjoint(
+    tea, "rating", ["price", "variety", "kind", "aroma"], respondent="respondent", coding="dummy"
+)
 ```
 
 With dummy coding the first level of each attribute is 0 and the others are compared with it. Importance and
@@ -59,8 +61,14 @@ predictions do not change.
 ## Check that price utility falls as price rises
 
 ```python
-fit = pm.conjoint(tea, "rating", ["price", "variety", "kind", "aroma"], respondent="respondent",
-                  levels={"price": ["low", "medium", "high"]}, ordered={"price": "decreasing"})
+fit = pm.conjoint(
+    tea,
+    "rating",
+    ["price", "variety", "kind", "aroma"],
+    respondent="respondent",
+    levels={"price": ["low", "medium", "high"]},
+    ordered={"price": "decreasing"},
+)
 [r for r in fit.checks if r.key == "conjoint_reversals"]
 ```
 
@@ -71,7 +79,9 @@ predictions (Pearson, Kendall's tau and hit rate).
 
 ```python
 tea["holdout"] = tea["profile"].isin([11, 12, 13])
-fit = pm.conjoint(tea, "rating", ["price", "variety", "kind", "aroma"], respondent="respondent", holdout="holdout")
+fit = pm.conjoint(
+    tea, "rating", ["price", "variety", "kind", "aroma"], respondent="respondent", holdout="holdout"
+)
 fit.holdout_stats
 ```
 
@@ -104,7 +114,7 @@ fit = pm.conjoint(tea, "rating", ["price", "variety", "kind", "aroma"], responde
 ## Remove careless respondents (as a sensitivity check)
 
 ```python
-fit.poor_fit                   # people whose adjusted R2 is 0 or less, or who gave one rating to everything
+fit.poor_fit  # people whose adjusted R2 is 0 or less, or who gave one rating to everything
 fit2 = fit.without_poor_fit()  # the same analysis without them
 fit.importance, fit2.importance
 ```
@@ -128,17 +138,21 @@ cbc = pm.choice_conjoint(
     "chosen",
     ["time", "change", "comfort"],
     choice_set="choice_set",
-    respondent="respondent",          # standard errors clustered by person
-    price="price",                    # numeric price -> willingness to pay
-    linear=["time", "change"],        # entered as numbers, one coefficient each
+    respondent="respondent",  # standard errors clustered by person
+    price="price",  # numeric price -> willingness to pay
+    linear=["time", "change"],  # entered as numbers, one coefficient each
     levels={"comfort": ["low", "medium", "high"]},
 )
 print(cbc)
 cbc.coefficients  # coefficient, model SE, robust SE, z, p, CI
-cbc.wtp           # willingness to pay with delta-method CIs
-cbc.fit_stats     # log-likelihood, LR test, McFadden pseudo R2, hit rate
-cbc.simulate({"A": {"time": 120, "change": 0, "comfort": "high", "price": 20},
-              "B": {"time": 150, "change": 1, "comfort": "low", "price": 12}})
+cbc.wtp  # willingness to pay with delta-method CIs
+cbc.fit_stats  # log-likelihood, LR test, McFadden pseudo R2, hit rate
+cbc.simulate(
+    {
+        "A": {"time": 120, "change": 0, "comfort": "high", "price": 20},
+        "B": {"time": 150, "change": 1, "comfort": "low", "price": 12},
+    }
+)
 ```
 
 ## A "none of these" option
@@ -147,20 +161,27 @@ Add a row per set for the no-choice alternative and mark it in a True/False colu
 empty):
 
 ```python
-cbc = pm.choice_conjoint(data, "chosen", ["brand", "size"], choice_set="task", respondent="id",
-                         price="price", none="is_none")
-cbc.coefficients.loc["none"]   # how attractive buying nothing is
-cbc.simulate(products, include_none=True)   # shares that include people who buy nothing
+cbc = pm.choice_conjoint(
+    data, "chosen", ["brand", "size"], choice_set="task", respondent="id", price="price", none="is_none"
+)
+cbc.coefficients.loc["none"]  # how attractive buying nothing is
+cbc.simulate(products, include_none=True)  # shares that include people who buy nothing
 ```
 
 ## Build the profiles for a new study
 
 ```python
-design = pm.conjoint_design({"price": ["15k", "20k", "25k"], "size": ["S", "M", "L"],
-                             "sugar": ["less", "normal", "extra"], "ice": ["less", "normal", "extra"]},
-                            n_profiles=9)
-print(design)        # D-efficiency (100% here: an orthogonal array like the L9), balance, checks
-design.profiles      # the 9 profiles to show
+design = pm.conjoint_design(
+    {
+        "price": ["15k", "20k", "25k"],
+        "size": ["S", "M", "L"],
+        "sugar": ["less", "normal", "extra"],
+        "ice": ["less", "normal", "extra"],
+    },
+    n_profiles=9,
+)
+print(design)  # D-efficiency (100% here: an orthogonal array like the L9), balance, checks
+design.profiles  # the 9 profiles to show
 ```
 
 Leave `n_profiles` out for the full factorial.
@@ -168,23 +189,23 @@ Leave `n_profiles` out for the full factorial.
 ## Plots
 
 ```python
-fit.plot("partworths")   # one bar chart per attribute
+fit.plot("partworths")  # one bar chart per attribute
 fit.plot("importance")
-fit.plot("fit")          # each person's R2
+fit.plot("fit")  # each person's R2
 cbc.plot("wtp")
 ```
 
 ## Decide what to do about the checks
 
 ```python
-print(pm.advise(fit))    # e.g. segments or not, removing careless respondents, reversed price utility
+print(pm.advise(fit))  # e.g. segments or not, removing careless respondents, reversed price utility
 print(pm.advise(cbc))
 ```
 
 ## Write it up
 
 ```python
-print(fit.write_up())          # English
-print(fit.write_up("id"))      # Bahasa Indonesia
+print(fit.write_up())  # English
+print(fit.write_up("id"))  # Bahasa Indonesia
 print(fit.explain(language="id"))
 ```

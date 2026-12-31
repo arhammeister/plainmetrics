@@ -17,7 +17,7 @@ import plainmetrics as pm
 hsb = pm.datasets.load("hsb")  # 7,185 students in 160 schools
 ic = pm.icc(hsb, outcome="mathach", groups="school")
 print(ic)
-ic.icc            # 0.180: 18% of the variation in maths lies between schools
+ic.icc  # 0.180: 18% of the variation in maths lies between schools
 ic.design_effect  # 8.92: well above 2, so a multilevel model is needed
 ```
 
@@ -29,9 +29,9 @@ intercept. These are the textbook values for this dataset (Raudenbush & Bryk,
 
 ```python
 fit = pm.multilevel("mathach ~ ses + catholic", hsb, groups="school")
-print(fit)               # the plain-language reading, then every check
-fit.fixed                # fixed effects with Satterthwaite df, p-values and CIs
-fit.random               # variances and SDs of the random part, with CIs
+print(fit)  # the plain-language reading, then every check
+fit.fixed  # fixed effects with Satterthwaite df, p-values and CIs
+fit.random  # variances and SDs of the random part, with CIs
 fit.r2_marginal, fit.r2_conditional
 ```
 
@@ -47,8 +47,8 @@ is written with `re_formula`, like `(Days | Subject)` in R's lme4:
 ```python
 sleep = pm.datasets.load("sleepstudy")
 fit = pm.multilevel("Reaction ~ Days", sleep, groups="Subject", re_formula="~ Days")
-print(fit.summary())     # reading plus one line per check
-fit.correlations         # correlation of intercepts and slopes, with its CI
+print(fit.summary())  # reading plus one line per check
+fit.correlations  # correlation of intercepts and slopes, with its CI
 ```
 
 This is the lme4 sleepstudy example: fixed effects 251.405 and 10.467, with
@@ -58,8 +58,9 @@ An uncorrelated random slope (lme4's `(Days || Subject)`) is a variance
 component:
 
 ```python
-fit = pm.multilevel("Reaction ~ Days", sleep, groups="Subject",
-                    re_formula="1", vc_formula={"Days": "0 + Days"})
+fit = pm.multilevel(
+    "Reaction ~ Days", sleep, groups="Subject", re_formula="1", vc_formula={"Days": "0 + Days"}
+)
 ```
 
 ## Nested groups (classes within schools, casks within batches)
@@ -69,8 +70,7 @@ component:
 
 ```python
 pastes = pm.datasets.load("pastes")
-fit = pm.multilevel("strength ~ 1", pastes, groups="batch",
-                    vc_formula={"cask": "0 + C(cask)"})
+fit = pm.multilevel("strength ~ 1", pastes, groups="batch", vc_formula={"cask": "0 + C(cask)"})
 print(fit.formula)  # strength ~ 1 + (1 | batch) + (1 | batch:cask)
 ```
 
@@ -85,8 +85,9 @@ groups and add the group mean:
 
 ```python
 hsb2 = pm.group_center(hsb, "ses", groups="school")  # adds ses_mean and ses_within
-fit = pm.multilevel("mathach ~ ses_within + ses_mean + catholic", hsb2,
-                    groups="school", re_formula="~ ses_within")
+fit = pm.multilevel(
+    "mathach ~ ses_within + ses_mean + catholic", hsb2, groups="school", re_formula="~ ses_within"
+)
 ```
 
 `ses_within` is now the effect of a student's SES compared with schoolmates;
@@ -127,8 +128,8 @@ fit.anova()  # F 193.4 with 2 and 7096.4 df for ses_group, as lmerTest's anova()
 ## Profile-likelihood intervals (as lme4's confint)
 
 ```python
-fit.profile_ci()        # SDs, correlations, sigma and fixed effects, 95%
-fit.profile_ci(0.90)    # another level
+fit.profile_ci()  # SDs, correlations, sigma and fixed effects, 95%
+fit.profile_ci(0.90)  # another level
 ```
 
 The intervals printed with the model are Wald intervals on the log scale,
@@ -162,10 +163,10 @@ your study.
 ## Plots
 
 ```python
-fit.plot("caterpillar")       # each group's random effects with intervals
-fit.plot("residuals")         # residuals against fitted values
+fit.plot("caterpillar")  # each group's random effects with intervals
+fit.plot("residuals")  # residuals against fitted values
 fit.plot("spaghetti", x="Days")  # one fitted line per group, average in black
-fit.plot("qq")                # normal Q-Q plot of the residuals
+fit.plot("qq")  # normal Q-Q plot of the residuals
 ```
 
 Plots need matplotlib (`pip install "plainmetrics[plots]"`). Each call returns
@@ -175,17 +176,17 @@ the matplotlib Figure.
 
 ```python
 print(fit.explain(language="id"))
-fit.to_markdown()             # for a notebook or report
-print(fit.write_up())         # a methods-and-results paragraph to edit
+fit.to_markdown()  # for a notebook or report
+print(fit.write_up())  # a methods-and-results paragraph to edit
 print(fit.write_up(language="id"))
 ```
 
 ## Tables for your thesis
 
 ```python
-fit.fixed_effects()        # copy of the fixed-effects table
-fit.random_effects()       # variances, SDs and their CIs
-fit.group_effects()        # BLUPs for every group, with conditional SDs
-fit.variance_explained()   # Snijders & Bosker R2 and proportional reduction in variance
-fit.fit_table()            # log-likelihood, AIC, BIC, R2 and ICC in one row
+fit.fixed_effects()  # copy of the fixed-effects table
+fit.random_effects()  # variances, SDs and their CIs
+fit.group_effects()  # BLUPs for every group, with conditional SDs
+fit.variance_explained()  # Snijders & Bosker R2 and proportional reduction in variance
+fit.fit_table()  # log-likelihood, AIC, BIC, R2 and ICC in one row
 ```

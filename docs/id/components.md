@@ -120,7 +120,9 @@ pm.pls_regression(mobil["mpg"], X=mobil[["cyl", "disp", "hp"]])  # nilai langsun
 
 ```python
 minyak = pm.datasets.load("oliveoil")
-fit = pm.pls_regression("yellow + green + brown ~ Acidity + Peroxide + K232 + K270 + DK", data=minyak, cv="loo")
+fit = pm.pls_regression(
+    "yellow + green + brown ~ Acidity + Peroxide + K232 + K270 + DK", data=minyak, cv="loo"
+)
 fit.q2()  # Q2 untuk setiap outcome
 ```
 
@@ -165,7 +167,9 @@ pm.pls_regression(..., select="randomization", seed=1)  # uji randomisasi van de
 pm.pls_regression(..., n_components=3)  # jumlah komponen pilihan Anda
 pm.pls_regression(..., cv=5, segments="consecutive")  # pembagian persis seperti paket pls di R
 pm.pls_regression(..., algorithm="nipals")  # algoritma NIPALS; koefisiennya sama dengan "kernel"
-pm.pls_regression(..., algorithm="simpls")  # SIMPLS; sedikit berbeda dari kernel hanya bila outcome lebih dari satu
+pm.pls_regression(
+    ..., algorithm="simpls"
+)  # SIMPLS; sedikit berbeda dari kernel hanya bila outcome lebih dari satu
 ```
 
 ### Grafik
@@ -173,7 +177,10 @@ pm.pls_regression(..., algorithm="simpls")  # SIMPLS; sedikit berbeda dari kerne
 ```python
 fit.plot("cv")  # kesalahan CV per jumlah komponen
 fit.plot("predicted")  # nilai observasi vs prediksi
-fit.plot("vip"); fit.plot("coefficients"); fit.plot("scores"); fit.plot("outliers")
+fit.plot("vip")
+fit.plot("coefficients")
+fit.plot("scores")
+fit.plot("outliers")
 ```
 
 ### Saran dan paragraf metode

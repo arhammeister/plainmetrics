@@ -36,7 +36,7 @@ import plainmetrics as pm
 hsb = pm.datasets.load("hsb")  # 7.185 siswa di 160 sekolah (High School and Beyond)
 ic = pm.icc(hsb, outcome="mathach", groups="school")
 print(ic.explain(language="id"))
-ic.icc            # 0.180: 18% variasi nilai matematika ada antar-sekolah
+ic.icc  # 0.180: 18% variasi nilai matematika ada antar-sekolah
 ic.design_effect  # 8.92
 ```
 
@@ -91,8 +91,9 @@ Untuk random slope yang tidak berkorelasi dengan intercept (`(Days || Subject)`
 di lme4):
 
 ```python
-fit = pm.multilevel("Reaction ~ Days", sleep, groups="Subject",
-                    re_formula="1", vc_formula={"Days": "0 + Days"})
+fit = pm.multilevel(
+    "Reaction ~ Days", sleep, groups="Subject", re_formula="1", vc_formula={"Days": "0 + Days"}
+)
 ```
 
 ## Perlukah random slope? Bandingkan model
@@ -123,8 +124,9 @@ dalam sekolah dan efek antar-sekolah. Pisahkan keduanya (Enders & Tofighi,
 
 ```python
 hsb2 = pm.group_center(hsb, "ses", groups="school")  # menambah ses_mean dan ses_within
-fit = pm.multilevel("mathach ~ ses_within + ses_mean + catholic", hsb2,
-                    groups="school", re_formula="~ ses_within")
+fit = pm.multilevel(
+    "mathach ~ ses_within + ses_mean + catholic", hsb2, groups="school", re_formula="~ ses_within"
+)
 ```
 
 Hasilnya: efek SES di dalam sekolah sekitar 2.19, sedangkan efek rata-rata SES
@@ -134,8 +136,7 @@ sekolah sekitar 5.25. Keduanya jauh berbeda, jadi pemisahan ini penting.
 
 ```python
 pastes = pm.datasets.load("pastes")  # tong (cask) di dalam batch
-fit = pm.multilevel("strength ~ 1", pastes, groups="batch",
-                    vc_formula={"cask": "0 + C(cask)"})
+fit = pm.multilevel("strength ~ 1", pastes, groups="batch", vc_formula={"cask": "0 + C(cask)"})
 print(fit.formula)  # strength ~ 1 + (1 | batch) + (1 | batch:cask)
 ```
 
@@ -176,10 +177,10 @@ pemusatan prediktor.
 ## Grafik
 
 ```python
-fit.plot("caterpillar")          # efek tiap kelompok (BLUP) dengan intervalnya
-fit.plot("residuals")            # residual terhadap nilai prediksi
+fit.plot("caterpillar")  # efek tiap kelompok (BLUP) dengan intervalnya
+fit.plot("residuals")  # residual terhadap nilai prediksi
 fit.plot("spaghetti", x="Days")  # satu garis per kelompok, rata-rata berwarna hitam
-fit.plot("qq")                   # Q-Q plot residual
+fit.plot("qq")  # Q-Q plot residual
 ```
 
 ## Menulis laporan

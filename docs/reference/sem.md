@@ -37,6 +37,20 @@ sample covariance matrix is divided by N.
 | `ValueError` | An unknown estimator or missing-data option, MLR or MLM with FIML, FIML or MLM with observed predictors, a variable with fewer than two answers (FIML), a bad `level`, a variable with the same value in every row, a singular covariance matrix (duplicate items or fewer rows than variables), fewer than 3 complete rows, or MLR/MLM on a model that is not identified. |
 | `NotImplementedError` | `group` was given (use `measurement_invariance()`). |
 
+## `path_diagram(fit, *, language=None, standardized=True, figsize=None, ax=None)`
+
+Draws the path diagram of a fit from `pls_sem()`, `cfa()` or `sem()` and returns a matplotlib Figure
+(also `fit.plot("diagram")`). Constructs are ovals, indicators and observed variables are boxes; arrows
+carry loadings, weights and path coefficients with significance stars (`*` p < .05, `**` p < .01,
+`***` p < .001; for PLS-SEM the stars need the bootstrap), and endogenous constructs show their R².
+
+- `language`: `"en"` or `"id"` for the title and the note under the figure.
+- `standardized`: CFA and SEM only; `True` shows std.all estimates, `False` the raw ones.
+- `figsize`: size in inches; by default it grows with the model. `ax`: draw into an existing Axes.
+
+Save it with `fig.savefig("model.png", dpi=300)` or `fig.savefig("model.svg")`. Raises `TypeError` for
+any other kind of fit. Needs matplotlib (`pip install "plainmetrics[plots]"`).
+
 ## Model syntax
 
 | Syntax | Meaning |

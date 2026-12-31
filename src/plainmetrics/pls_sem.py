@@ -492,8 +492,13 @@ class PLSSEMResult:
         ``kind`` is ``"paths"`` (path coefficients with their confidence
         intervals), ``"loadings"`` (outer loadings against the 0.708 and
         0.40 lines), ``"weights"`` (outer weights of formative items) or
-        ``"htmt"`` (a heatmap of HTMT against 0.85 / 0.90).
+        ``"htmt"`` (a heatmap of HTMT against 0.85 / 0.90). ``kind="diagram"`` draws the path diagram
+        (see :func:`plainmetrics.path_diagram`).
         """
+        if kind == "diagram":
+            from ._pathdiagram import path_diagram
+
+            return path_diagram(self, figsize=figsize, ax=ax)
         return _plot(self, kind, ax, figsize)
 
 
@@ -3017,7 +3022,7 @@ def _write_up(fit: PLSSEMResult, language: str) -> str:
 def _plot(fit: PLSSEMResult, kind: str, ax: Any, figsize: tuple[float, float] | None) -> Any:
     kinds = ("paths", "loadings", "weights", "htmt", "slopes")
     if kind not in kinds:
-        raise ValueError(f"kind must be one of {', '.join(kinds)}, not {kind!r}.")
+        raise ValueError(f"kind must be one of {', '.join(kinds)} or diagram, not {kind!r}.")
     try:
         import matplotlib.pyplot as plt
     except ImportError as err:  # pragma: no cover - depends on the environment

@@ -76,7 +76,7 @@ for k in (4, 5, 6):  # bandingkan solusi di sekitarnya
 
 ```python
 pm.efa(bfi, 5, columns=items, method="ml", rotation="varimax")  # maximum likelihood, ortogonal
-pm.efa(bfi, 5, columns=items, method="pa", rotation="promax")   # principal axis, oblik
+pm.efa(bfi, 5, columns=items, method="pa", rotation="promax")  # principal axis, oblik
 ```
 
 `method`: `"minres"` (bawaan), `"uls"`, `"ml"`, `"pa"`. `rotation`: oblik

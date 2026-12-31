@@ -47,7 +47,8 @@ fit.loadings  # eigenvectors (R's rotation)
 fit.communalities  # share of each variable carried by the kept components
 rot = pm.pca(arrests, n_components=2, rotation="varimax")  # or "promax" (correlated components)
 rot.rotated_loadings, rot.rotated_variance, rot.rotated_scores
-fit.plot("loadings"); fit.plot("biplot")
+fit.plot("loadings")
+fit.plot("biplot")
 ```
 
 ## Use component scores in another analysis
@@ -144,8 +145,12 @@ fit.transform(test[spectra])  # component scores of the new rows
 ```python
 fit.plot("cv")  # CV error by number of components, with one-standard-error bars
 fit.plot("predicted")  # observed against fitted and cross-validated predictions
-fit.plot("vip"); fit.plot("coefficients"); fit.plot("variance")
-fit.plot("scores"); fit.plot("loadings"); fit.plot("outliers")
+fit.plot("vip")
+fit.plot("coefficients")
+fit.plot("variance")
+fit.plot("scores")
+fit.plot("loadings")
+fit.plot("outliers")
 ```
 
 Each returns a matplotlib Axes (install matplotlib for plots).

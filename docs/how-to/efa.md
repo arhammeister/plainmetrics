@@ -42,9 +42,9 @@ for k in (4, 5, 6):
 
 ```python
 pm.efa(bfi, 5, columns=items, method="ml", rotation="varimax")  # maximum likelihood, orthogonal
-pm.efa(bfi, 5, columns=items, method="pa", rotation="promax")   # principal axis, oblique
-pm.efa(bfi, 5, columns=items, rotation="geomin")                # oblique geomin
-pm.efa(bfi, 5, columns=items, rotation="none")                  # unrotated
+pm.efa(bfi, 5, columns=items, method="pa", rotation="promax")  # principal axis, oblique
+pm.efa(bfi, 5, columns=items, rotation="geomin")  # oblique geomin
+pm.efa(bfi, 5, columns=items, rotation="none")  # unrotated
 ```
 
 `method`: `"minres"` (default, like psych), `"uls"`, `"ml"`, `"pa"`.

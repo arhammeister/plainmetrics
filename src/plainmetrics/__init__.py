@@ -13,6 +13,7 @@ from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._methods_core import BiResult, MethodReport, Section
 from ._model_report import Coefficient, ModelReport
+from ._pathdiagram import path_diagram
 from ._result import Report, Result
 from .advisor import advise
 from .anova import ancova, anova, anova_oneway, bartlett, box_m, group_assumptions, levene, manova, rm_anova
@@ -235,6 +236,7 @@ __version__ = "0.4.0"
 __all__ = [
     # Added in 0.4.0: PLS-SEM, CFA/SEM, multilevel models, factor, component, cluster and conjoint analysis
     "pls_sem",
+    "path_diagram",
     "PLSSEMResult",
     "PLSPredictResult",
     "cfa",

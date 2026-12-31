@@ -65,7 +65,9 @@ fit = pm.conjoint(data, "peringkat", ["harga", "merek"], respondent="id", respon
 ### Dummy coding
 
 ```python
-fit = pm.conjoint(teh, "rating", ["price", "variety", "kind", "aroma"], respondent="respondent", coding="dummy")
+fit = pm.conjoint(
+    teh, "rating", ["price", "variety", "kind", "aroma"], respondent="respondent", coding="dummy"
+)
 ```
 
 Level pertama setiap atribut menjadi pembanding (nilainya 0). Kepentingan dan prediksi tidak berubah.
@@ -75,8 +77,14 @@ Level pertama setiap atribut menjadi pembanding (nilainya 0). Kepentingan dan pr
 Biasanya harga yang lebih mahal kurang disukai. Beri tahu plainmetrics arah yang Anda harapkan:
 
 ```python
-fit = pm.conjoint(teh, "rating", ["price", "variety", "kind", "aroma"], respondent="respondent",
-                  levels={"price": ["low", "medium", "high"]}, ordered={"price": "decreasing"})
+fit = pm.conjoint(
+    teh,
+    "rating",
+    ["price", "variety", "kind", "aroma"],
+    respondent="respondent",
+    levels={"price": ["low", "medium", "high"]},
+    ordered={"price": "decreasing"},
+)
 ```
 
 Pada data teh, part-worth harga *medium* lebih rendah daripada *high*, jadi plainmetrics menandainya. Itu temuan
@@ -89,7 +97,9 @@ prediksi model (validitas prediktif).
 
 ```python
 teh["holdout"] = teh["profile"].isin([11, 12, 13])
-fit = pm.conjoint(teh, "rating", ["price", "variety", "kind", "aroma"], respondent="respondent", holdout="holdout")
+fit = pm.conjoint(
+    teh, "rating", ["price", "variety", "kind", "aroma"], respondent="respondent", holdout="holdout"
+)
 fit.holdout_stats
 ```
 
@@ -111,7 +121,7 @@ penjualan.
 ### Responden yang menjawab asal-asalan
 
 ```python
-fit.poor_fit                   # responden dengan R2 disesuaikan 0 atau kurang, atau nilai sama untuk semua profil
+fit.poor_fit  # responden dengan R2 disesuaikan 0 atau kurang, atau nilai sama untuk semua profil
 fit2 = fit.without_poor_fit()  # analisis ulang tanpa mereka
 fit.importance, fit2.importance
 ```
@@ -140,9 +150,9 @@ cbc = pm.choice_conjoint(
     "chosen",
     ["time", "change", "comfort"],
     choice_set="choice_set",
-    respondent="respondent",     # galat baku dikelompokkan per responden
-    price="price",               # harga berupa angka -> kesediaan membayar (WTP)
-    linear=["time", "change"],   # dimasukkan sebagai angka
+    respondent="respondent",  # galat baku dikelompokkan per responden
+    price="price",  # harga berupa angka -> kesediaan membayar (WTP)
+    linear=["time", "change"],  # dimasukkan sebagai angka
     levels={"comfort": ["low", "medium", "high"]},
 )
 print(cbc.explain(language="id"))
@@ -169,8 +179,12 @@ baik (McFadden, 1979).
 
 ```python
 desain = pm.conjoint_design(
-    {"harga": ["15rb", "20rb", "25rb"], "ukuran": ["S", "M", "L"], "gula": ["kurang", "normal", "ekstra"],
-     "es": ["sedikit", "normal", "banyak"]},
+    {
+        "harga": ["15rb", "20rb", "25rb"],
+        "ukuran": ["S", "M", "L"],
+        "gula": ["kurang", "normal", "ekstra"],
+        "es": ["sedikit", "normal", "banyak"],
+    },
     n_profiles=9,
 )
 print(desain.explain(language="id"))
@@ -184,11 +198,11 @@ Untuk konjoin rating, minta sedikitnya 14 profil. Tanpa `n_profiles`, Anda menda
 ### Grafik
 
 ```python
-fit.plot("partworths")   # diagram batang part-worth per atribut
-fit.plot("importance")   # kepentingan atribut
-fit.plot("fit")          # sebaran R2 per orang
-cbc.plot("wtp")          # kesediaan membayar
-sim.plot()               # pangsa hasil simulasi
+fit.plot("partworths")  # diagram batang part-worth per atribut
+fit.plot("importance")  # kepentingan atribut
+fit.plot("fit")  # sebaran R2 per orang
+cbc.plot("wtp")  # kesediaan membayar
+sim.plot()  # pangsa hasil simulasi
 ```
 
 ### Menimbang hasil pemeriksaan

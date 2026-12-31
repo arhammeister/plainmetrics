@@ -7,6 +7,7 @@ download).
 from __future__ import annotations
 
 from importlib import resources
+from typing import Any
 
 import pandas as pd
 
@@ -46,7 +47,7 @@ def political_democracy() -> pd.DataFrame:
     return _read("political_democracy.csv")
 
 
-def _data_dir():
+def _data_dir() -> Any:
     return resources.files("plainmetrics").joinpath("data")
 
 

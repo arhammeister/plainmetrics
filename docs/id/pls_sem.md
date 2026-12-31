@@ -79,17 +79,30 @@ kosong diganti dengan rata-rata itemnya (sama seperti SmartPLS dan seminr).
 Semua angka tersedia sebagai tabel (DataFrame):
 
 ```python
-fit.outer            # loading, bobot, reliabilitas indikator, VIF per item
-fit.reliability      # alpha, rho_A, rho_C, AVE per konstruk
-fit.htmt             # matriks HTMT
-fit.htmt_ci          # HTMT dengan interval bootstrap dan batas atas satu sisi 95% (upper_95)
+fit.outer  # loading, bobot, reliabilitas indikator, VIF per item
+fit.reliability  # alpha, rho_A, rho_C, AVE per konstruk
+fit.htmt  # matriks HTMT
+fit.htmt_ci  # HTMT dengan interval bootstrap dan batas atas satu sisi 95% (upper_95)
 fit.fornell_larcker  # akar AVE di diagonal, korelasi di bawahnya
-fit.paths            # koefisien, se, t, p, interval, signifikan, f2
-fit.r2               # R-squared, adjusted R-squared, AIC, BIC
-fit.indirect_effects # efek tidak langsung spesifik dan jenis mediasinya
+fit.paths  # koefisien, se, t, p, interval, signifikan, f2
+fit.r2  # R-squared, adjusted R-squared, AIC, BIC
+fit.indirect_effects  # efek tidak langsung spesifik dan jenis mediasinya
 ```
 
 ## Resep
+
+### Diagram jalur
+
+```python
+fig = pm.path_diagram(fit, language="id")  # atau fit.plot("diagram")
+fig.savefig("model.png", dpi=300)  # untuk Word atau poster
+fig.savefig("model.svg")  # tetap tajam di ukuran apa pun, untuk jurnal
+```
+
+Konstruk digambar sebagai oval dan indikator sebagai kotak. Panah reflektif mengarah dari konstruk ke
+item; panah formatif mengarah dari item ke konstruk. Angka di panah adalah loading (atau bobot formatif)
+dan koefisien jalur, dengan tanda bintang signifikansi (`*` p < 0,05, `**` p < 0,01, `***` p < 0,001;
+untuk PLS-SEM bintang muncul setelah bootstrap). Konstruk endogen menampilkan R² di dalam ovalnya.
 
 ### Konstruk formatif
 
@@ -119,8 +132,8 @@ tidak signifikan tetap dipertahankan bila loading-nya 0,50 atau lebih.
 
 ```python
 fit = pm.pls_sem(df, model, bootstrap=5000, seed=2027)  # untuk skripsi
-fit = pm.pls_sem(df, model, bootstrap=1000, seed=1)     # lebih cepat saat mencoba-coba model
-fit = pm.pls_sem(df, model, bootstrap=0)                # tanpa uji signifikansi
+fit = pm.pls_sem(df, model, bootstrap=1000, seed=1)  # lebih cepat saat mencoba-coba model
+fit = pm.pls_sem(df, model, bootstrap=0)  # tanpa uji signifikansi
 ```
 
 Signifikansi dibaca dari interval persentil (tidak boleh memuat nol). Nilai
@@ -142,7 +155,7 @@ Jenis mediasi mengikuti Zhao, Lynch dan Chen (2010): *complementary* dan
 ```python
 pred = fit.plspredict(folds=10, repeats=10, seed=1)
 print(pred.metrics)  # Q2_predict, RMSE dan MAE PLS dibandingkan regresi linear (LM)
-print(pred.power)    # tinggi, sedang, rendah, atau tidak ada daya prediksi
+print(pred.power)  # tinggi, sedang, rendah, atau tidak ada daya prediksi
 ```
 
 Q2_predict harus di atas 0. Lalu, bila RMSE PLS lebih kecil daripada LM pada
@@ -208,18 +221,22 @@ tahap kedua.
 ### Analisis redundansi untuk konstruk formatif
 
 ```python
-red = pm.pls_sem(df, "QUAL <~ qual_1 + qual_2 + qual_3 + qual_4 + qual_5 + qual_6 + qual_7 + qual_8; "
-                     "QUAL_G =~ qual_global; QUAL_G ~ QUAL", bootstrap=0)
+red = pm.pls_sem(
+    df,
+    "QUAL <~ qual_1 + qual_2 + qual_3 + qual_4 + qual_5 + qual_6 + qual_7 + qual_8; "
+    "QUAL_G =~ qual_global; QUAL_G ~ QUAL",
+    bootstrap=0,
+)
 print(red.paths["estimate"])  # 0,708 atau lebih mendukung validitas konvergen
 ```
 
 ### Grafik
 
 ```python
-fit.plot("paths")     # koefisien jalur dengan intervalnya
+fit.plot("paths")  # koefisien jalur dengan intervalnya
 fit.plot("loadings")  # loading dengan garis 0,708 dan 0,40
-fit.plot("weights")   # bobot item formatif
-fit.plot("htmt")      # peta panas HTMT
+fit.plot("weights")  # bobot item formatif
+fit.plot("htmt")  # peta panas HTMT
 ```
 
 ### Saat ada masalah: minta saran

@@ -1513,6 +1513,9 @@ def compare_models(a: SEMResult, b: SEMResult, alpha: float = 0.05) -> BiResult:
     else:
         diff = t0 - t1
         method = "standard"
+    if np.isfinite(diff) and -1e-6 * (1.0 + abs(t0)) < diff < 0:
+        # Equal fit up to the optimizer's tolerance: a tiny negative difference is rounding, not a result.
+        diff = 0.0
     p = float(stats.chi2.sf(diff, ddf)) if np.isfinite(diff) and diff >= 0 else float("nan")
     n = a.nobs
     table = pd.DataFrame(

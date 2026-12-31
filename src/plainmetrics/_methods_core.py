@@ -67,7 +67,7 @@ class BiResult(Result):
         language = _config.check_language(language or _config.language)
         return self.texts.get(language, {}).get("test") or self.test
 
-    def _rows(self, level: str | None = None, language: str | None = None):
+    def _rows(self, level: str | None = None, language: str | None = None) -> list[tuple[str, str]]:
         rows = super()._rows(level, language)
         level = _config.check_level(level or _config.level)
         language = _config.check_language(language or _config.language)

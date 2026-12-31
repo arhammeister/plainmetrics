@@ -1655,7 +1655,7 @@ def test_plots(boot_corp: mod.PLSSEMResult, boot_ext: mod.PLSSEMResult, fits: di
     finally:
         pm.set_options(language="en")
     with pytest.raises(ValueError, match="kind must be one of"):
-        boot_corp.plot("diagram")
+        boot_corp.plot("nonsense")
 
 
 def test_advice_family_registered() -> None:
