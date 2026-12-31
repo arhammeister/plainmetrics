@@ -4,6 +4,39 @@ All notable changes to plainmetrics are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+**Group comparisons, nonparametric tests and post-hoc tests** (all checked against R)
+
+- t-tests: `ttest()`, `one_sample_ttest()`, `independent_ttest()` (Welch by default, Student on request) and
+  `paired_ttest()`, with mean differences and CIs, Cohen's d (or d_z) and Hedges' g with CIs, one- or two-sided.
+- ANOVA family: `anova_oneway()` (classic, Welch, Brown-Forsythe; eta, omega and epsilon squared, Cohen's f),
+  `anova()` (factorial, Type I/II/III, ANCOVA), `ancova()` (slopes check, adjusted means), `rm_anova()`
+  (repeated measures and mixed designs; Mauchly, Greenhouse-Geisser, Huynh-Feldt; generalized eta squared),
+  `manova()` (Pillai, Wilks, Hotelling-Lawley, Roy) and checks `box_m()`, `levene()`, `bartlett()`,
+  `group_assumptions()`.
+- Counts and categories: `chi_square()`, `chi_square_gof()`, `fisher_exact()` (exact r x c), `mcnemar()`,
+  `bowker()`, `stuart_maxwell()`, `cochran_q()`, `cochran_armitage()`, `linear_by_linear()`,
+  `cochran_mantel_haenszel()`, `binomial_test()`.
+- Nonparametric tests (37): sign, Wilcoxon signed-rank, Mann-Whitney, Brunner-Munzel, Kruskal-Wallis,
+  van der Waerden, Savage, Mood's median, Jonckheere-Terpstra, Friedman, Quade, Page, Kendall's W,
+  Fligner-Killeen, Ansari-Bradley, Mood, Siegel-Tukey, Klotz, Conover squared ranks, Kolmogorov-Smirnov,
+  Cramer-von Mises, Anderson-Darling k-sample, runs, Wald-Wolfowitz, Mann-Kendall, Cox-Stuart, Spearman,
+  Kendall (tau-b, tau-c), Goodman-Kruskal gamma, Somers' d, permutation, bootstrap test and CI, Theil-Sen,
+  with Hodges-Lehmann estimates, rank-biserial correlation, Cliff's delta and Vargha-Delaney A.
+- Post-hoc tests: `posthoc()` with 27 methods (Tukey, LSD, Bonferroni, Sidak, Holm, Hochberg, Hommel, BH, BY,
+  Scheffe, SNK, Duncan, REGWQ, GT2, Gabriel, Dunnett, Games-Howell, Tamhane T2, Dunnett T3, Welch t, Dunn,
+  Conover-Iman, Nemenyi, DSCF, van der Waerden, pairwise Mann-Whitney, Dunn vs control), `posthoc_blocks()`
+  (7 methods), `posthoc_cochran()`, `posthoc_proportions()` (Marascuilo, pairwise z) and `p_adjust()`.
+- Choosing: `which_test()`, `which_posthoc()` and one-call `compare()`; `advise()` now weighs
+  `group_assumptions()` results and suggests the comparison to run.
+- Plots: `plot_groups()`, `plot_interaction()`, `plot_posthoc()`.
+- Every result explains itself in English and Bahasa Indonesia, with effect sizes and next steps.
+- Docs: a tutorial, how-to recipes, a reference with the R function behind each number, an explanation page
+  and a Bahasa Indonesia page.
+
 ## [0.3.0] - 2026-12-31
 
 This release adds a decision advisor: when checks disagree, it weighs them

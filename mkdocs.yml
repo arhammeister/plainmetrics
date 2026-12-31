@@ -6,13 +6,16 @@ theme:
 nav:
   - Home: index.md
   - Getting started (tutorial): getting-started.md
+  - Compare groups (tutorial): tutorials/compare-groups.md
   - How-to recipes:
       - Decide what to do when checks disagree: how-to/advise.md
+      - Compare groups (t-tests, ANOVA, nonparametric, post-hoc): how-to/group-tests.md
       - Explain a whole model: explain.md
       - Bayesian models: bayes.md
       - Output, languages and write-ups: output-options.md
   - Reference:
       - Decision advisor: reference/advise.md
+      - Group, nonparametric and post-hoc tests: reference/group-tests.md
       - Regression checks (diagnose): tests/diagnose.md
       - Heteroskedasticity: tests/heteroskedasticity.md
       - Autocorrelation: tests/autocorrelation.md
@@ -27,6 +30,8 @@ nav:
   - Explanation:
       - Reading a result: reading-results.md
       - How the advisor weighs mixed results: explanation/advisor.md
+      - Choosing a test for group comparisons: explanation/choosing-tests.md
   - Bahasa Indonesia:
       - Penasihat keputusan: id/penasihat-keputusan.md
+      - Membandingkan kelompok: id/membandingkan-kelompok.md
   - Contributing: contributing.md

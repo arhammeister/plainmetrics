@@ -1155,7 +1155,10 @@ def ansari_bradley(
     ties = len(np.unique(pooled)) < pooled.size
     if method == "auto":
         method = "exact" if (a.size < 50 and b.size < 50 and not ties) else "asymptotic"
-    res = stats.ansari(a, b, alternative=alt, method=method)
+    try:
+        res = stats.ansari(a, b, alternative=alt, method=method)
+    except TypeError:  # pragma: no cover - scipy before 1.16 chooses exact below 55 per group without ties
+        res = stats.ansari(a, b, alternative=alt)
     return _scale_result(
         "Ansari-Bradley test (spread)",
         "Uji Ansari-Bradley (sebaran)",
