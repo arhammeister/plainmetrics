@@ -8,7 +8,7 @@ the verdict, what it means and what to do next.
 >>> print(pm.adf(df["price"]))           # doctest: +SKIP
 """
 
-from . import bayes, datasets, tsmodels
+from . import bayes, datasets, systems, tsmodels
 from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._model_report import Coefficient, ModelReport
@@ -49,6 +49,7 @@ from .scales import (
 from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
+from .systems import equation_independence, fd_serial_correlation
 from .tsmodels import (
     arch_lm,
     bounds_test,
@@ -75,6 +76,10 @@ __all__ = [
     "rho_a",
     "ave",
     "htmt",
+    # Added in 0.4.0: systems of equations and first-difference panels
+    "systems",
+    "equation_independence",
+    "fd_serial_correlation",
     # Added in 0.4.0: time series models
     "tsmodels",
     "arch_lm",

@@ -12,8 +12,8 @@ from importlib import import_module
 
 #: Modules searched in order. A kind listed in ``_KEEP_OLD_KIND`` keeps the
 #: name model_kind() gave it before 0.4.0, so existing code is not broken.
-_MODULES = ("tsmodels",)
-_KEEP_OLD_KIND: dict[str, str] = {}
+_MODULES = ("tsmodels", "systems")
+_KEEP_OLD_KIND: dict[str, str] = {"panel_fd": "panel_other"}
 
 
 def _find(model):

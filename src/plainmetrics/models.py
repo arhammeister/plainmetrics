@@ -419,6 +419,14 @@ def _fit_lines(model, kind, alpha):
             if kind == "iv":
                 line += " In IV models R-squared has no clear meaning and can even be negative, so judge the model by the IV checks instead."
             out.append(line)
+        kappa = getattr(model, "kappa", None) if kind == "iv" else None
+        if kappa is not None and np.isfinite(kappa):
+            # Added in 0.4.0: LIML (and Fuller) fits report kappa.
+            out.append(
+                f"This is a k-class (LIML-type) fit with kappa = {_num(kappa)}. kappa = 1 is 2SLS; LIML picks kappa "
+                "from the data, which keeps the estimate close to unbiased even when the instruments are weak "
+                "(Stock, Wright and Yogo, 2002)."
+            )
         f = getattr(model, "fvalue", None)
         fp = getattr(model, "f_pvalue", None)
         if f is not None and fp is not None and np.isfinite(fp):
