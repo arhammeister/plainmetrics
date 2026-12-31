@@ -544,12 +544,12 @@ class ProcessReport(Report):
     def plot(self, ax=None):
         """Plot the conditional effect of X across the moderator, with its confidence band and the
         Johnson-Neyman points (needs matplotlib)."""
+        if not self.johnson_neyman:
+            raise ValueError("This model has no continuous moderator of the X effect to plot.")
         try:
             import matplotlib.pyplot as plt
         except ImportError as err:  # pragma: no cover - depends on the environment
             raise ImportError("Plots need matplotlib: pip install plainmetrics[plots]") from err
-        if not self.johnson_neyman:
-            raise ValueError("This model has no continuous moderator of the X effect to plot.")
         jn = self.johnson_neyman[0]
         if ax is None:
             _, ax = plt.subplots(figsize=(6, 4))
