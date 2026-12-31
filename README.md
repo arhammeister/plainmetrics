@@ -126,6 +126,12 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Compare like with like | `match(df, treatment, covariates, outcome)` | propensity score matching or weighting, balance (new in 0.4.0) |
 | Are nearby places alike? Which spatial model? | `morans_i(x, w)`, `spatial_diagnostics(model, w)`, `spatial_regression(...)` | Moran's I, LM tests, spatial lag and error models (new in 0.4.0) |
 | Trade between countries, with zeros | `ppml(formula, df, fixed_effects)` | PPML gravity model, RESET (new in 0.4.0) |
+| Which test compares my groups? | `which_test(df, y, group)`, `compare(df, y, group)` | picks the test from your data, runs it and the right post-hoc test (new in 0.4.0) |
+| Do two or more group means differ? | `ttest(...)`, `anova_oneway(...)`, `anova(...)`, `ancova(...)`, `rm_anova(...)`, `manova(...)` | t-tests, one-way (classic, Welch, Brown-Forsythe), factorial, ANCOVA, repeated measures, mixed, MANOVA, with effect sizes and CIs (new in 0.4.0) |
+| Are group spreads equal? | `group_assumptions(...)`, `levene(...)`, `bartlett(...)`, `box_m(...)` | Levene, Bartlett, Box's M, Shapiro-Wilk per group (new in 0.4.0) |
+| Are counts or categories linked? | `chi_square(...)`, `fisher_exact(...)`, `mcnemar(...)`, `cochran_q(...)` and 7 more | chi-square, exact r x c Fisher, McNemar, Cochran's Q, CMH and more (new in 0.4.0) |
+| Groups differ but the data are not bell-shaped | `mann_whitney(...)`, `kruskal_wallis(...)`, `friedman(...)` and 34 more | 37 nonparametric tests with Hodges-Lehmann, rank-biserial, Cliff's delta (new in 0.4.0) |
+| Which pairs of groups differ? | `posthoc(df, y, group, method=)`, `posthoc_blocks(...)`, `p_adjust(...)` | 27 post-hoc methods (Tukey, Games-Howell, Dunnett, Dunn, Nemenyi and more) (new in 0.4.0) |
 
 ## When the checks disagree
 
