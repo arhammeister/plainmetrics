@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from ._advice_core import Decision, DecisionReport, Msg, Option, and_list, join
+from ._advice_designs import register as _register_designs
 from ._compat import check_alpha
 from ._result import Report, Result, format_number, p_phrase
 
@@ -3221,6 +3222,13 @@ _HANDLERS = {
     "bayes_fit": _bayes_fit,
 }
 
+# Families added in 0.4.0 (reliability, mediation, moderation, context) live in their own module.
+from ._advice_more import register as _register_more  # noqa: E402
+
+_register_more(_KEY_FAMILY, ORDER, _HANDLERS)
+# Families added in 0.4.0: survival, research designs, spatial and PPML.
+_register_designs(_KEY_FAMILY, ORDER, _HANDLERS)
+
 
 # ---------------------------------------------------------------------------------------------------
 # Collecting results
@@ -3311,6 +3319,8 @@ def _collect(obj, alpha: float, time_series: bool, model) -> tuple[list[Result],
             results.append(item)
         elif isinstance(item, Report):
             results += item.results
+            # Mediation and moderation reports carry their main findings separately from the checks.
+            results += list(getattr(item, "findings", []))
             notes += item.notes
         elif _is_inference_data(item):
             rep = bayes_diagnose(item)
@@ -3465,8 +3475,10 @@ def advise(
                 clear.append(fam)
             continue
         d = _HANDLERS[fam](groups[fam], ctx)
-        if d is None:
+        if d is None or d == []:
             clear.append(fam)
+        elif isinstance(d, list):
+            decisions += d
         else:
             decisions.append(d)
     if "panel" in groups and any(r.key == "hausman" for r in groups["panel"]):

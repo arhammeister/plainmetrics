@@ -8,8 +8,7 @@ the verdict, what it means and what to do next.
 >>> print(pm.adf(df["price"]))           # doctest: +SKIP
 """
 
-# Added in 0.4.0: group comparisons, nonparametric and post-hoc tests.
-from . import bayes, nonparametric
+from . import bayes, datasets, nonparametric
 from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._model_report import Coefficient, ModelReport
@@ -36,10 +35,13 @@ from .crosstab import (
     stuart_maxwell,
 )
 from .diagnose import diagnose
+from .did import did, event_study
+from .gravity import ppml
 from .groupplots import plot_groups, plot_interaction, plot_posthoc
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
+from .matching import match
 from .models import explain, model_kind
 from .multicollinearity import vif
 from .nonparametric import (
@@ -93,14 +95,64 @@ from .normality import (
 from .panel import hausman, poolability
 from .plots import plot
 from .posthoc import p_adjust, posthoc, posthoc_blocks, posthoc_cochran, posthoc_proportions
+from .process import (
+    Effect,
+    ProcessReport,
+    mediated_moderation,
+    mediation,
+    moderated_mediation,
+    moderation,
+    process,
+)
+from .scales import (
+    ReliabilityReport,
+    ave,
+    composite_reliability,
+    cronbach_alpha,
+    htmt,
+    omega,
+    reliability,
+    rho_a,
+)
+from .spatial import morans_i, spatial_diagnostics, spatial_regression
 from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
+from .survival import cox, kaplan_meier, logrank, proportional_hazards, survival_regression
 from .ttests import independent_ttest, one_sample_ttest, paired_ttest, ttest
 
 __version__ = "0.3.0"
 
 __all__ = [
+    "process",
+    "mediation",
+    "moderation",
+    "moderated_mediation",
+    "mediated_moderation",
+    "ProcessReport",
+    "Effect",
+    "datasets",
+    "reliability",
+    "ReliabilityReport",
+    "cronbach_alpha",
+    "omega",
+    "composite_reliability",
+    "rho_a",
+    "ave",
+    "htmt",
+    # Added in 0.4.0: survival, research designs, spatial and gravity models
+    "kaplan_meier",
+    "logrank",
+    "cox",
+    "proportional_hazards",
+    "survival_regression",
+    "did",
+    "event_study",
+    "match",
+    "morans_i",
+    "spatial_diagnostics",
+    "spatial_regression",
+    "ppml",
     "advise",
     "Decision",
     "DecisionReport",
