@@ -5,12 +5,14 @@ theme:
   name: material
 nav:
   - Home: index.md
-  - Getting started: getting-started.md
-  - Reading a result: reading-results.md
-  - Output, languages and write-ups: output-options.md
-  - Explain a whole model: explain.md
-  - Bayesian models: bayes.md
-  - Tests:
+  - Getting started (tutorial): getting-started.md
+  - How-to recipes:
+      - Decide what to do when checks disagree: how-to/advise.md
+      - Explain a whole model: explain.md
+      - Bayesian models: bayes.md
+      - Output, languages and write-ups: output-options.md
+  - Reference:
+      - Decision advisor: reference/advise.md
       - Regression checks (diagnose): tests/diagnose.md
       - Heteroskedasticity: tests/heteroskedasticity.md
       - Autocorrelation: tests/autocorrelation.md
@@ -22,4 +24,9 @@ nav:
       - Cointegration: tests/cointegration.md
       - Panel data (Hausman): tests/hausman.md
       - More tests (Shapiro-Wilk, Goldfeld-Quandt, Ljung-Box, Granger, IV): tests/more-tests.md
+  - Explanation:
+      - Reading a result: reading-results.md
+      - How the advisor weighs mixed results: explanation/advisor.md
+  - Bahasa Indonesia:
+      - Penasihat keputusan: id/penasihat-keputusan.md
   - Contributing: contributing.md

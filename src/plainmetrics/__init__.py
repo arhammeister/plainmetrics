@@ -9,9 +9,11 @@ the verdict, what it means and what to do next.
 """
 
 from . import bayes
+from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._model_report import Coefficient, ModelReport
 from ._result import Report, Result
+from .advisor import advise
 from .autocorrelation import breusch_godfrey, durbin_watson, ljung_box
 from .binary import classification, hosmer_lemeshow, link_test, separation
 from .causality import granger
@@ -38,9 +40,13 @@ from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
+    "advise",
+    "Decision",
+    "DecisionReport",
+    "Option",
     "bayes",
     "explain",
     "model_kind",
