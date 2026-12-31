@@ -2,6 +2,8 @@
 
 Untuk mahasiswa yang belum pernah coding. Setiap langkah cukup satu baris.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/mulai_cepat_id.ipynb)
+
 **Cara tercepat:** buka
 [notebook mulai cepat](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/mulai_cepat_id.ipynb)
 di Google Colab lalu tekan ▶ pada setiap sel dari atas ke bawah. Tidak perlu memasang apa pun.
@@ -52,6 +54,42 @@ langkah berikutnya.
 ```python
 pm.plot(hasil.model)
 hasil.save("hasil.xlsx")
+```
+
+## 5. Laporan Word untuk skripsi
+
+```python
+hasil.save_word("laporan.docx")
+```
+
+File ini berisi metode dan alasannya, tabel hasil gaya APA, paragraf penulisan
+hasil yang bisa Anda sesuaikan, uji asumsi, grafik pemeriksaan, dan penjelasan
+dalam bahasa sehari-hari. Perlu satu paket tambahan:
+`pip install "plainmetrics[report]"` (notebook Colab sudah memasangnya).
+
+## 6. Atau bertanya dengan kalimat biasa
+
+```python
+hasil = pm.ask(data, "apakah harga memengaruhi loyalitas melalui kepercayaan?")
+print(hasil)
+```
+
+Hasilnya dimulai dengan apa yang ia tangkap, supaya Anda bisa memeriksanya:
+
+```text
+Yang saya tangkap: variabel terikat (Y) = loyalitas; prediktor (X) = harga; mediator = kepercayaan.
+```
+
+Jika satu kata cocok dengan dua kolom, atau ia tidak bisa membedakan variabel
+terikat dari prediktor, ia tidak menjalankan apa pun dan memberi daftar perintah
+untuk dipilih. Kata yang dikenali antara lain *memengaruhi*, *terhadap*,
+*dipengaruhi oleh*, *melalui*, *dimoderasi oleh*, *berbeda*, *berdasarkan*.
+
+## 7. Dua bahasa sekaligus
+
+```python
+pm.language("both")  # setiap penjelasan dalam bahasa Inggris, lalu Bahasa Indonesia
+hasil.save_word("laporan.docx", language="both")  # dua laporan dalam satu file
 ```
 
 ## Pertanyaan lain, perintahnya sama

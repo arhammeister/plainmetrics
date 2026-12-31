@@ -9,9 +9,15 @@ current language.
 
 ## `language(code=None)`
 
-Switches every explanation to English (`"en"`) or Bahasa Indonesia (`"id"`).
-Words work too: `"english"`, `"indonesia"`, `"bahasa"`. Returns the language
-in use. Same as `set_options(language=...)`.
+Switches every explanation to English (`"en"`), Bahasa Indonesia (`"id"`) or
+both (`"both"`: the English text, then the Indonesian one). Words work too:
+`"english"`, `"indonesia"`, `"bahasa"`, `"keduanya"`, `"dual"`. Returns the
+language in use. Same as `set_options(language=...)`.
+
+In `"both"` mode every `print()`, `explain()`, `summary()`, `to_markdown()`,
+`write_up()` and notebook display shows both languages under the headings
+"English" and "Bahasa Indonesia"; text with no translation yet is shown once.
+Any of these methods also takes `language="both"` for one call.
 
 ## `load(source=None, *, sheet=0, clean_names=True, show=True)`
 
@@ -58,11 +64,51 @@ Returns an `Analysis` with:
 | `choice` | The `which_method` decision, with the other options and their code |
 | `code` | Code that gives the same result |
 | `save(path)` | Writes the coefficient table and the checks to `.xlsx` |
+| `save_word(path="report.docx", *, language=None, plots=True)` | Writes a thesis-ready Word report (see `word_report`) |
+| `title` | The heading |
+| `understood`, `question` | For `ask`: how the question was read, and the question |
+| `options` | For `ask` when it was not sure: the calls to choose from |
+
+## `ask(data, question, *, alpha=0.05)`
+
+Answers a research question written in plain words, in English or Bahasa
+Indonesia, for example `"does price affect loyalty through trust?"`. It finds
+the column names in the question (spaces match `_`; one word of a longer name
+counts when it fits one column), gives each a role (outcome, predictor,
+mediator, moderator, groups) from linking words such as *affects*, *on*,
+*affected by*, *through*, *depends on*, *differ by*, *terhadap*,
+*memengaruhi*, *melalui*, *dimoderasi oleh*, *berdasarkan*, and runs
+`analyze`. Returns an `Analysis` with `understood` filled in and `code` set to
+the matching `pm.analyze(...)` call.
+
+When it is not sure (a word fits two columns, no outcome, no predictor, or a
+relationship with no direction) it runs nothing: the `Analysis` has
+`model=None`, says why in `why`, and lists the calls in `options`.
+Questions longer than `ask.MAX_QUESTION` (500) characters are refused. The
+question is never run as code and nothing is sent over the network.
+
+## `word_report(result, path="report.docx", *, language=None, alpha=0.05, plots=True)`
+
+Saves a Word file and returns its path. `result` is an `Analysis` or any
+plainmetrics report. The file holds the research question and how it was
+read (from `ask`), the method and why, an APA-style table and write-up
+paragraph for a linear or logistic regression (`b`, SE, *t*/*z*, *p*, CI;
+odds ratios for logistic), the write-up of the checks, a table of the checks,
+the four check plots of a linear regression (needs matplotlib), and the
+plain-language explanation. `language="both"` writes the English report and
+then the Indonesian one on a new page.
+
+Needs `python-docx` (`pip install "plainmetrics[report]"`). The name must end
+in `.docx` and its folder must exist. The file is written to a temporary file
+in the same folder and then moved into place; characters a Word file cannot
+hold are removed. Helpers in `plainmetrics.word`: `apa_paragraph(model,
+alpha, language)`, `regression_table(model, language)`, `apa_p`, `apa_b`,
+`apa_number`.
 
 ## `DataProblem`
 
-A `ValueError` raised by `load` and `analyze` with the reason and the fix in
-plain words (in the current language). Misspelled names come with the
+A `ValueError` raised by `load`, `analyze`, `ask` and `word_report` with the
+reason and the fix in plain words (in the current language, or both). Misspelled names come with the
 closest match.
 
 From 0.4.0, the column checks in `compare`, the group tests, the crosstab

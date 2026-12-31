@@ -3,6 +3,8 @@
 This tutorial is for students who have never written code. You will load a
 data file, run an analysis and read the result. Every step is one line.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/quick_start_en.ipynb) English · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/mulai_cepat_id.ipynb) Bahasa Indonesia
+
 **Fastest way:** open the
 [quick start notebook](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/quick_start_en.ipynb)
 in Google Colab and press ▶ on each cell from top to bottom. Nothing needs installing.
@@ -82,6 +84,35 @@ pm.plot(result.model)  # the check plots
 result.save("results.xlsx")  # the coefficient table and the checks
 ```
 
+## 5. A Word report for your thesis
+
+```python
+result.save_word("report.docx")
+```
+
+The file holds what was run and why, an APA-style results table, a write-up
+paragraph to adapt, the checks, the check plots and the plain-language
+explanation. It needs one extra package: `pip install "plainmetrics[report]"`
+(the Colab notebook installs it for you).
+
+## 6. Or ask in plain words
+
+Write your research question as a sentence, with your column names in it:
+
+```python
+result = pm.ask(data, "does income affect card spending?")
+print(result)
+```
+
+It starts with what it understood, so you can check it:
+
+```text
+I understood: outcome (Y) = card_spending; predictor (X) = income.
+```
+
+If a word fits two columns, or it cannot tell the outcome from the
+predictors, it runs nothing and lists the calls to choose from.
+
 ## Other questions, same call
 
 ```python
@@ -100,7 +131,12 @@ pm.language("id")
 ```
 
 Every explanation, and every message about a problem in the data, is then in
-Bahasa Indonesia.
+Bahasa Indonesia. To see both languages, one after the other:
+
+```python
+pm.language("both")
+result.save_word("report.docx")  # English report, then the Indonesian one
+```
 
 Next: [how to analyse your own file](../how-to/analyze-your-file.md) covers
 Excel sheets, text columns, empty cells and the messages you may see.

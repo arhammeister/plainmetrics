@@ -42,6 +42,31 @@ removed: existing calls give the same answers.
 - Two short Colab notebooks (four steps each): `notebooks/quick_start_en.ipynb` and
   `notebooks/mulai_cepat_id.ipynb`. A 5-minute quick start opens the README and the docs, with a how-to,
   a reference page, an explanation and an Indonesian page.
+- One-click **Open in Colab** buttons for both quick starts at the top of the README and the quick-start
+  pages. The quick-start notebooks now also ask a question in plain words and save a Word report.
+- `pm.ask(data, "does price affect loyalty through trust?")`: a research question in plain words, in
+  English or Bahasa Indonesia. It finds the column names in the question, gives each a role (outcome,
+  predictor, mediator, moderator, groups) from linking words such as *affects*, *on*, *affected by*,
+  *through*, *depends on*, *differ by*, *terhadap*, *memengaruhi*, *melalui* and *dimoderasi oleh*, says
+  what it understood and runs `pm.analyze`. When it is not sure (a word fits two columns, no outcome, no
+  predictor, a relationship with no direction) it runs nothing and lists the calls to choose from. Simple
+  word rules only: nothing is sent over the network and the question is never run as code.
+- A thesis-ready **Word report** in one call: `result.save_word("report.docx")` or
+  `pm.word_report(result_or_report, "report.docx")`. It holds the research question and how it was read,
+  the method and why, an APA-style table and write-up paragraph for a linear or logistic regression
+  (numbers checked against R `lm` and `glm` on mtcars), the write-up of the checks, a table of the checks,
+  the check plots and the plain-language explanation, in English, Bahasa Indonesia or both. Needs the new
+  optional extra `pip install "plainmetrics[report]"` (python-docx). The file is written to a temporary
+  file and moved into place, the name must end in `.docx`, and characters Word cannot hold are removed.
+- **English and Bahasa Indonesia together**: `pm.language("both")` (or `set_options(language="both")`)
+  shows every printed result, explanation, summary, Markdown and write-up in English and then in Bahasa
+  Indonesia. One call can ask for it too: `result.explain(language="both")`. `"en"` and `"id"` work as
+  before.
+- The whole reading of a regression from `pm.explain` is now in Bahasa Indonesia: what the model is, each
+  coefficient, how to read them and the fit, for OLS, WLS, GLS, logit, probit, Poisson, negative
+  binomial, GLM, quantile, robust, penalised, panel and IV models. So are the separation, classification
+  (AUC) and excess-zeros checks and the notes that `explain` adds. `Coefficient.sentence_id` holds each
+  coefficient's Indonesian sentence. The English text is unchanged.
 
 **Choosing a method**
 

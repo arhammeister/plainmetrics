@@ -7,6 +7,8 @@
 
 Econometrics tests that explain their results in plain English.
 
+**Try it in one click, nothing to install:** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/quick_start_en.ipynb) English · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/mulai_cepat_id.ipynb) Bahasa Indonesia
+
 ## Quick start: 5 minutes, no coding
 
 Open the **[quick start notebook](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/quick_start_en.ipynb)**
@@ -30,8 +32,19 @@ pm.analyze(data, y="loyalty", x="price", mediator="trust")  # mediation
 pm.analyze(data, y="loyalty", x="price", moderator="age")  # moderation
 pm.which_method(ask=True)  # not sure which method fits? answer one question at a time
 pm.language("id")  # every explanation in Bahasa Indonesia
+pm.language("both")  # English and Bahasa Indonesia together
 pm.start()  # this guide, printed
 ```
+
+Or write your research question as a sentence, and save a Word report for your thesis:
+
+```python
+result = pm.ask(data, "does price affect loyalty through trust?")  # also in Bahasa Indonesia
+result.save_word("report.docx")  # method, APA table and write-up, checks, plots, explanation
+```
+
+`pm.ask` says what it understood (outcome, predictors, mediator) and, when it is not sure, runs
+nothing and lists the choices. The Word report needs `pip install "plainmetrics[report]"`.
 
 Typing mistakes get a plain answer, not a traceback: `There is no column called 'Loyality'. Did you
 mean 'loyalty'?` Practise first with `data = pm.load("sample")`.

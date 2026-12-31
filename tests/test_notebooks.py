@@ -44,7 +44,7 @@ def test_notebooks_exist():
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=lambda p: p.name)
 def test_notebook_pins_a_released_version(path):
     text = path.read_text(encoding="utf-8")
-    pins = set(re.findall(r"plainmetrics\[plots\]==([0-9]+\.[0-9]+\.[0-9]+)", text))
+    pins = set(re.findall(r"plainmetrics\[[a-z,]+\]==([0-9]+\.[0-9]+\.[0-9]+)", text))
     assert len(pins) == 1, "the install cell should pin exactly one plainmetrics version"
 
 
@@ -68,3 +68,7 @@ def test_notebook_runs_top_to_bottom(path, tmp_path, monkeypatch):
     assert isinstance(report, pm.Report)
     assert len(report) >= 4
     assert list(tmp_path.glob("*.xlsx"))
+    if path.name in {"quick_start_en.ipynb", "mulai_cepat_id.ipynb"}:
+        # Added in 0.4.0: the quick starts also ask in plain words and save a Word report.
+        assert namespace.get("answer", namespace.get("jawaban")).understood
+        assert list(tmp_path.glob("*.docx"))

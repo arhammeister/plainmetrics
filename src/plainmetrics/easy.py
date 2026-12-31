@@ -51,16 +51,61 @@ _LANGUAGE_WORDS = {
     "indonesia": "id",
     "bahasa": "id",
     "bahasa indonesia": "id",
+    "both": "both",
+    "dual": "both",
+    "bilingual": "both",
+    "en+id": "both",
+    "id+en": "both",
+    "keduanya": "both",
+    "dua bahasa": "both",
 }
 _YES_WORDS = {"yes", "ya", "y", "true", "benar", "1", "pass", "lulus", "buy", "beli", "success", "sukses"}
+
+
+class Text(str):
+    """Text in the language in use that also keeps its English and Indonesian versions.
+
+    It behaves like ordinary text. Printing in two-language mode (``pm.language("both")``) uses the
+    two versions it keeps.
+    """
+
+    en: str
+    idn: str
+
+    def __new__(cls, en: str, idn: str) -> Text:
+        obj = super().__new__(cls, idn if _config.language == "id" else en)
+        obj.en = en
+        obj.idn = idn
+        return obj
+
+    def __add__(self, other: str) -> Text:
+        return Text(self.en + _in(other, "en"), self.idn + _in(other, "id"))
+
+    def __radd__(self, other: str) -> Text:
+        return Text(_in(other, "en") + self.en, _in(other, "id") + self.idn)
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        return (Text, (self.en, self.idn))
+
+
+def _in(text: object, language: str) -> str:
+    """``text`` in ``language`` when it keeps both versions; otherwise ``text`` as it is."""
+    if isinstance(text, Text):
+        return text.idn if language == "id" else text.en
+    return str(text)
+
+
+def _t(en: str, id_: str) -> str:
+    return Text(en, id_)
 
 
 class DataProblem(ValueError):
     """A problem with the data or the column names, explained in plain words with the fix."""
 
-
-def _t(en: str, id_: str) -> str:
-    return id_ if _config.language == "id" else en
+    def __str__(self) -> str:
+        if len(self.args) == 1:
+            return _in(self.args[0], _config.language)
+        return super().__str__()
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -69,18 +114,19 @@ def _t(en: str, id_: str) -> str:
 
 
 def language(code: str | None = None) -> str:
-    """Switch every explanation to English or Bahasa Indonesia in one line.
+    """Switch every explanation to English, Bahasa Indonesia or both, in one line.
 
     Parameters
     ----------
     code : str, optional
-        ``"en"`` or ``"id"``. Words work too: ``"english"``, ``"indonesia"``, ``"bahasa"``.
-        Leave it out to see the language in use.
+        ``"en"``, ``"id"`` or ``"both"``. Words work too: ``"english"``, ``"indonesia"``,
+        ``"bahasa"``, ``"keduanya"``, ``"dual"``. ``"both"`` (added in 0.4.0) prints each
+        explanation in English and then in Bahasa Indonesia. Leave it out to see the language in use.
 
     Returns
     -------
     str
-        The language now in use, ``"en"`` or ``"id"``.
+        The language now in use: ``"en"``, ``"id"`` or ``"both"``.
 
     Examples
     --------
@@ -94,11 +140,11 @@ def language(code: str | None = None) -> str:
         key = str(code).strip().lower()
         if key not in _LANGUAGE_WORDS:
             raise DataProblem(
-                f"Unknown language {code!r}. Use pm.language('en') for English or "
-                "pm.language('id') for Bahasa Indonesia."
+                f"Unknown language {code!r}. Use pm.language('en') for English, "
+                "pm.language('id') for Bahasa Indonesia or pm.language('both') for both."
             )
-        _config.language = _LANGUAGE_WORDS[key]
-    return _config.language
+        _config.set_language(_LANGUAGE_WORDS[key])
+    return _config.mode
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -151,13 +197,32 @@ _GUIDE_ID = """plainmetrics dalam 4 langkah
 English: pm.language("en")
 """
 
+_GUIDE_TIP_EN = """
+Tip: ask in plain words, and save a Word report for your thesis:
+       result = pm.ask(data, "does price affect loyalty?")
+       result.save_word("report.docx")
+English and Bahasa Indonesia together: pm.language("both")
+"""
+
+_GUIDE_TIP_ID = """
+Tips: bertanya dengan kalimat biasa, lalu simpan laporan Word untuk skripsi:
+       result = pm.ask(data, "apakah harga memengaruhi loyalitas?")
+       result.save_word("laporan.docx")
+Bahasa Inggris dan Indonesia sekaligus: pm.language("both")
+"""
+
 
 def start() -> None:
     """Print a four-step guide: load a file, analyse it, read it, pick a method.
 
     Shown in the language set with :func:`language`.
     """
-    print(_GUIDE_ID if _config.language == "id" else _GUIDE_EN)
+    english = _GUIDE_EN.rstrip() + "\n" + _GUIDE_TIP_EN
+    indonesian = _GUIDE_ID.rstrip() + "\n" + _GUIDE_TIP_ID
+    if _config.mode == "both":
+        print(english + "\n" + indonesian)
+    else:
+        print(indonesian if _config.language == "id" else english)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -533,8 +598,10 @@ class DataCheck:
             _t("empty cells", "sel kosong"),
             _t("values", "nilai"),
         ]
+        lang = _config.language
         cells = [
-            [str(r.column), str(r.kind), str(r.empty), str(r.example)] for r in self.columns.itertuples()
+            [str(r.column), _in(r.kind, lang), str(r.empty), _in(r.example, lang)]
+            for r in self.columns.itertuples()
         ]
         widths = [max(len(row[i]) for row in [header, *cells]) for i in range(4)]
         table = "\n".join(
@@ -543,7 +610,7 @@ class DataCheck:
         )
         lines = [head, "=" * len(head), "", table, ""]
         for note in self.notes:
-            lines.append("- " + note)
+            lines.append("- " + _in(note, lang))
         if self.notes:
             lines.append("")
         empty = int(self.columns["empty"].sum())
@@ -707,6 +774,14 @@ class Analysis:
         The method choice from :func:`plainmetrics.which_method`, with other options and their code.
     code : str
         The plainmetrics code that gives the same result, to copy into your own work.
+    title : str
+        The heading.
+    understood : str
+        For :func:`plainmetrics.ask`: what your question was read as (outcome, predictors, method).
+    question : str
+        For :func:`plainmetrics.ask`: your question, as you typed it.
+    options : list of str
+        For :func:`plainmetrics.ask` when it was not sure: the calls to choose from. Empty otherwise.
     """
 
     method: str
@@ -717,6 +792,9 @@ class Analysis:
     choice: Any = None
     code: str = ""
     title: str = ""
+    understood: str = ""
+    question: str = ""
+    options: list[str] = field(default_factory=list)
 
     def next_steps(self) -> list[str]:
         """Short lines on what you can do next."""
@@ -732,6 +810,12 @@ class Analysis:
                 _t(
                     'result.save("results.xlsx")  the tables, for Excel or Word',
                     'result.save("hasil.xlsx")    tabel hasil, untuk Excel atau Word',
+                )
+            )
+            steps.append(
+                _t(
+                    'result.save_word("report.docx")  a Word report for your thesis',
+                    'result.save_word("laporan.docx") laporan Word untuk skripsi',
                 )
             )
         if self.choice is not None:
@@ -750,22 +834,23 @@ class Analysis:
         return steps
 
     def __str__(self) -> str:
-        head = self.title
-        lines = [
-            head,
-            "=" * len(head),
-            "",
-            _t("Method: ", "Metode: ") + self.method,
-            _t("Why: ", "Alasan: ") + self.why,
+        lang = _config.language
+        head = _in(self.title, lang)
+        lines = [head, "=" * len(head), ""]
+        if self.understood:
+            lines += [_t("I understood: ", "Yang saya tangkap: ") + _in(self.understood, lang), ""]
+        lines += [
+            _t("Method: ", "Metode: ") + _in(self.method, lang),
+            _t("Why: ", "Alasan: ") + _in(self.why, lang),
         ]
         if self.notes:
             lines.append(_t("About your data:", "Tentang data Anda:"))
-            lines.extend("  - " + n for n in self.notes)
+            lines.extend("  - " + _in(n, lang) for n in self.notes)
         if self.code:
             lines.append(_t("Same result in code: ", "Kode untuk hasil yang sama: ") + self.code)
         lines += [
             "",
-            str(self.report),
+            _in(self.report, lang),
             "",
             _t("What next (result = pm.analyze(...)):", "Berikutnya (result = pm.analyze(...)):"),
         ]
@@ -807,6 +892,18 @@ class Analysis:
                 )
             ) from err
         return target
+
+    def save_word(
+        self, path: str | PathLike[str] = "report.docx", *, language: str | None = None, plots: bool = True
+    ) -> Path:
+        """Save a thesis-ready Word report: method, APA table and write-up, checks, plots, explanation.
+
+        ``language`` is ``"en"``, ``"id"`` or ``"both"`` (default: :func:`language`). Needs
+        python-docx (``pip install "plainmetrics[report]"``). See :func:`plainmetrics.word_report`.
+        """
+        from .word import word_report
+
+        return word_report(self, path, language=language, plots=plots)
 
 
 def _join(names: Sequence[str]) -> str:
@@ -980,7 +1077,7 @@ def _regression(data: pd.DataFrame, y: str, xs: list[str], alpha: float) -> Anal
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         report = explain(model, alpha=alpha)
-    method = option.label
+    method = _t(option.text("label", "en"), option.text("label", "id"))
     why = _t(
         f"{y} is a number, so linear regression (OLS) explains it from {_join(xs)}; then the usual "
         "checks run.",
