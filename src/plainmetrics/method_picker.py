@@ -170,13 +170,6 @@ _MAX_ANSWER = 100
 
 #: Methods that are planned but not in plainmetrics yet: key -> (English name, Indonesian name, version).
 PLANNED: dict[str, tuple[str, str, str]] = {
-    "pls_sem": ("PLS-SEM", "PLS-SEM", "0.5.0"),
-    "cb_sem": (
-        "CB-SEM and confirmatory factor analysis (CFA)",
-        "CB-SEM dan analisis faktor konfirmatori (CFA)",
-        "0.5.0",
-    ),
-    "multilevel": ("Multilevel (mixed) models", "Model multilevel (campuran)", "0.5.0"),
     "rdd": (
         "Regression discontinuity with automatic bandwidth",
         "Regresi diskontinuitas dengan bandwidth otomatis",
@@ -1027,13 +1020,22 @@ def _process(a: _Answers) -> _Plan:
         sources = ["hayes", "aguinis"]
     if a.latent:
         opts.append(
-            _planned_option(
+            option(
                 chr(ord("A") + len(opts)),
-                "pls_sem",
+                ("PLS-SEM with the constructs themselves", "PLS-SEM dengan konstruknya langsung"),
                 (
                     "Your variables are questionnaire constructs measured by several items.",
                     "Variabel Anda berupa konstruk kuesioner yang diukur dengan beberapa butir.",
                 ),
+                (
+                    "Models measurement and paths together, with bootstrapped indirect effects.",
+                    "Memodelkan pengukuran dan jalur sekaligus, dengan efek tidak langsung hasil bootstrap.",
+                ),
+                (
+                    "Needs every item named in the model; results depend on the model you specify.",
+                    "Semua butir harus ditulis dalam model; hasilnya bergantung pada model yang Anda tetapkan.",
+                ),
+                'fit = pm.pls_sem(df, "X =~ x1 + x2 + x3; M =~ m1 + m2 + m3; Y =~ y1 + y2 + y3; M ~ X; Y ~ X + M", seed=1); print(fit); print(pm.advise(fit))',
             )
         )
         checks.insert(
@@ -1048,13 +1050,12 @@ def _process(a: _Answers) -> _Plan:
         )
         notes.append(
             Msg(
-                "Until PLS-SEM arrives, check reliability, average each construct's items into one score, and run "
-                "the suggested option on those scores.",
-                "Sampai PLS-SEM tersedia, periksa reliabilitas, rata-ratakan butir tiap konstruk menjadi satu skor, "
-                "lalu jalankan opsi yang disarankan pada skor itu.",
+                "With construct scores, check reliability first and average each construct's items; with PLS-SEM "
+                "(pm.pls_sem), the items enter the model directly.",
+                "Dengan skor konstruk, periksa reliabilitas dulu lalu rata-ratakan butir tiap konstruk; dengan "
+                "PLS-SEM (pm.pls_sem), butir masuk langsung ke dalam model.",
             )
         )
-        notes.append(_planned("pls_sem"))
         sources = sources + ["hair_pls"]
     return _Plan(opts, rec, why, checks, sources, notes)
 
@@ -1079,21 +1080,42 @@ def _latent(a: _Answers) -> _Plan:
             'print(pm.reliability(df, {"construct": ["item1", "item2", "item3"]})); '
             'df["construct"] = df[["item1", "item2", "item3"]].mean(axis=1)',
         ),
-        _planned_option(
+        option(
             "B",
-            "cb_sem",
+            (
+                "CB-SEM and confirmatory factor analysis (CFA)",
+                "CB-SEM dan analisis faktor konfirmatori (CFA)",
+            ),
             (
                 "You test a theory-driven measurement model with fit indices.",
                 "Anda menguji model pengukuran berbasis teori dengan indeks kecocokan.",
             ),
+            (
+                "Tests the whole model (CFI, TLI, RMSEA, SRMR) and corrects for measurement error.",
+                "Menguji seluruh model (CFI, TLI, RMSEA, SRMR) dan mengoreksi galat pengukuran.",
+            ),
+            (
+                "Needs about 200 or more respondents and a model that fits.",
+                "Perlu sekitar 200 responden atau lebih dan model yang cocok.",
+            ),
+            'fit = pm.cfa("A =~ a1 + a2 + a3; B =~ b1 + b2 + b3", df); print(fit); print(pm.advise(fit))',
         ),
-        _planned_option(
+        option(
             "C",
-            "pls_sem",
+            ("PLS-SEM", "PLS-SEM"),
             (
                 "You predict constructs in a complex model with a small sample.",
                 "Anda memprediksi konstruk dalam model kompleks dengan sampel kecil.",
             ),
+            (
+                "Works with smaller samples and formative constructs; reports prediction (PLSpredict).",
+                "Bisa dengan sampel lebih kecil dan konstruk formatif; melaporkan prediksi (PLSpredict).",
+            ),
+            (
+                "No overall fit test like CB-SEM.",
+                "Tidak ada uji kecocokan model keseluruhan seperti CB-SEM.",
+            ),
+            'fit = pm.pls_sem(df, "X =~ x1 + x2 + x3; M =~ m1 + m2 + m3; Y =~ y1 + y2 + y3; M ~ X; Y ~ X + M", seed=1); print(fit); print(pm.advise(fit))',
         ),
     ]
     checks = [
@@ -1103,19 +1125,18 @@ def _latent(a: _Answers) -> _Plan:
         )
     ]
     why = Msg(
-        "Questionnaire constructs must first be shown to be reliable and valid; option A does that today, "
-        "and B or C will model them directly once they arrive.",
-        "Konstruk kuesioner harus terbukti reliabel dan valid lebih dulu; opsi A melakukannya hari ini, "
-        "dan B atau C akan memodelkannya langsung setelah tersedia.",
+        "Questionnaire constructs must first be shown to be reliable and valid; option A does that with item "
+        "averages, while B (theory testing) and C (prediction) model the constructs directly.",
+        "Konstruk kuesioner harus terbukti reliabel dan valid lebih dulu; opsi A melakukannya dengan rata-rata "
+        "butir, sedangkan B (menguji teori) dan C (prediksi) memodelkan konstruknya langsung.",
     )
-    return _Plan(
-        opts,
-        "A",
-        why,
-        checks,
-        ["nunnally", "hair", "kline", "hair_pls"],
-        [_planned("cb_sem"), _planned("pls_sem")],
+    checks.append(
+        (
+            Msg("a path diagram of the model, for the thesis", "diagram jalur model, untuk skripsi"),
+            'fit = pm.sem("A =~ a1 + a2 + a3; B =~ b1 + b2 + b3; B ~ A", df); print(fit); fig = pm.path_diagram(fit)',
+        )
     )
+    return _Plan(opts, "A", why, checks, ["nunnally", "hair", "kline", "hair_pls"], [])
 
 
 def _clustered(a: _Answers) -> _Plan:
@@ -1152,13 +1173,24 @@ def _clustered(a: _Answers) -> _Plan:
             ("Needs many groups.", "Perlu banyak kelompok."),
             f'model = pm.gee("{a.formula}", df, group="cluster", family="{fam}"); print(pm.explain(model))',
         ),
-        _planned_option(
+        option(
             "C",
-            "multilevel",
+            ("Multilevel (mixed) model", "Model multilevel (campuran)"),
             (
                 "You want to explain differences between the groups themselves.",
                 "Anda ingin menjelaskan perbedaan antarkelompok itu sendiri.",
             ),
+            (
+                "Splits the variance between and within groups (ICC) and allows group-level predictors.",
+                "Memisahkan varians antar dan dalam kelompok (ICC) dan mengizinkan prediktor tingkat kelompok.",
+            ),
+            (
+                "Linear outcomes only here; needs enough groups (about 30) for group-level effects.",
+                "Di sini hanya untuk variabel hasil linear; perlu cukup kelompok (sekitar 30) untuk efek tingkat kelompok.",
+            ),
+            f'fit = pm.multilevel("{a.formula}", df, groups="cluster"); print(fit); print(pm.advise(fit))'
+            if a.outcome in ("number", "rating")
+            else "",
         ),
     ]
     why = Msg(
@@ -1175,9 +1207,7 @@ def _clustered(a: _Answers) -> _Plan:
         )
     ]
     rec = "B" if a.outcome == "count" else "A"
-    return _Plan(
-        opts, rec, why, checks, ["cameron_miller", "liang_zeger", "raudenbush"], [_planned("multilevel")]
-    )
+    return _Plan(opts, rec, why, checks, ["cameron_miller", "liang_zeger", "raudenbush"], [])
 
 
 def _panel(a: _Answers) -> _Plan:
@@ -1913,22 +1943,29 @@ def _reliability(a: _Answers) -> _Plan:
             ),
             'print(pm.cronbach_alpha(df[["t1", "t2", "t3"]]))',
         ),
-        _planned_option(
+        option(
             "C",
-            "cb_sem",
+            ("Confirmatory factor analysis (CFA)", "Analisis faktor konfirmatori (CFA)"),
             (
                 "You must show the measurement model fits (CFA fit indices).",
                 "Anda harus menunjukkan model pengukuran cocok (indeks kecocokan CFA).",
             ),
+            (
+                "Fit indices, standardized loadings, omega, AVE and HTMT in one model.",
+                "Indeks kecocokan, loading terstandar, omega, AVE dan HTMT dalam satu model.",
+            ),
+            (
+                "Needs about 200 or more respondents.",
+                "Perlu sekitar 200 responden atau lebih.",
+            ),
+            'fit = pm.cfa("trust =~ t1 + t2 + t3; loyalty =~ l1 + l2 + l3", df); print(fit)',
         ),
     ]
     why = Msg(
         "Reporting omega, composite reliability, AVE and HTMT together is the current standard, not alpha alone.",
         "Melaporkan omega, reliabilitas komposit, AVE dan HTMT bersama adalah standar saat ini, bukan alpha saja.",
     )
-    return _Plan(
-        opts, "A", why, [], ["nunnally", "mcdonald", "hayes_coutts", "henseler_htmt"], [_planned("cb_sem")]
-    )
+    return _Plan(opts, "A", why, [], ["nunnally", "mcdonald", "hayes_coutts", "henseler_htmt"], [])
 
 
 def _sample_size(a: _Answers) -> _Plan:

@@ -101,6 +101,10 @@ ORDER = [
 
 def family_of(result: Result) -> str | None:
     """Which family of checks a result belongs to, or None (for example Granger causality)."""
+    from ._methods_core import ADVICE_KEYS
+
+    if result.key in ADVICE_KEYS:
+        return ADVICE_KEYS[result.key]
     if result.key in _KEY_FAMILY:
         return _KEY_FAMILY[result.key]
     for prefix, fam in _NAME_FAMILY.items():
@@ -3305,6 +3309,7 @@ def _results_for_frame(df: pd.DataFrame, alpha: float, time_series: bool) -> tup
 
 def _collect(obj, alpha: float, time_series: bool, model) -> tuple[list[Result], list[str], Any]:
     """Turn whatever the user passed into a flat list of results (and the model, if one is found)."""
+    from ._methods_core import is_method
     from .bayes import _is_inference_data
     from .bayes import diagnose as bayes_diagnose
 
@@ -3322,6 +3327,10 @@ def _collect(obj, alpha: float, time_series: bool, model) -> tuple[list[Result],
             # Mediation and moderation reports carry their main findings separately from the checks.
             results += list(getattr(item, "findings", []))
             notes += item.notes
+        elif is_method(item):
+            rep = item._pm_report(alpha=alpha, checks=True)
+            results += rep.results
+            notes += rep.notes
         elif _is_inference_data(item):
             rep = bayes_diagnose(item)
             results += rep.results
@@ -3408,6 +3417,9 @@ def advise(
         - A list holding a fixed effects and a random effects model: the
           Hausman test is run too.
         - Bayesian posterior samples: the Bayesian checks are run.
+        - An analysis from plainmetrics, such as :func:`plainmetrics.pls_sem`,
+          :func:`plainmetrics.multilevel` or :func:`plainmetrics.cfa`: its own
+          checks are weighed.
         - A Series: normality checks, or stationarity checks with
           ``time_series=True``.
         - A DataFrame: VIF of its columns, or with ``time_series=True``,
@@ -3477,7 +3489,9 @@ def advise(
     )
     decisions: list[Decision] = []
     clear: list[str] = []
-    for fam in ORDER:
+    from ._methods_core import ADVICE_HANDLERS, ADVICE_ORDER
+
+    for fam in [*ORDER, *ADVICE_ORDER]:
         if fam not in groups:
             continue
         if fam == "stationarity":
@@ -3487,7 +3501,8 @@ def advise(
             else:
                 clear.append(fam)
             continue
-        d = _HANDLERS[fam](groups[fam], ctx)
+        handler = _HANDLERS.get(fam) or ADVICE_HANDLERS[fam]
+        d = handler(groups[fam], ctx)
         if d is None or d == []:
             clear.append(fam)
         elif isinstance(d, list):

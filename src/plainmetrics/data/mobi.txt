@@ -1,0 +1,17 @@
+ECSI mobile phone customer satisfaction survey (250 customers, 24 items on a 1-10 scale), for PLS-SEM.
+Source: exported from the R package seminr 2.6.0 (data set "mobi"; Ray, Danks & Calero Valdez), which
+ships the European Customer Satisfaction Index (ECSI) mobile phone data analysed in:
+Tenenhaus, M., Esposito Vinzi, V., Chatelin, Y.-M., & Lauro, C. (2005). PLS path modeling.
+Computational Statistics & Data Analysis, 48(1), 159-205.
+Licence/notes: distributed with seminr (GPL-3) for teaching and examples. No missing values.
+Columns (all answers on a 1-10 scale):
+  IMAG1-IMAG5  Image of the mobile phone provider
+  CUEX1-CUEX3  Customer expectations
+  PERQ1-PERQ7  Perceived quality
+  PERV1-PERV2  Perceived value
+  CUSA1-CUSA3  Customer satisfaction
+  CUSCO        Customer complaints (single item)
+  CUSL1-CUSL3  Customer loyalty
+Classic model: Image -> Expectation, Satisfaction, Loyalty; Expectation -> Quality, Value, Satisfaction;
+Quality -> Value, Satisfaction; Value -> Satisfaction; Satisfaction -> Complaints, Loyalty;
+Complaints -> Loyalty.

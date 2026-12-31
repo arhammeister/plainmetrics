@@ -53,8 +53,9 @@ Jenis variabel hasil boleh ditulis dalam bahasa Indonesia: `"angka"`,
 
 ## Metode yang masih direncanakan
 
-PLS-SEM, CB-SEM dan CFA, serta model multilevel direncanakan untuk versi
-0.5.0. Regresi diskontinuitas dengan bandwidth otomatis, kontrol sintetis,
+PLS-SEM (`pm.pls_sem`), CB-SEM dan CFA (`pm.sem`, `pm.cfa`), serta model
+multilevel (`pm.multilevel`) sudah tersedia, dan `pm.which_method()` memberi
+kodenya. Regresi diskontinuitas dengan bandwidth otomatis, kontrol sintetis,
 DiD bertahap Callaway-Sant'Anna, serta model SARAR dan Durbin spasial
 direncanakan untuk versi 0.5.0 atau sesudahnya. `pm.which_method()`
 menyebutkannya sebagai rencana dan tidak menampilkan kode untuk metode yang

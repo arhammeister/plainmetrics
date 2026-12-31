@@ -1,0 +1,10 @@
+Violent crime arrests per 100,000 residents in the 50 US states in 1973, with the share of people in urban areas.
+Source: R's datasets package (USArrests), exported with R 4.3.3: write.csv(data.frame(State = rownames(USArrests), USArrests)).
+Citation: McNeil, D. R. (1977). Interactive Data Analysis. Wiley. Original data: World Almanac and Book of Facts 1975 (crime rates) and Statistical Abstracts of the United States 1975 (urban population).
+Licence/notes: US government statistics, in the public domain. Kept exactly as in R so results match R: Maryland's UrbanPop is 67, a known transcription error (the 1975 source gives 76.6; see ?USArrests in R).
+Columns:
+  State     name of the state (use it as the row index: df.set_index("State"))
+  Murder    murder arrests per 100,000 residents
+  Assault   assault arrests per 100,000 residents
+  UrbanPop  percent of the population living in urban areas
+  Rape      rape arrests per 100,000 residents

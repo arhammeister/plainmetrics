@@ -1,0 +1,24 @@
+Mental ability test scores of 301 seventh- and eighth-grade children from two schools (Holzinger & Swineford, 1939).
+Source: the HolzingerSwineford1939 data set shipped with the R package lavaan 0.6-17 (exported with write.csv).
+Citation: Holzinger, K. J., & Swineford, F. A. (1939). A study in factor analysis: The stability of a bi-factor
+solution. Supplementary Educational Monographs, 48. University of Chicago. Also used in Rosseel, Y. (2012).
+lavaan: An R package for structural equation modeling. Journal of Statistical Software, 48(2), 1-36.
+Licence/notes: published research data from 1939; the lavaan package that ships it is GPL (>= 2). One child has a
+missing grade. This is the classic example for confirmatory factor analysis (CFA).
+Columns:
+  id      child identifier
+  sex     1 = male, 2 = female
+  ageyr   age, years part
+  agemo   age, months part
+  school  Pasteur or Grant-White
+  grade   school grade (7 or 8; one value missing)
+  x1      visual perception test
+  x2      cubes test
+  x3      lozenges test
+  x4      paragraph comprehension test
+  x5      sentence completion test
+  x6      word meaning test
+  x7      speeded addition test
+  x8      speeded counting of dots test
+  x9      speeded discrimination of straight and curved capitals test
+Classic three-factor model: visual =~ x1 + x2 + x3; textual =~ x4 + x5 + x6; speed =~ x7 + x8 + x9.

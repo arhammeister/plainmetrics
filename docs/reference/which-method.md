@@ -44,8 +44,8 @@ return: `.options`, `.recommended`, `.option()` (the suggested option, with
 | time to event | Cox (`pm.cox`) | Kaplan-Meier and log-rank, Weibull |
 | several number outcomes | SUR (linearmodels) | one OLS per outcome |
 | mediator, moderator | `pm.mediation`, `pm.moderation`, `pm.moderated_mediation` | parallel, serial, two moderators, three-way, mediated moderation |
-| latent constructs | `pm.reliability`, then scores | CB-SEM and CFA, PLS-SEM (planned for 0.5.0) |
-| clustered | cluster-robust OLS | GEE, multilevel (planned for 0.5.0) |
+| latent constructs | `pm.reliability`, then scores | CB-SEM and CFA (`pm.cfa`, `pm.sem`), PLS-SEM (`pm.pls_sem`) |
+| clustered | cluster-robust OLS | GEE, multilevel (`pm.multilevel`, number and rating outcomes) |
 | panel | fixed effects (`PanelOLS`) | random effects, Arellano-Bond GMM; RE logit, FE logit, GEE |
 | time series | ARIMA (forecast), VAR (forecast with other series), ARDL bounds test (effects) | ETS, GARCH |
 | spatial | OLS, `pm.spatial_diagnostics`, `pm.spatial_regression` | Moran's I, SARAR and Durbin (planned) |
@@ -57,7 +57,7 @@ return: `.options`, `.recommended`, `.option()` (the suggested option, with
 | instrument | 2SLS (`IV2SLS`) | LIML, OLS |
 | compare groups, experiment | `pm.which_test` | `pm.compare`, `pm.ancova`, `pm.manova` |
 | efficiency | SFA (one output, 50+ units) or DEA | the other one |
-| reliability | `pm.reliability` | `pm.cronbach_alpha`, CFA (planned) |
+| reliability | `pm.reliability` | `pm.cronbach_alpha`, CFA (`pm.cfa`) |
 | sample size | `pm.power_ttest`, `power_anova`, `power_regression`, `power_correlation`, `power_chisq` | |
 
 Methods marked planned are named, not pointed at code: the option has no

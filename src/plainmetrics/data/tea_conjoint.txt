@@ -1,0 +1,18 @@
+Tea preferences: 100 people rated 13 tea profiles from 0 to 10 (rating-based conjoint).
+Source: the "tea" data (tprof, tprefm, tlevn) of the R package conjoint, version 1.42, by Andrzej Bak and
+Tomasz Bartlomowicz (CRAN; sources at https://github.com/cran/conjoint). The package documentation says the
+data were "collected in the survey conducted by M. Baran in 2007".
+Citation: Bak, A., & Bartlomowicz, T. (2012). Conjoint analysis method and its implementation in conjoint
+R package. In J. Pociecha & R. Decker (Eds.), Data Analysis Methods and its Applications (pp. 239-248).
+C.H. Beck.
+Licence: the conjoint package is released under the GPL; the data are redistributed here with that notice.
+Reshaped to long form (one row per person and profile); level codes were replaced by the level names in
+tlevn. The ratings are unchanged (checked against tpref).
+Columns:
+  respondent - person number (1 to 100)
+  profile    - profile number (1 to 13), the row of tprof
+  price      - price level: low, medium, high
+  variety    - tea variety: black, green, red
+  kind       - form of the tea: bags, granulated, leafy
+  aroma      - added aroma: yes, no
+  rating     - how much the person likes the profile, 0 (not at all) to 10 (very much)

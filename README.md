@@ -155,6 +155,13 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Trend, cycle and season | `hp_filter`, `hamilton_filter`, `bk_filter`, `cf_filter`, `butterworth`, `beveridge_nelson`, `stl`, `classical_decompose`, `moving_average`, `exp_smoothing`, `ets`, `kalman` | twelve filters, each says what it keeps and when to use it (new in 0.4.0) |
 | Who is efficient? | `dea(inputs, outputs)`, `sfa(y, X)` | DEA (CRS, VRS), stochastic frontier (new in 0.4.0) |
 | Fit my own curve | `nls(func, x, y, start)` | nonlinear least squares, runs test (new in 0.4.0) |
+| Do my constructs measure what they should, and how do they affect each other? (PLS) | `pls_sem(df, measurement, structural)`, `fit.plspredict()` | PLS-SEM: loadings, alpha, rho_A, rho_C, AVE, HTMT with bootstrap intervals, Fornell-Larcker, cross-loadings, VIF, bootstrapped paths, R2, f2, indirect effects, PLSpredict, higher-order constructs, moderation, as R seminr (new in 0.4.0) |
+| Does my measurement model fit? Does my theory's model fit? | `cfa(model, df)`, `sem(model, df)`, `measurement_invariance(model, df, group)` | CFA and SEM with lavaan syntax: ML, MLR, MLM, FIML, CFI, TLI, RMSEA, SRMR, modification indices, omega, AVE, HTMT, bootstrap indirect effects, invariance, as R lavaan; `path_diagram(fit)` draws the model (new in 0.4.0) |
+| Students in classes, repeated measures, people in firms | `multilevel(formula, df, groups)`, `compare_multilevel(...)`, `icc(...)`, `group_center(...)` | random intercepts and slopes, Satterthwaite p-values, ICC, R2 by level, likelihood-ratio tests, as R lme4 and lmerTest (new in 0.4.0) |
+| Which factors lie behind my items? | `efa(df)`, `kmo(df)`, `bartlett_sphericity(df)`, `parallel_analysis(df)`, `map_test(df)` | exploratory factor analysis with rotations, KMO, Bartlett, parallel analysis, MAP, as R psych (new in 0.4.0) |
+| Many overlapping predictors; summarise many variables | `pca(df)`, `pcr(formula, df)`, `pls_regression(formula, df)` | PCA, principal component regression, PLS regression with cross-validation and VIP, as R prcomp and pls (new in 0.4.0) |
+| Which groups (segments) are in my data? | `kmeans(df)`, `hierarchical(df)`, `pam(df)`, `choose_k(df)` | k-means, hierarchical, k-medoids, silhouette, gap statistic, as R cluster (new in 0.4.0) |
+| Which product features do people value? | `conjoint(...)`, `choice_conjoint(...)`, `conjoint_design(...)` | rating and choice-based conjoint, importance, willingness to pay, market simulator, designs (new in 0.4.0) |
 
 ## Tell it about your study
 

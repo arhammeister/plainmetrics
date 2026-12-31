@@ -25,6 +25,13 @@ nav:
       - Bayesian models: bayes.md
       - Output, languages and write-ups: output-options.md
       - Categorical and limited outcome models: how-to/limited-outcomes.md
+      - PLS-SEM: how-to/pls_sem.md
+      - CFA and structural equation models: how-to/sem.md
+      - Multilevel (mixed) models: how-to/multilevel.md
+      - Exploratory factor analysis: how-to/efa.md
+      - PCA, PCR and PLS regression: how-to/components.md
+      - Cluster analysis: how-to/cluster.md
+      - Conjoint analysis: how-to/conjoint.md
   - Reference:
       - Method picker (which_method): reference/which-method.md
       - Survival, causal designs, spatial and gravity: reference/survival-designs.md
@@ -36,6 +43,13 @@ nav:
       - Study context: reference/context.md
       - Dummies, Chow test and power: reference/dummies-power.md
       - Categorical and limited outcome models: reference/limited-outcomes.md
+      - PLS-SEM: reference/pls_sem.md
+      - CFA and SEM: reference/sem.md
+      - Multilevel models: reference/multilevel.md
+      - Exploratory factor analysis: reference/efa.md
+      - PCA, PCR and PLS regression: reference/components.md
+      - Cluster analysis: reference/cluster.md
+      - Conjoint analysis: reference/conjoint.md
       - Regression checks (diagnose): tests/diagnose.md
       - Heteroskedasticity: tests/heteroskedasticity.md
       - Autocorrelation: tests/autocorrelation.md
@@ -61,6 +75,13 @@ nav:
       - Dummy variables and power in plain words: explanation/dummies-power.md
       - Why there are so many normality and collinearity tests: explanation/normality-and-collinearity.md
       - Which model fits your outcome: explanation/limited-outcomes.md
+      - PLS-SEM in plain words: explanation/pls_sem.md
+      - CFA and SEM in plain words: explanation/sem.md
+      - Multilevel models in plain words: explanation/multilevel.md
+      - Factor analysis in plain words: explanation/efa.md
+      - Components in plain words: explanation/components.md
+      - Cluster analysis in plain words: explanation/cluster.md
+      - Conjoint analysis in plain words: explanation/conjoint.md
   - Bahasa Indonesia:
       - Memilih metode: id/memilih-metode.md
       - Survival, desain kausal, spasial dan gravitasi: id/survival-desain-spasial.md
@@ -73,4 +94,11 @@ nav:
       - Dummy dan daya uji: id/dummy-dan-daya-uji.md
       - Normalitas dan kolinearitas: id/normalitas-dan-kolinearitas.md
       - Hasil kategori dan terbatas: id/hasil-terbatas.md
+      - PLS-SEM: id/pls_sem.md
+      - CFA dan SEM: id/sem.md
+      - Model multilevel: id/multilevel.md
+      - Analisis faktor eksploratori: id/efa.md
+      - PCA, PCR dan regresi PLS: id/components.md
+      - Analisis klaster: id/cluster.md
+      - Analisis konjoin: id/conjoint.md
   - Contributing: contributing.md

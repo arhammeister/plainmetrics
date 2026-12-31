@@ -1,0 +1,13 @@
+High School and Beyond: mathematics achievement of 7,185 students in 160 US high schools (two-level data).
+Source: the MathAchieve and MathAchSchool data of the R package nlme (version 3.1-164), merged by school and exported with write.csv (all rows).
+Citation: Raudenbush, S. W., & Bryk, A. S. (2002). Hierarchical Linear Models: Applications and Data Analysis Methods (2nd ed.). Sage. The data come from the 1982 High School and Beyond survey (US National Center for Education Statistics).
+Licence/notes: distributed with nlme (GPL-2 | GPL-3) as a published example dataset. An empty model gives an ICC of about 0.18 (Raudenbush & Bryk, 2002). meanses is the school's mean SES as given in the original data (computed on the full survey sample, so it differs slightly from the mean of ses in these rows; pm.group_center() computes the mean of these rows).
+Columns:
+  school   - school id (160 schools; the grouping variable)
+  minority - 1 if the student belongs to an ethnic minority, else 0
+  female   - 1 if the student is female, else 0
+  ses      - student's socio-economic status (a standardised scale)
+  mathach  - mathematics achievement score
+  meanses  - school mean SES (from the original data)
+  catholic - 1 for a Catholic school, 0 for a public school
+  size     - number of students enrolled in the school

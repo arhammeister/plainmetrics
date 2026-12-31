@@ -1,0 +1,8 @@
+Reaction times of 18 people measured on 10 days of a sleep-restriction study (repeated measures, 180 rows).
+Source: the sleepstudy data of the R package lme4 (version 1.1-35.1), exported with write.csv.
+Citation: Belenky, G., Wesensten, N. J., Thorne, D. R., Thomas, M. L., Sing, H. C., Redmond, D. P., Russo, M. B., & Balkin, T. J. (2003). Patterns of performance degradation and restoration during sleep restriction and subsequent recovery: A sleep dose-response study. Journal of Sleep Research, 12(1), 1-12.
+Licence/notes: distributed with lme4 (GPL-2 | GPL-3) as a published example dataset; lme4 holds the group restricted to 3 hours in bed per night; per the lme4 help page, days 0-1 were adaptation and training, day 2 was baseline, and restriction started after day 2. The classic model is Reaction ~ Days + (Days | Subject) (Bates et al., 2015).
+Columns:
+  Subject  - participant id (18 people; the grouping variable)
+  Days     - number of days of sleep deprivation (0 to 9; see the notes for days 0-2)
+  Reaction - average reaction time on the psychomotor vigilance test, in milliseconds

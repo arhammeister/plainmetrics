@@ -1,0 +1,20 @@
+Dutch train trips: 235 people chose between two train trips in 2,929 choice tasks (choice-based conjoint).
+Source: the "Train" data of the R package mlogit, version 2.0-0, by Yves Croissant (CRAN; sources at
+https://github.com/cran/mlogit), originally from the Journal of Applied Econometrics data archive.
+Citations: Ben-Akiva, M., Bolduc, D., & Bradley, M. (1993). Estimation of travel choice models with
+randomly distributed values of time. Transportation Research Record, 1413, 88-97. Meijer, E., &
+Rouwendal, J. (2006). Measuring welfare effects in models with random coefficients. Journal of Applied
+Econometrics, 21(2), 227-244.
+Licence: the mlogit package is released under GPL (>= 2); the data are redistributed here with that notice.
+Reshaped to long form (one row per trip shown). Price was converted from cents of guilders to euros
+(price / 100 / 2.20371, rounded to 4 decimals). Comfort codes 0, 1, 2 (most to least comfortable) were
+replaced by the words high, medium, low.
+Columns:
+  respondent  - person number (id in mlogit)
+  choice_set  - choice task number (choiceid in mlogit)
+  alternative - which trip in the task: A or B
+  chosen      - 1 if the person chose this trip, else 0
+  price       - price of the trip in euros
+  time        - travel time in minutes
+  change      - number of train changes
+  comfort     - comfort class: high, medium, low

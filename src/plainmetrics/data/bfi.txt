@@ -1,0 +1,35 @@
+Big Five personality items (25 items, 2800 people) with gender, education and age, from the SAPA project (R psych::bfi).
+Source: R package psych 2.4.1, dataset bfi (Revelle, 2024). Exported with write.csv(psych::bfi, row.names = FALSE).
+Collected by the Synthetic Aperture Personality Assessment (SAPA) web project (Revelle, Wilt & Rosenthal, 2010); items come from the International Personality Item Pool (IPIP; Goldberg, 1999), which is in the public domain.
+Citation: Revelle, W. (2024). psych: Procedures for Psychological, Psychometric, and Personality Research (R package version 2.4.1). Northwestern University. https://CRAN.R-project.org/package=psych
+Licence/notes: psych is distributed under the GPL (>= 2). Not the "Big Five Inventory" of John et al. (1991); only the item labels are similar. Empty cells are missing answers.
+Answers 1 to 6: 1 Very Inaccurate, 2 Moderately Inaccurate, 3 Slightly Inaccurate, 4 Slightly Accurate, 5 Moderately Accurate, 6 Very Accurate.
+Columns (q numbers are SAPA item numbers):
+A1 Am indifferent to the feelings of others. (q_146) [Agreeableness, reverse-worded]
+A2 Inquire about others' well-being. (q_1162)
+A3 Know how to comfort others. (q_1206)
+A4 Love children. (q_1364)
+A5 Make people feel at ease. (q_1419)
+C1 Am exacting in my work. (q_124) [Conscientiousness]
+C2 Continue until everything is perfect. (q_530)
+C3 Do things according to a plan. (q_619)
+C4 Do things in a half-way manner. (q_626) [reverse-worded]
+C5 Waste my time. (q_1949) [reverse-worded]
+E1 Don't talk a lot. (q_712) [Extraversion, reverse-worded]
+E2 Find it difficult to approach others. (q_901) [reverse-worded]
+E3 Know how to captivate people. (q_1205)
+E4 Make friends easily. (q_1410)
+E5 Take charge. (q_1768)
+N1 Get angry easily. (q_952) [Neuroticism]
+N2 Get irritated easily. (q_974)
+N3 Have frequent mood swings. (q_1099)
+N4 Often feel blue. (q_1479)
+N5 Panic easily. (q_1505)
+O1 Am full of ideas. (q_128) [Openness]
+O2 Avoid difficult reading material. (q_316) [reverse-worded]
+O3 Carry the conversation to a higher level. (q_492)
+O4 Spend time reflecting on things. (q_1738)
+O5 Will not probe deeply into a subject. (q_1964) [reverse-worded]
+gender Males = 1, Females = 2
+education 1 = HS, 2 = finished HS, 3 = some college, 4 = college graduate, 5 = graduate degree (empty = missing)
+age Age in years

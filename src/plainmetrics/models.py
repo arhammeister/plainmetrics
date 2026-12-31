@@ -820,6 +820,10 @@ def explain(
     linearmodels: PanelOLS, RandomEffects, PooledOLS and other panel models,
     and IV models (IV2SLS, IVLIML, IVGMM). Bayesian: an ArviZ InferenceData
     or DataTree, for example from PyMC or Bambi (see :func:`plainmetrics.bayes.explain`).
+    plainmetrics analyses (added in 0.4.0): PLS-SEM, multilevel (mixed)
+    models, CFA and SEM, factor analysis, cluster analysis, conjoint
+    analysis, principal component and PLS regression. For these, ``explain``
+    returns a :class:`~plainmetrics.MethodReport`.
 
     Parameters
     ----------
@@ -851,6 +855,17 @@ def explain(
     >>> model = smf.logit("admit ~ gre + gpa", data=df).fit()  # doctest: +SKIP
     >>> print(pm.explain(model))  # doctest: +SKIP
     """
+    from ._methods_core import is_method
+
+    if is_method(model):
+        # PLS-SEM, multilevel models, factor analysis and the other 0.4.0 methods explain themselves.
+        return model._pm_report(alpha=alpha, checks=checks)
+    if type(getattr(model, "model", None)).__name__ == "MixedLM":
+        # A statsmodels mixed model: read it as a multilevel model.
+        from .multilevel import from_statsmodels
+
+        mixed: Any = from_statsmodels(model)._pm_report(alpha=alpha, checks=checks)  # a MethodReport
+        return mixed
     if _is_bayesian(model):
         from .bayes import explain as bayes_explain
 

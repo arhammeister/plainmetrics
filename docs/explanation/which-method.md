@@ -53,9 +53,10 @@ and spatial models for places that affect their neighbours (Anselin, 1988).
 
 A construct such as trust, measured by several items, must first be shown
 to be reliable and valid (Nunnally & Bernstein, 1994). plainmetrics does that
-today with `pm.reliability()`. Modelling constructs directly (CB-SEM, CFA,
-PLS-SEM) is planned for version 0.5.0; until then, average each construct's
-items into a score and use the score.
+with `pm.reliability()`. To model the constructs directly, use CFA or CB-SEM
+(`pm.cfa`, `pm.sem`) to test a theory with fit indices, or PLS-SEM
+(`pm.pls_sem`) for prediction, smaller samples and formative constructs;
+`pm.path_diagram(fit)` draws either model.
 
 ## Why options and not one answer
 

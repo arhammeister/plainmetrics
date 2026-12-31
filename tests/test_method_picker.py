@@ -103,10 +103,23 @@ def test_every_route_gives_runnable_advice(kw):
 
 
 def test_planned_methods_are_named_not_pointed_at():
-    d = pm.which_method("number", latent=True)
+    d = pm.which_method("number", design="cutoff")
     planned = [o for o in d.options if "planned" in o.label]
     assert planned and all(not o.code for o in planned)
     assert "0.5.0" in d.explain() and "direncanakan" in d.explain(language="id")
+
+
+def test_sem_pls_and_multilevel_are_offered_with_code():
+    latent = pm.which_method("number", latent=True)
+    assert "pm.cfa(" in latent.option("B").code and "pm.pls_sem(" in latent.option("C").code
+    assert "planned" not in latent.explain() and "direncanakan" not in latent.explain(language="id")
+    assert any("pm.path_diagram(" in code for code in latent.details["checks"])
+    mediated = pm.which_method("number", mediator=True, latent=True)
+    assert any("pm.pls_sem(" in o.code for o in mediated.options)
+    clustered = pm.which_method("number", clustered=True)
+    assert clustered.option("C").code.startswith("fit = pm.multilevel(")
+    assert pm.which_method("yes_no", clustered=True).option("C").code == ""
+    assert "pm.cfa(" in pm.which_method(goal="reliability").option("C").code
     synth = pm.which_method("number", design="one_treated_unit")
     assert synth.recommended is None and "Synthetic control" in synth.explain()
     assert pm.which_method("number", design="cutoff").option("B").code == ""
