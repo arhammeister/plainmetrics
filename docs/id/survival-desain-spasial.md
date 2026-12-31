@@ -6,6 +6,7 @@ Anda memilih `pm.set_options(language="id")` atau memanggil
 
 ```python
 import plainmetrics as pm
+
 pm.set_options(language="id")
 ```
 
@@ -13,11 +14,11 @@ pm.set_options(language="id")
 
 ```python
 kurva = pm.kaplan_meier(df, time="bulan", event="meninggal", group="perlakuan")
-print(kurva)       # median survival per kelompok dan uji log-rank
+print(kurva)  # median survival per kelompok dan uji log-rank
 kurva.plot()
 
 cox = pm.cox("usia + jenis_kelamin + perlakuan", df, time="bulan", event="meninggal")
-print(cox)         # hazard ratio, konkordansi, uji proportional hazards
+print(cox)  # hazard ratio, konkordansi, uji proportional hazards
 print(pm.advise(cox))
 ```
 
@@ -43,14 +44,14 @@ dan menyarankan metode Callaway dan Sant'Anna (2021).
 
 ```python
 r = pm.match(df, "program", ["usia", "pendapatan", "wilayah"], outcome="gaji")
-r.table("balance")   # SMD di bawah 0,1 berarti seimbang
+r.table("balance")  # SMD di bawah 0,1 berarti seimbang
 ```
 
 ## Ketergantungan spasial
 
 ```python
 pm.morans_i(df["pengangguran"], w)
-pm.spatial_diagnostics(model_ols, w)     # pilih model lag atau error
+pm.spatial_diagnostics(model_ols, w)  # pilih model lag atau error
 pm.spatial_regression("pengangguran ~ pendapatan", df, w, model="lag")
 ```
 
@@ -60,8 +61,12 @@ Pada model lag, bacalah efek langsung, tidak langsung (limpahan) dan total di
 ## Model gravitasi (PPML)
 
 ```python
-pm.ppml("ekspor ~ np.log(jarak) + rta", df,
-        fixed_effects=["eksportir_tahun", "importir_tahun"], cluster="pasangan")
+pm.ppml(
+    "ekspor ~ np.log(jarak) + rta",
+    df,
+    fixed_effects=["eksportir_tahun", "importir_tahun"],
+    cluster="pasangan",
+)
 ```
 
 PPML tetap memakai nilai nol dan tetap tepat ketika sebaran hasil membesar

@@ -18,8 +18,8 @@ base = "https://raw.githubusercontent.com/arhammeister/plainmetrics/main/tests/d
 trial = pd.read_csv(base + "survival_trial.csv")
 
 curves = pm.kaplan_meier(trial, time="time", event="status", group="arm")
-print(curves)          # median survival per arm, and the log-rank test
-curves.plot()          # survival curves with confidence bands (needs matplotlib)
+print(curves)  # median survival per arm, and the log-rank test
+curves.plot()  # survival curves with confidence bands (needs matplotlib)
 ```
 
 The log-rank test says whether the arms differ. To allow for age and sex,
@@ -27,8 +27,8 @@ fit a Cox model. Its checks include the proportional hazards test:
 
 ```python
 model = pm.cox("age + sex + arm", trial, time="time", event="status")
-print(model)           # hazard ratios, concordance, and the checks
-model.plot()           # how each effect moves over time
+print(model)  # hazard ratios, concordance, and the checks
+model.plot()  # how each effect moves over time
 print(pm.advise(model))
 ```
 
@@ -64,7 +64,7 @@ lalonde = pd.read_csv(base + "lalonde.csv")
 covs = ["age", "educ", "race", "married", "nodegree", "re74", "re75"]
 m = pm.match(lalonde, "treat", covs, outcome="re78", caliper=0.2)
 print(m)
-m.plot()                  # love plot of balance before and after
+m.plot()  # love plot of balance before and after
 print(m.table("balance"))
 ```
 
@@ -79,7 +79,7 @@ w = np.loadtxt(base + "columbus_neighbours.csv", delimiter=",")
 
 print(pm.morans_i(crime["CRIME"], w))
 ols = smf.ols("CRIME ~ INC + HOVAL", crime).fit()
-print(pm.spatial_diagnostics(ols, w))       # which spatial model to use
+print(pm.spatial_diagnostics(ols, w))  # which spatial model to use
 print(pm.spatial_regression("CRIME ~ INC + HOVAL", crime, w, model="lag"))
 ```
 
@@ -87,8 +87,14 @@ print(pm.spatial_regression("CRIME ~ INC + HOVAL", crime, w, model="lag"))
 
 ```python
 trade = pd.read_csv(base + "gravity.csv")
-print(pm.ppml("trade ~ np.log(distance) + rta + contig", trade,
-              fixed_effects=["exp_year", "imp_year"], cluster="pair"))
+print(
+    pm.ppml(
+        "trade ~ np.log(distance) + rta + contig",
+        trade,
+        fixed_effects=["exp_year", "imp_year"],
+        cluster="pair",
+    )
+)
 ```
 
 ## What next
