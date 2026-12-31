@@ -197,6 +197,7 @@ def test_json_lines_with_a_broken_line_and_too_deep():
 
 
 def test_excel_log_with_lines_above_the_header(tmp_path):
+    pytest.importorskip("openpyxl")
     path = tmp_path / "plc.xlsx"
     with pd.ExcelWriter(path) as book:
         pd.DataFrame([["Exported by PLC"], [None]]).to_excel(book, index=False, header=False, startrow=0)
@@ -567,6 +568,7 @@ def test_tidy_long_form():
 
 
 def test_suggest_summary_and_word_report(tmp_path):
+    pytest.importorskip("docx")
     log = pm.read_log(sample("packing_line_plc.csv"), show=False).confirm()
     advice = str(log.suggest())
     assert "log.downtime()" in advice and "log.save_recipe" in advice
@@ -576,7 +578,8 @@ def test_suggest_summary_and_word_report(tmp_path):
     for language in ("en", "id", "both"):
         path = summary.save_word(tmp_path / f"log_{language}.docx", language=language)
         assert path.exists()
-    docx = pytest.importorskip("docx")
+    import docx
+
     words = " ".join(p.text for p in docx.Document(str(tmp_path / "log_id.docx")).paragraphs)
     assert "Laporan log" in words and "Waktu henti" in words
     with pytest.raises(pm.DataProblem):
