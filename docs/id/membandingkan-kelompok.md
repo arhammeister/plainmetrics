@@ -13,7 +13,7 @@ print(pm.ttest(a, b))
 ## Memilih uji
 
 ```python
-print(pm.which_test(df, y="nilai", group="kelas"))   # pilihan A, B, C, D dan sarannya
+print(pm.which_test(df, y="nilai", group="kelas"))  # pilihan A, B, C, D dan sarannya
 print(pm.which_posthoc("anova", equal_spread=False))
 ```
 
