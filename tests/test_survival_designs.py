@@ -721,3 +721,49 @@ def test_plots_draw(trial, panel, lalonde):
     assert all(f is not None for f in figs)
     with pytest.raises(ValueError, match="no plot"):
         pm.ppml("trade ~ rta", pd.read_csv(DATA / "gravity.csv")).plot()
+
+
+# ------------------------------------------------------------------ advisor branches
+
+
+def _res(key, problem, outcome="", **details):
+    from plainmetrics._estimate import bi_result
+
+    pair = ("x", "x")
+    return bi_result(
+        test=(key, key), key=key, checks=pair, statistic=1.0, p_value=0.01 if problem else 0.5, alpha=0.05,
+        problem=problem, verdict=pair, meaning=pair, next_step=pair, outcome=outcome, details=details,
+    )
+
+
+def test_advisor_design_branches():
+    # Cox: only the global test fails -> split follow-up; only few events -> no pick
+    d = pm.advise([_res("proportional_hazards", True, term="GLOBAL"), _res("proportional_hazards", False, term="age")]).decision("survival")
+    assert d.recommended == "B"
+    d = pm.advise([_res("events_per_variable", True)]).decision("survival")
+    assert d.recommended is None
+    assert pm.advise([_res("events_per_variable", False)]).decisions == []
+    # survival shape fine -> nothing
+    assert pm.advise([_res("survival_distribution", False)]).decisions == []
+    # DiD: pre-trends apart, single start -> improve comparison group
+    d = pm.advise([_res("parallel_trends", True), _res("staggered", False), _res("clusters", False)]).decision("did")
+    assert d.recommended == "B"
+    assert pm.advise([_res("parallel_trends", False), _res("staggered", False)]).decisions == []
+    # matching: extreme weights -> trim; outside support -> caliper; all fine -> nothing
+    d = pm.advise([_res("balance", False, unbalanced=[]), _res("overlap", True, outcome="extreme")]).decision("matching")
+    assert d.recommended == "D"
+    d = pm.advise([_res("balance", True, unbalanced=["age"]), _res("overlap", True, outcome="outside")]).decision("matching")
+    assert d.recommended == "A" and "age" in d.situation
+    assert pm.advise([_res("balance", False), _res("overlap", False)]).decisions == []
+    # spatial: robust error only -> error model; both -> SARAR; none -> nothing
+    sp = [_res("lm_rlmerr", True), _res("lm_rlmlag", False), _res("lm_lmerr", True), _res("lm_lmlag", True)]
+    assert pm.advise(sp).decision("spatial").recommended == "B"
+    sp = [_res("lm_rlmerr", True), _res("lm_rlmlag", True)]
+    assert pm.advise(sp).decision("spatial").recommended == "C"
+    assert pm.advise([_res("morans_i_resid", True)]).decision("spatial").recommended is None
+    assert pm.advise([_res("lm_lmerr", False)]).decisions == []
+    assert pm.advise([_res("ppml_reset", False)]).decisions == []
+    # every new family prints in both languages
+    rep = pm.advise([_res("parallel_trends", True), _res("balance", True, unbalanced=["x"]), _res("lm_rlmlag", True)])
+    assert "Desain difference-in-differences" in rep.explain(language="id")
+    assert "Spatial dependence" in rep.explain()

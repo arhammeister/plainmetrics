@@ -346,8 +346,8 @@ def match(
             "lebih mendekati uji yang adil. Cara ini hanya bisa menyeimbangkan apa yang diukur."
         ),
         reading=(
-            "A standardised mean difference (SMD) under 0.1 means a covariate is well balanced. The effect is "
-            "causal only if no unmeasured cause affects both treatment and outcome."
+            "An SMD (standardised mean difference) under 0.1 means the groups are alike on that variable. The "
+            "effect is causal only if no hidden cause drives both the treatment and the outcome."
         ),
         reading_id=(
             "Selisih rata-rata terstandar (SMD) di bawah 0,1 berarti kovariat sudah seimbang. Efeknya bersifat "
@@ -375,8 +375,8 @@ def _balance_result(balance: pd.DataFrame, method: str) -> Result:
             f"{len(bad)} kovariat masih belum seimbang (SMD di atas 0,1): {names}.",
         )
         meaning = (
-            "The groups still differ on these covariates, so part of any difference in outcomes may come from them "
-            "rather than from the treatment.",
+            "The groups still differ on these. So part of any gap in outcomes may come from them, not from the "
+            "treatment.",
             "Kelompok masih berbeda pada kovariat ini, sehingga sebagian perbedaan hasil mungkin berasal dari "
             "kovariat tersebut, bukan dari perlakuan.",
         )
@@ -388,13 +388,13 @@ def _balance_result(balance: pd.DataFrame, method: str) -> Result:
         )
     else:
         verdict = (
-            f"All covariates are balanced after {'matching' if method == 'nearest' else 'weighting'} (largest SMD "
-            f"{format_number(abs(worst.smd_after))}, for {worst.covariate}); {before_bad} were unbalanced before.",
+            f"All covariates are now balanced. The largest SMD is {format_number(abs(worst.smd_after))}, for "
+            f"{worst.covariate}. Before, {before_bad} were not.",
             f"Semua kovariat seimbang setelah {'pencocokan' if method == 'nearest' else 'pembobotan'} (SMD terbesar "
             f"{format_number(abs(worst.smd_after))}, pada {worst.covariate}); sebelumnya {before_bad} tidak seimbang.",
         )
         meaning = (
-            "The groups now look alike on everything measured, which supports a fair comparison.",
+            "The groups now look alike on all you measured. That makes the comparison fair.",
             "Kelompok kini tampak serupa pada semua yang diukur, yang mendukung perbandingan yang adil.",
         )
         nxt = (
@@ -479,7 +479,7 @@ def _overlap_result(ps, t, w, method, estimand) -> Result:
         ),
         key="overlap",
         checks=(
-            "Whether treated and untreated cases have similar chances of treatment, so each has a fair comparison.",
+            "Whether each case has a fair match in the other group, with a similar chance of being treated.",
             "Apakah kasus perlakuan dan tanpa perlakuan memiliki peluang perlakuan yang mirip, sehingga masing-masing "
             "punya pembanding yang adil.",
         ),

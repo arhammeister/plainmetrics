@@ -79,7 +79,7 @@ def _few_clusters(g: int | None) -> Result:
         problem = True
     else:
         verdict = (
-            f"{g} clusters, enough for clustered standard errors.",
+            f"{g} clusters. That is enough.",
             f"{g} klaster, cukup untuk standard error klaster.",
         )
         meaning = (
@@ -157,8 +157,7 @@ def _pretrend_result(f: float, p: float, q: int, alpha: float, what: tuple[str, 
         ),
         key=key,
         checks=(
-            "Whether treated and untreated units moved in parallel before the treatment started, as "
-            "difference-in-differences assumes.",
+            "Whether the two groups moved side by side before the treatment began. The method needs this.",
             "Apakah unit yang diberi perlakuan dan yang tidak bergerak sejajar sebelum perlakuan dimulai, seperti "
             "yang diasumsikan difference-in-differences.",
         ),
@@ -183,9 +182,9 @@ def _staggered_result(starts: list[float]) -> Result:
             f"Perlakuan dimulai pada {len(starts)} waktu berbeda antarunit.",
         )
         meaning = (
-            "With staggered starts and effects that grow or differ by start date, the usual two-way fixed effects "
-            "estimate mixes good comparisons with bad ones (already-treated units used as controls) and can even "
-            "get the sign wrong (Goodman-Bacon, 2021).",
+            "When units start at different times, the usual model also compares new cases with units that were "
+            "treated earlier. If the effect grows over time, that can shrink the estimate or even flip its sign "
+            "(Goodman-Bacon, 2021).",
             "Dengan waktu mulai yang berbeda dan efek yang tumbuh atau berbeda menurut waktu mulai, estimasi two-way "
             "fixed effects yang biasa mencampur perbandingan yang baik dengan yang buruk (unit yang sudah diberi "
             "perlakuan dipakai sebagai kontrol) dan bahkan bisa salah tanda (Goodman-Bacon, 2021).",
@@ -675,16 +674,15 @@ def event_study(
         model="Event study (difference-in-differences by period)",
         model_id="Event study (difference-in-differences per periode)",
         about=(
-            "Estimates the effect separately for each period before and after treatment starts. Periods before "
-            "the start should show no effect; if they do, the groups were not moving in parallel."
+            "Finds the effect one period at a time, before and after the start. The periods before should show no "
+            "effect. If they do, the groups were not moving side by side."
         ),
         about_id=(
             "Mengestimasi efek secara terpisah untuk tiap periode sebelum dan sesudah perlakuan dimulai. Periode "
             "sebelum mulai seharusnya tidak menunjukkan efek; jika ada, kelompoknya tidak bergerak sejajar."
         ),
         reading=(
-            f"Each number is the gap between treated and control units in that period, compared with the gap in "
-            f"period {reference}."
+            f"Each number is the gap between the two groups in that period, minus the gap in period {reference}."
         ),
         reading_id=(
             f"Tiap angka adalah selisih antara unit perlakuan dan kontrol pada periode itu, dibandingkan dengan "
