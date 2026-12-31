@@ -4,6 +4,26 @@ All notable changes to plainmetrics are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Scale reliability for questionnaire scales, in one call: `pm.reliability(df, scales)` gives
+  Cronbach's alpha (raw and standardized, Feldt confidence interval, alpha if item deleted,
+  corrected item-total correlations), McDonald's omega, composite reliability rho_C, rho_A
+  (Dijkstra & Henseler), AVE and item loadings for every scale, plus HTMT and HTMT2 between scales.
+  `report.table()`, `report.items()` and `report.htmt()` give the tables. Single measures:
+  `pm.cronbach_alpha`, `pm.omega`, `pm.composite_reliability`, `pm.rho_a`, `pm.ave`, `pm.htmt`.
+  Reverse-coding with `reverse=` and `scale_range=`, and a warning that names items running against
+  the rest of their scale. Checked against R psych, lavaan and semTools.
+- Reusable number functions in `plainmetrics.scales` (`alpha_value`, `rho_a_value`, `rho_c_value`,
+  `ave_value`, `omega_value`, `htmt_value`, `one_factor_loadings`) for PLS-SEM and your own code.
+- `pm.advise()` weighs reliability results: what to do when alpha and omega disagree, when every
+  measure is low, when it is above 0.95, when AVE is below 0.50, and when HTMT flags two scales.
+- `pm.datasets`: two small real datasets that work offline, `holzinger()` (Holzinger & Swineford,
+  1939) and `political_democracy()` (Bollen, 1989).
+- Docs: how-to, reference and explanation pages for reliability, and a page in Bahasa Indonesia.
+
 ## [0.3.0] - 2026-12-31
 
 This release adds a decision advisor: when checks disagree, it weighs them
