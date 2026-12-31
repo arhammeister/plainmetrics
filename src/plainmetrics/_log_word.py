@@ -117,7 +117,8 @@ def _section(doc: Any, log: LogData, lang: str) -> None:
             ]
             _table(
                 doc,
-                [_w(k, lang) for k in ("machine", "running", "stopped", "stops", "avail")] + ["MTBF (h)", "MTTR (h)"],
+                [_w(k, lang) for k in ("machine", "running", "stopped", "stops", "avail")]
+                + ["MTBF (h)", "MTTR (h)"],
                 rows,
             )
     if check.status:
@@ -126,7 +127,10 @@ def _section(doc: Any, log: LogData, lang: str) -> None:
         _table(
             doc,
             [_w("code", lang), _w("count", lang), _w("cum", lang)],
-            [[str(r.code), str(r.count), f"{r.cumulative_percent:.1f}"] for r in events.itertuples(index=False)],
+            [
+                [str(r.code), str(r.count), f"{r.cumulative_percent:.1f}"]
+                for r in events.itertuples(index=False)
+            ],
         )
     if check.numbers:
         trends = log.trends()
@@ -159,7 +163,10 @@ def log_word_report(log: LogData, path: str | PathLike[str], *, language: str | 
     mode = language or _config.mode
     if mode not in _config.MODES:
         raise DataProblem(
-            _t(f"language must be 'en', 'id' or 'both', not {language!r}.", f"language harus 'en', 'id' atau 'both'.")
+            _t(
+                f"language must be 'en', 'id' or 'both', not {language!r}.",
+                "language harus 'en', 'id' atau 'both'.",
+            )
         )
     try:
         import docx

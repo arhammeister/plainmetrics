@@ -65,7 +65,9 @@ def compressor_kv() -> None:
         if rng.random() < 0.04:
             state = "OFF" if state == "ON" else "ON"
         current = 0.0 if state == "OFF" else 41 + rng.normal(0, 1.5)
-        lines.append(f"{t:%Y-%m-%dT%H:%M:%S}+07:00 unit=CMP-1 state={state} current_a={current:.1f} outlet_c={88 + rng.normal(0, 2):.1f}")
+        lines.append(
+            f"{t:%Y-%m-%dT%H:%M:%S}+07:00 unit=CMP-1 state={state} current_a={current:.1f} outlet_c={88 + rng.normal(0, 2):.1f}"
+        )
         t += timedelta(minutes=1)
     (OUT / "compressor_controller.log").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -76,7 +78,9 @@ def cnc_whitespace() -> None:
     t = datetime(2027, 1, 6, 7, 0, 0)
     for i in range(240):
         alarm = "A12" if i in (50, 51, 130) else ("A30" if i == 200 else "NONE")
-        lines.append(f"{t:%Y-%m-%d} {t:%H:%M:%S} {9000 + rng.normal(0, 60):11.0f} {55 + rng.normal(0, 6):9.1f}  {alarm}")
+        lines.append(
+            f"{t:%Y-%m-%d} {t:%H:%M:%S} {9000 + rng.normal(0, 60):11.0f} {55 + rng.normal(0, 6):9.1f}  {alarm}"
+        )
         t += timedelta(seconds=30)
     (OUT / "cnc_mill.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -113,7 +117,11 @@ def whatsapp() -> None:
     t = datetime(2027, 1, 4, 7, 5)
     for i in range(40):
         who = "Budi (shift pagi)" if t.hour < 14 else "Sari (shift siang)"
-        lines.append(f"{t:%d/%m/%y %H.%M} - {who}: Mesin 3 suhu: {74 + rng.normal(0, 1.5):.1f} C, tekanan = {3 + rng.normal(0, 0.1):.2f} bar".replace(".", ",", 0))
+        lines.append(
+            f"{t:%d/%m/%y %H.%M} - {who}: Mesin 3 suhu: {74 + rng.normal(0, 1.5):.1f} C, tekanan = {3 + rng.normal(0, 0.1):.2f} bar".replace(
+                ".", ",", 0
+            )
+        )
         if i == 12:
             lines.append(f"{t:%d/%m/%y %H.%M} - {who}: mesin sempat berhenti 10 menit,")
             lines.append("sudah normal lagi")

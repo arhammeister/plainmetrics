@@ -44,7 +44,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field, fields
 from os import PathLike
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 import numpy as np
 import pandas as pd
@@ -100,8 +100,32 @@ _TIME_WORDS = (
     "logged",
     "recorded",
 )
-_STATUS_WORDS = ("status", "state", "event", "code", "alarm", "mode", "kondisi", "keadaan", "fault", "error", "kode")
-_SOURCE_WORDS = ("machine", "source", "sensor", "device", "line", "mesin", "unit", "station", "tag", "alat", "asset")
+_STATUS_WORDS = (
+    "status",
+    "state",
+    "event",
+    "code",
+    "alarm",
+    "mode",
+    "kondisi",
+    "keadaan",
+    "fault",
+    "error",
+    "kode",
+)
+_SOURCE_WORDS = (
+    "machine",
+    "source",
+    "sensor",
+    "device",
+    "line",
+    "mesin",
+    "unit",
+    "station",
+    "tag",
+    "alat",
+    "asset",
+)
 _STOP_WORDS = (
     "stop",
     "stopped",
@@ -121,7 +145,20 @@ _STOP_WORDS = (
     "gangguan",
     "macet",
 )
-_RUN_WORDS = ("run", "running", "on", "ok", "up", "normal", "produksi", "production", "jalan", "hidup", "auto", "nyala")
+_RUN_WORDS = (
+    "run",
+    "running",
+    "on",
+    "ok",
+    "up",
+    "normal",
+    "produksi",
+    "production",
+    "jalan",
+    "hidup",
+    "auto",
+    "nyala",
+)
 _UNIT = re.compile(r"^(.*?)[\s_]*[\[(]\s*([^\])]{1,12})\s*[\])]\s*$")
 _KEY_VALUE = re.compile(r"([A-Za-z_][\w.\-]*)=(\"[^\"]*\"|'[^']*'|[^\s,;]+)")
 _WHATSAPP = re.compile(
@@ -214,7 +251,18 @@ class Recipe:
     stop_states: list[str] = field(default_factory=list)
     run_states: list[str] = field(default_factory=list)
 
-    _FORMATS = ("auto", "delimited", "whitespace", "fixed", "keyvalue", "json", "jsonl", "excel", "pdf", "whatsapp")
+    _FORMATS = (
+        "auto",
+        "delimited",
+        "whitespace",
+        "fixed",
+        "keyvalue",
+        "json",
+        "jsonl",
+        "excel",
+        "pdf",
+        "whatsapp",
+    )
 
     def settings(self) -> dict[str, Any]:
         """The settings as a dictionary (copies of lists and dictionaries)."""
@@ -230,7 +278,9 @@ class Recipe:
     def from_dict(cls, values: Mapping[str, Any]) -> Recipe:
         """A recipe from a dictionary, with every setting checked."""
         if not isinstance(values, Mapping):
-            raise LogProblem(_t("A recipe must be a set of settings.", "Resep harus berupa kumpulan pengaturan."))
+            raise LogProblem(
+                _t("A recipe must be a set of settings.", "Resep harus berupa kumpulan pengaturan.")
+            )
         known = {f.name for f in fields(cls)}
         clean = {k: v for k, v in values.items() if k != "plainmetrics_recipe"}
         unknown = sorted(set(clean) - known)
@@ -250,7 +300,10 @@ class Recipe:
 
         def bad(name: str, wanted_en: str, wanted_id: str) -> LogProblem:
             return LogProblem(
-                _t(f"Recipe setting {name!r} must be {wanted_en}.", f"Pengaturan resep {name!r} harus {wanted_id}.")
+                _t(
+                    f"Recipe setting {name!r} must be {wanted_en}.",
+                    f"Pengaturan resep {name!r} harus {wanted_id}.",
+                )
             )
 
         if self.format not in self._FORMATS:
@@ -294,7 +347,9 @@ class Recipe:
                 not isinstance(key, str)
                 or not isinstance(pair, (list, tuple))
                 or len(pair) != 2
-                or not all(v is None or (isinstance(v, (int, float)) and not isinstance(v, bool)) for v in pair)
+                or not all(
+                    v is None or (isinstance(v, (int, float)) and not isinstance(v, bool)) for v in pair
+                )
             ):
                 raise bad("limits", "column -> [lowest, highest]", "kolom -> [terendah, tertinggi]")
 
@@ -386,16 +441,10 @@ def _write_text(target: Path, content: str) -> None:
 # ---------------------------------------------------------------------------------------------------
 
 
-def _file_bytes(path: Path, limit_mb: float = MAX_LOG_MB) -> bytes:
+def _file_bytes(path: Path, limit_mb: float | None = None) -> bytes:
+    limit_mb = MAX_LOG_MB if limit_mb is None else limit_mb
     if _URL.match(str(path)):
-        raise LogProblem(
-            _t(
-                "plainmetrics reads files on your computer or in Colab, never web addresses. Download the file "
-                "first, then give its name.",
-                "plainmetrics membaca file di komputer Anda atau di Colab, bukan alamat web. Unduh dulu filenya, "
-                "lalu tulis namanya.",
-            )
-        )
+        _refuse_url()
     if not path.is_file():
         raise LogProblem(
             _t(
@@ -411,6 +460,17 @@ def _file_bytes(path: Path, limit_mb: float = MAX_LOG_MB) -> bytes:
             )
         )
     return path.read_bytes()
+
+
+def _refuse_url() -> NoReturn:
+    raise LogProblem(
+        _t(
+            "plainmetrics reads files on your computer or in Colab, never web addresses. Download the file "
+            "first, then give its name.",
+            "plainmetrics membaca file di komputer Anda atau di Colab, bukan alamat web. Unduh dulu filenya, "
+            "lalu tulis namanya.",
+        )
+    )
 
 
 def _check_zip(archive: zipfile.ZipFile, name: str) -> list[zipfile.ZipInfo]:
@@ -441,7 +501,10 @@ def _open_zip(raw: bytes, name: str) -> zipfile.ZipFile:
         return zipfile.ZipFile(io.BytesIO(raw))
     except zipfile.BadZipFile as err:
         raise LogProblem(
-            _t(f"{name!r} is not a readable zip or Excel file.", f"{name!r} bukan file zip atau Excel yang terbaca.")
+            _t(
+                f"{name!r} is not a readable zip or Excel file.",
+                f"{name!r} bukan file zip atau Excel yang terbaca.",
+            )
         ) from err
 
 
@@ -544,14 +607,20 @@ def _table_from_lines(lines: list[str], recipe: Recipe, fmt: str) -> _Raw:
     elif fmt == "whitespace":
         delimiter = None
     else:
-        delimiter = _sniff_delimiter(texts[: min(len(texts), 400)] if recipe.skip_rows is None else texts[recipe.skip_rows :])
+        delimiter = _sniff_delimiter(
+            texts[: min(len(texts), 400)] if recipe.skip_rows is None else texts[recipe.skip_rows :]
+        )
     counts = [len(_split(line, delimiter)) for line in texts]
     if recipe.skip_rows is not None:
         start = recipe.skip_rows
         width = counts[start] if start < len(counts) else 0
     else:
         width = Counter(counts[: min(len(counts), 2000)]).most_common(1)[0][0]
-        start = next(i for i, c in enumerate(counts) if c == width)
+        filled = [sum(1 for t in _split(line, delimiter) if t.strip()) for line in texts]
+        start = next(
+            (i for i, c in enumerate(counts) if c == width and 2 * (width - filled[i]) < width),
+            next(i for i, c in enumerate(counts) if c == width),
+        )
     meta: dict[str, str] = {}
     for _, line in numbered[:start]:
         key, sep, value = line.partition(":")
@@ -609,14 +678,18 @@ def _fixed(numbered: list[tuple[int, str]], recipe: Recipe) -> _Raw:
     start = recipe.skip_rows or 0
     if recipe.widths:
         edges = np.cumsum([0, *recipe.widths]).tolist()
-        cut = [[line[a:b].strip() for a, b in zip(edges[:-1], edges[1:], strict=True)] for line in texts[start:]]
+        cut = [
+            [line[a:b].strip() for a, b in zip(edges[:-1], edges[1:], strict=True)] for line in texts[start:]
+        ]
     else:
         frame = pd.read_fwf(io.StringIO("\n".join(texts[start:])), header=None, dtype=str)
         cut = frame.fillna("").astype(str).values.tolist()
     header = recipe.header if recipe.header is not None else not any(_is_number(t) for t in cut[0])
     names = _unique([str(t) for t in cut[0]]) if header else [f"column_{k + 1}" for k in range(len(cut[0]))]
     body = cut[1:] if header else cut
-    return _Raw(pd.DataFrame(body, columns=names, dtype="object"), "fixed", skipped=start, header=bool(header))
+    return _Raw(
+        pd.DataFrame(body, columns=names, dtype="object"), "fixed", skipped=start, header=bool(header)
+    )
 
 
 def _key_value(lines: list[str]) -> _Raw:
@@ -654,7 +727,10 @@ def _json_records(text: str, name: str) -> _Raw:
         if value is not None:
             if _depth(value) > MAX_JSON_DEPTH:
                 raise LogProblem(
-                    _t(f"{name!r} is nested too deeply to read.", f"{name!r} bersarang terlalu dalam untuk dibaca.")
+                    _t(
+                        f"{name!r} is nested too deeply to read.",
+                        f"{name!r} bersarang terlalu dalam untuk dibaca.",
+                    )
                 )
             records = _records(value)
             if records is None:
@@ -681,7 +757,10 @@ def _json_records(text: str, name: str) -> _Raw:
             bad.append((number, line[:200]))
     if not good:
         raise LogProblem(
-            _t(f"{name!r} could not be read as JSON lines.", f"{name!r} tidak bisa dibaca sebagai baris JSON.")
+            _t(
+                f"{name!r} could not be read as JSON lines.",
+                f"{name!r} tidak bisa dibaca sebagai baris JSON.",
+            )
         )
     return _Raw(pd.json_normalize(good, max_level=3).astype("object"), "jsonl", bad)
 
@@ -690,7 +769,9 @@ def _records(value: Any) -> list[dict[str, Any]] | None:
     if isinstance(value, list) and value and all(isinstance(v, dict) for v in value):
         return value
     if isinstance(value, dict):
-        lists = [v for v in value.values() if isinstance(v, list) and v and all(isinstance(i, dict) for i in v)]
+        lists = [
+            v for v in value.values() if isinstance(v, list) and v and all(isinstance(i, dict) for i in v)
+        ]
         if lists:
             return max(lists, key=len)
         for v in value.values():
@@ -708,7 +789,10 @@ def _excel(raw: bytes, name: str, recipe: Recipe) -> _Raw:
         frame = pd.read_excel(book, sheet_name=recipe.sheet, header=None, dtype=object)
     except ImportError as err:
         raise LogProblem(
-            _t("Reading Excel needs openpyxl: run  %pip install openpyxl", "Membaca Excel memerlukan openpyxl: jalankan  %pip install openpyxl")
+            _t(
+                "Reading Excel needs openpyxl: run  %pip install openpyxl",
+                "Membaca Excel memerlukan openpyxl: jalankan  %pip install openpyxl",
+            )
         ) from err
     except (ValueError, KeyError, IndexError) as err:
         raise LogProblem(
@@ -719,10 +803,16 @@ def _excel(raw: bytes, name: str, recipe: Recipe) -> _Raw:
         ) from err
     except Exception as err:
         raise LogProblem(
-            _t(f"{name!r} could not be read as Excel. Save it again as .xlsx.", f"{name!r} tidak bisa dibaca sebagai Excel. Simpan ulang sebagai .xlsx.")
+            _t(
+                f"{name!r} could not be read as Excel. Save it again as .xlsx.",
+                f"{name!r} tidak bisa dibaca sebagai Excel. Simpan ulang sebagai .xlsx.",
+            )
         ) from err
     frame = frame.dropna(how="all").dropna(axis=1, how="all")
-    lines = [",".join("" if pd.isna(v) else str(v).replace(",", " ") for v in row) for row in frame.itertuples(index=False)]
+    lines = [
+        ",".join("" if pd.isna(v) else str(v).replace(",", " ") for v in row)
+        for row in frame.itertuples(index=False)
+    ]
     raw_table = _table_from_lines(lines, Recipe(**{**recipe.settings(), "delimiter": ","}), "delimited")
     raw_table.format = "excel"
     raw_table.delimiter = None
@@ -805,13 +895,17 @@ def _has_word(name: str, words: Iterable[str]) -> bool:
     return any(w in parts for w in words)
 
 
-def _parse_times(
-    values: pd.Series, recipe: Recipe, notes: list[str]
-) -> tuple[pd.Series, bool | None]:
+def _parse_times(values: pd.Series, recipe: Recipe, notes: list[str]) -> tuple[pd.Series, bool | None]:
     text = values.astype("string").str.strip()
     if recipe.time_format:
         times = pd.to_datetime(text, format=recipe.time_format, errors="coerce")
         return times, recipe.day_first
+    # Indonesian clocks write 09.15.01 for 09:15:01
+    text = text.str.replace(
+        r"(?<=\s)(\d{1,2})\.(\d{2})(?:\.(\d{2}))?(?=\s|$)",
+        lambda m: f"{m.group(1)}:{m.group(2)}" + (f":{m.group(3)}" if m.group(3) else ""),
+        regex=True,
+    )
     day_first = recipe.day_first
     if day_first is None:
         first_parts = text.str.extract(r"^(\d{1,2})[/.-](\d{1,2})[/.-]\d{2,4}")
@@ -832,7 +926,6 @@ def _parse_times(
                         "salah, baca ulang dengan day_first=False.",
                     )
                 )
-    times: pd.Series
     try:
         times = pd.to_datetime(text, format="ISO8601", errors="coerce")
         if times.notna().mean() < 0.9:
@@ -870,7 +963,7 @@ def _to_zone(times: pd.Series, timezone: str | None) -> pd.Series:
 
 def _mixed_offsets(text: pd.Series) -> bool:
     found = text.astype("string").str.extract(r"(Z|[+-]\d{2}:?\d{2})\s*$")[0].dropna()
-    return found.nunique() > 1
+    return bool(found.nunique() > 1)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -880,7 +973,7 @@ def _mixed_offsets(text: pd.Series) -> bool:
 
 @dataclass
 class LogCheck:
-    """"Show what I read": what :func:`read_log` read and what looks wrong. Print it."""
+    """ "Show what I read": what :func:`read_log` read and what looks wrong. Print it."""
 
     name: str
     format: str
@@ -929,9 +1022,13 @@ class LogCheck:
         else:
             lines.append(_in(_t("No time column was found.", "Kolom waktu tidak ditemukan."), lang))
         if self.source:
-            lines.append(_in(_t(f"Machine/sensor column: {self.source}", f"Kolom mesin/sensor: {self.source}"), lang))
+            lines.append(
+                _in(_t(f"Machine/sensor column: {self.source}", f"Kolom mesin/sensor: {self.source}"), lang)
+            )
         if self.status:
-            lines.append(_in(_t(f"Status/event column: {self.status}", f"Kolom status/kejadian: {self.status}"), lang))
+            lines.append(
+                _in(_t(f"Status/event column: {self.status}", f"Kolom status/kejadian: {self.status}"), lang)
+            )
         if self.numbers:
             shown = [f"{n} [{self.units[n]}]" if n in self.units else n for n in self.numbers]
             lines.append(_in(_t("Readings (numbers): ", "Pembacaan (angka): "), lang) + ", ".join(shown))
@@ -947,7 +1044,15 @@ class LogCheck:
             lines.append(_in(_t("[ok] Nothing looks wrong.", "[ok] Tidak ada yang tampak salah."), lang))
         lines.append("")
         if self.confirmed:
-            lines.append(_in(_t("Confirmed. Next: print(log.suggest())", "Sudah dikonfirmasi. Berikutnya: print(log.suggest())"), lang))
+            lines.append(
+                _in(
+                    _t(
+                        "Confirmed. Next: print(log.suggest())",
+                        "Sudah dikonfirmasi. Berikutnya: print(log.suggest())",
+                    ),
+                    lang,
+                )
+            )
         else:
             lines.append(
                 _in(
@@ -1105,7 +1210,7 @@ class LogData:
     # ------------------------------------------------------------------------------ checking
 
     def check(self) -> LogCheck:
-        """"Show what I read": the columns found and anything that looks wrong."""
+        """ "Show what I read": the columns found and anything that looks wrong."""
         frame = self.table
         findings: list[str] = []
         if self.bad_lines:
@@ -1225,7 +1330,21 @@ class LogData:
                 limits[column] = (0.0, None)
             elif unit in ("°f", "degf", "f"):
                 limits[column] = (-459.67, None)
-            elif unit in ("rpm", "pcs", "pc", "unit", "units", "count", "kg", "g", "t", "ton", "l", "m3", "bar(a)"):
+            elif unit in (
+                "rpm",
+                "pcs",
+                "pc",
+                "unit",
+                "units",
+                "count",
+                "kg",
+                "g",
+                "t",
+                "ton",
+                "l",
+                "m3",
+                "bar(a)",
+            ):
                 limits[column] = (0.0, None)
         for column, pair in self.recipe.limits.items():
             if column in self.numbers:
@@ -1297,11 +1416,10 @@ class LogData:
         if self.recipe.run_states:
             return [v for v in values if v not in self.recipe.run_states]
         found = [v for v in values if _has_word(v, _STOP_WORDS)]
-        if not found:
-            runs = [v for v in values if _has_word(v, _RUN_WORDS)]
-            if runs:
-                found = [v for v in values if v not in runs]
-        if not found:
+        runs = [v for v in values if _has_word(v, _RUN_WORDS)]
+        if not found and runs:
+            found = [v for v in values if v not in runs]
+        if not found and not runs:
             raise LogProblem(
                 _t(
                     f"I could not tell which status values mean 'stopped' ({values[:10]}). Name them: "
@@ -1418,7 +1536,10 @@ class LogData:
         self._need_confirm()
         if self.time is None or "status" not in self.table.columns:
             raise LogProblem(
-                _t("Durations need a time column and a status column.", "Durasi memerlukan kolom waktu dan status.")
+                _t(
+                    "Durations need a time column and a status column.",
+                    "Durasi memerlukan kolom waktu dan status.",
+                )
             )
         frame = self.table.dropna(subset=["time"]).sort_values("time", kind="stable")
         key = by or ("source" if "source" in frame.columns else None)
@@ -1432,7 +1553,14 @@ class LogData:
                 if status == start and opened is None:
                     opened = when
                 elif status == end and opened is not None:
-                    rows.append({"group": name, "start": opened, "end": when, "minutes": (when - opened).total_seconds() / 60})
+                    rows.append(
+                        {
+                            "group": name,
+                            "start": opened,
+                            "end": when,
+                            "minutes": (when - opened).total_seconds() / 60,
+                        }
+                    )
                     opened = None
         if not rows:
             raise LogProblem(
@@ -1519,7 +1647,9 @@ class LogData:
                 )
         if has_status and self.time:
             codes = [str(c) for c in self.table["status"].dropna().astype(str).value_counts().index]
-            begin = next((c for c in codes if _has_word(c, _STOP_WORDS) or not _has_word(c, _RUN_WORDS)), codes[-1])
+            begin = next(
+                (c for c in codes if _has_word(c, _STOP_WORDS) or not _has_word(c, _RUN_WORDS)), codes[-1]
+            )
             finish = next((c for c in codes if c != begin), begin)
             items.append(
                 (
@@ -1547,18 +1677,67 @@ class LogData:
         )
         return LogAdvice(items)
 
+    def summary(self, stop: Sequence[str] | None = None) -> LogSummary:
+        """Everything for this log in one printout: what was read, downtime, event codes, trends, next steps."""
+        self._need_confirm()
+        return LogSummary(self, list(stop) if stop else None)
+
     # ------------------------------------------------------------------------------ saving
 
     def save_recipe(self, path: str | PathLike[str]) -> Path:
         """Save the reading settings (the recipe) as ``.json`` or ``.yaml``."""
         return self.recipe.save(path)
 
-    def save_word(self, path: str | PathLike[str] = "log_report.docx", *, language: str | None = None) -> Path:
+    def save_word(
+        self, path: str | PathLike[str] = "log_report.docx", *, language: str | None = None
+    ) -> Path:
         """A one-page Word report: what was read, downtime, top event codes, trends and next steps."""
         self._need_confirm()
         from ._log_word import log_word_report
 
         return log_word_report(self, path, language=language)
+
+
+@dataclass
+class LogSummary:
+    """What :meth:`LogData.summary` returns. Print it; ``.save_word(path)`` makes the one-page report."""
+
+    log: LogData
+    stop: list[str] | None = None
+
+    def __str__(self) -> str:
+        lang = _config.language
+        parts = [str(self.log.check())]
+        has_status = "status" in self.log.table.columns
+        if has_status and self.log.time:
+            try:
+                parts.append(str(self.log.downtime(stop=self.stop)))
+            except LogProblem as err:
+                parts.append(str(err))
+        if has_status:
+            head = _in(_t("Event codes, most frequent first", "Kode kejadian, dari yang paling sering"), lang)
+            parts.append(
+                head
+                + "\n"
+                + "=" * len(head)
+                + "\n"
+                + self.log.events().head(10).round(1).to_string(index=False)
+            )
+        if self.log.numbers:
+            head = _in(_t("Trends and odd values", "Tren dan nilai janggal"), lang)
+            parts.append(
+                head + "\n" + "=" * len(head) + "\n" + self.log.trends().round(4).to_string(index=False)
+            )
+        parts.append(str(self.log.suggest()))
+        return "\n\n".join(parts)
+
+    __repr__ = __str__
+
+    def save_word(
+        self, path: str | PathLike[str] = "log_report.docx", *, language: str | None = None
+    ) -> Path:
+        """The one-page Word report of the log."""
+        return self.log.save_word(path, language=language)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -1569,11 +1748,15 @@ class LogData:
 def _source_bytes(source: Any, name: str | None) -> tuple[bytes, str]:
     if isinstance(source, (bytes, bytearray)):
         if len(source) > MAX_LOG_MB * 1024 * 1024:
-            raise LogProblem(_t(f"The file is larger than {MAX_LOG_MB} MB.", f"File lebih besar dari {MAX_LOG_MB} MB."))
+            raise LogProblem(
+                _t(f"The file is larger than {MAX_LOG_MB} MB.", f"File lebih besar dari {MAX_LOG_MB} MB.")
+            )
         return bytes(source), name or "upload.txt"
     if isinstance(source, (str, PathLike)):
+        if _URL.match(str(source)):
+            _refuse_url()
         path = Path(source)
-        if path.suffix.lower() not in LOG_TYPES and not _URL.match(str(source)):
+        if path.suffix.lower() not in LOG_TYPES:
             raise LogProblem(
                 _t(
                     f"{path.name!r} is not a log type plainmetrics reads ({', '.join(LOG_TYPES)}). Save or rename "
@@ -1597,12 +1780,19 @@ def _raw_table(raw: bytes, name: str, recipe: Recipe) -> _Raw:
     if suffix == ".zip":
         archive = _open_zip(raw, name)
         members = [m for m in _check_zip(archive, name) if not m.is_dir()]
-        texts = [m for m in members if Path(m.filename).suffix.lower() in (".txt", ".csv", ".log", ".tsv", ".json")]
+        texts = [
+            m for m in members if Path(m.filename).suffix.lower() in (".txt", ".csv", ".log", ".tsv", ".json")
+        ]
         if not texts:
             raise LogProblem(
-                _t(f"{name!r} holds no text or CSV file to read.", f"{name!r} tidak berisi file teks atau CSV.")
+                _t(
+                    f"{name!r} holds no text or CSV file to read.",
+                    f"{name!r} tidak berisi file teks atau CSV.",
+                )
             )
-        chosen = next((m for m in texts if "chat" in m.filename.lower()), max(texts, key=lambda m: m.file_size))
+        chosen = next(
+            (m for m in texts if "chat" in m.filename.lower()), max(texts, key=lambda m: m.file_size)
+        )
         with archive.open(chosen) as handle:
             inner = handle.read(MAX_UNZIPPED_MB * 1024 * 1024 + 1)
         return _raw_table(inner, Path(chosen.filename).name, recipe)
@@ -1621,7 +1811,9 @@ def _raw_table(raw: bytes, name: str, recipe: Recipe) -> _Raw:
         )
     if fmt == "whatsapp" or (fmt == "auto" and _looks_whatsapp(lines)):
         return _Raw(whatsapp_table(lines), "whatsapp")
-    if fmt in ("json", "jsonl") or (fmt == "auto" and (suffix in (".json", ".jsonl", ".ndjson") or text.lstrip()[:1] in ("[", "{"))):
+    if fmt in ("json", "jsonl") or (
+        fmt == "auto" and (suffix in (".json", ".jsonl", ".ndjson") or text.lstrip()[:1] in ("[", "{"))
+    ):
         return _json_records(text, name)
     if fmt == "keyvalue" or (fmt == "auto" and _looks_key_value(lines)):
         return _key_value(lines)
@@ -1687,27 +1879,43 @@ def read_log(
     notes: list[str] = []
     if isinstance(source, pd.DataFrame):
         raw_table = _Raw(source.astype("object").copy(), "table")
-        label = name or "table"
+        label = name or str(source.attrs.get("log_name", "table"))
+        kept = source.attrs.get("units", {})
+        if isinstance(kept, dict) and kept and not base.units:
+            base = Recipe.from_dict({**base.settings(), "units": {str(k): str(v) for k, v in kept.items()}})
     else:
         data, label = _source_bytes(source, name)
         raw_table = _raw_table(data, label, base)
     frame = raw_table.frame.dropna(how="all")
     if frame.empty or frame.shape[1] == 0:
-        raise LogProblem(
-            _t(f"{label!r} has no readings in it.", f"{label!r} tidak berisi pembacaan.")
-        )
+        raise LogProblem(_t(f"{label!r} has no readings in it.", f"{label!r} tidak berisi pembacaan."))
     if len(frame) > MAX_ROWS:
         raise LogProblem(_t(f"More than {MAX_ROWS:,} rows.", f"Lebih dari {MAX_ROWS:,} baris."))
     if raw_table.skipped:
         notes.append(
             _t(
-                f"Skipped {raw_table.skipped} line(s) above the header" + (f" ({', '.join(f'{k}: {v}' for k, v in list(raw_table.meta.items())[:3])})" if raw_table.meta else "") + ".",
-                f"{raw_table.skipped} baris di atas judul kolom dilewati" + (f" ({', '.join(f'{k}: {v}' for k, v in list(raw_table.meta.items())[:3])})" if raw_table.meta else "") + ".",
+                f"Skipped {raw_table.skipped} line(s) above the header"
+                + (
+                    f" ({', '.join(f'{k}: {v}' for k, v in list(raw_table.meta.items())[:3])})"
+                    if raw_table.meta
+                    else ""
+                )
+                + ".",
+                f"{raw_table.skipped} baris di atas judul kolom dilewati"
+                + (
+                    f" ({', '.join(f'{k}: {v}' for k, v in list(raw_table.meta.items())[:3])})"
+                    if raw_table.meta
+                    else ""
+                )
+                + ".",
             )
         )
     if raw_table.format in ("delimited", "excel") and not raw_table.header:
         notes.append(
-            _t("The file has no header row; the columns are numbered.", "File tidak punya baris judul; kolom diberi nomor.")
+            _t(
+                "The file has no header row; the columns are numbered.",
+                "File tidak punya baris judul; kolom diberi nomor.",
+            )
         )
     # Names and units
     originals = [str(c) for c in frame.columns]
@@ -1746,20 +1954,30 @@ def read_log(
         time_cols = _find_time_columns(frame, raw_table.format)
     if time_cols:
         joined = frame[time_cols].astype("string").fillna("").agg(" ".join, axis=1).str.strip()
-        epoch = base.epoch or _epoch_unit(frame[time_cols[0]], time_cols[0]) if len(time_cols) == 1 else base.epoch
+        epoch = (
+            base.epoch or _epoch_unit(frame[time_cols[0]], time_cols[0])
+            if len(time_cols) == 1
+            else base.epoch
+        )
         if epoch:
             seconds = pd.to_numeric(joined, errors="coerce")
             times = pd.to_datetime(seconds, unit=epoch, errors="coerce", utc=True)
             recipe_used.epoch = epoch
             notes.append(
-                _t(f"Times are Unix {'seconds' if epoch == 's' else 'milliseconds'} (UTC).", f"Waktu dalam Unix {'detik' if epoch == 's' else 'milidetik'} (UTC).")
+                _t(
+                    f"Times are Unix {'seconds' if epoch == 's' else 'milliseconds'} (UTC).",
+                    f"Waktu dalam Unix {'detik' if epoch == 's' else 'milidetik'} (UTC).",
+                )
             )
             day_first = base.day_first
         else:
             if _mixed_offsets(joined):
                 times = pd.to_datetime(joined, utc=True, errors="coerce")
                 notes.append(
-                    _t("The log mixes time zones; all times were turned into UTC.", "Log mencampur zona waktu; semua waktu diubah ke UTC.")
+                    _t(
+                        "The log mixes time zones; all times were turned into UTC.",
+                        "Log mencampur zona waktu; semua waktu diubah ke UTC.",
+                    )
                 )
                 day_first = base.day_first
             else:
@@ -1798,29 +2016,33 @@ def read_log(
     source_col = base.source or ("sender" if raw_table.format == "whatsapp" else None)
     source_col = source_col or _find_column(frame, _SOURCE_WORDS, numbers, max_groups=200)
     status_col = base.status or _find_column(frame, _STATUS_WORDS, [], max_groups=60, exclude=[source_col])
-    for role, column in (("source", source_col), ("status", status_col)):
-        if column is not None:
-            if column not in frame.columns:
+    for role, chosen in (("source", source_col), ("status", status_col)):
+        if chosen is not None:
+            if chosen not in frame.columns:
                 raise LogProblem(
                     _t(
-                        f"There is no column {column!r} for {role}. The columns are: {list(frame.columns)}.",
-                        f"Tidak ada kolom {column!r} untuk {role}. Kolom yang ada: {list(frame.columns)}.",
+                        f"There is no column {chosen!r} for {role}. The columns are: {list(frame.columns)}.",
+                        f"Tidak ada kolom {chosen!r} untuk {role}. Kolom yang ada: {list(frame.columns)}.",
                     )
                 )
-            if column in numbers and role == "status":
-                numbers.remove(column)
-                frame[column] = frame[column].map(lambda v: v if pd.isna(v) else (str(int(v)) if float(v).is_integer() else str(v)))
-            if column in numbers:
-                numbers.remove(column)
-            frame = frame.rename(columns={column: role})
-            units.pop(column, None)
-            text_in_numbers.pop(column, None)
+            if chosen in numbers and role == "status":
+                numbers.remove(chosen)
+                frame[chosen] = frame[chosen].map(
+                    lambda v: v if pd.isna(v) else (str(int(v)) if float(v).is_integer() else str(v))
+                )
+            if chosen in numbers:
+                numbers.remove(chosen)
+            frame = frame.rename(columns={chosen: role})
+            units.pop(chosen, None)
+            text_in_numbers.pop(chosen, None)
     recipe_used.source = source_col
     recipe_used.status = status_col
     order = [c for c in ("time", "source", "status") if c in frame.columns]
     frame = frame[order + [c for c in frame.columns if c not in order]].reset_index(drop=True)
     numbers = [c for c in numbers if c in frame.columns]
     recipe_used.units = {k: v for k, v in units.items() if k in frame.columns}
+    frame.attrs["units"] = dict(recipe_used.units)
+    frame.attrs["log_name"] = base.name or label
     log = LogData(
         frame,
         recipe_used,
@@ -1860,21 +2082,37 @@ def _find_time_columns(frame: pd.DataFrame, fmt: str) -> list[str]:
         if values.empty:
             continue
         looks = values.str.contains(r"\d{1,4}[/.:-]\d{1,2}", regex=True).mean()
-        if (_has_word(column, _TIME_WORDS) and looks >= 0.8) or looks >= 0.95 and values.str.contains(r"[/:-]").mean() >= 0.95:
-            candidates.append(column)
-        elif _has_word(column, ("timestamp", "epoch", "unix")) and _epoch_unit(frame[column], column):
+        if (
+            (_has_word(column, _TIME_WORDS) and looks >= 0.8)
+            or looks >= 0.95
+            and values.str.contains(r"[/:-]").mean() >= 0.95
+            or _has_word(column, ("timestamp", "epoch", "unix", "ts", "time"))
+            and _epoch_unit(frame[column], column)
+        ):
             candidates.append(column)
     if not candidates:
         return []
-    dates = [c for c in candidates if sample[c].astype(str).str.contains(r"\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}").mean() >= 0.8]
-    clocks = [c for c in candidates if sample[c].astype(str).str.fullmatch(r"\s*\d{1,2}[:.]\d{2}([:.]\d{2}(\.\d+)?)?\s*").mean() >= 0.8]
+    dates = [
+        c
+        for c in candidates
+        if sample[c].astype(str).str.contains(r"\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}").mean() >= 0.8
+    ]
+    clocks = [
+        c
+        for c in candidates
+        if sample[c].astype(str).str.fullmatch(r"\s*\d{1,2}[:.]\d{2}([:.]\d{2}(\.\d+)?)?\s*").mean() >= 0.8
+    ]
     if dates and clocks and dates[0] != clocks[0]:
         whole = [c for c in dates if sample[c].astype(str).str.contains(r"\d[:]\d").mean() >= 0.8]
         if not whole:
             return [dates[0], clocks[0]]
     if dates:
         return [dates[0]]
-    return [candidates[0]] if not clocks or _has_word(candidates[0], ("timestamp", "epoch", "unix", "datetime")) else []
+    return (
+        [candidates[0]]
+        if not clocks or _has_word(candidates[0], ("timestamp", "epoch", "unix", "datetime"))
+        else []
+    )
 
 
 def _epoch_unit(column: pd.Series, name: str) -> str | None:
@@ -1891,7 +2129,11 @@ def _epoch_unit(column: pd.Series, name: str) -> str | None:
 
 
 def _find_column(
-    frame: pd.DataFrame, words: Sequence[str], numbers: Sequence[str], max_groups: int, exclude: Sequence[str | None] = ()
+    frame: pd.DataFrame,
+    words: Sequence[str],
+    numbers: Sequence[str],
+    max_groups: int,
+    exclude: Sequence[str | None] = (),
 ) -> str | None:
     for column in frame.columns:
         if column == "time" or column in exclude:
@@ -1901,7 +2143,9 @@ def _find_column(
         values = frame[column].dropna()
         if values.empty:
             continue
-        if column in numbers and not _has_word(str(column), ("code", "kode", "id", "status", "state", "machine", "mesin", "line", "unit")):
+        if column in numbers and not _has_word(
+            str(column), ("code", "kode", "id", "status", "state", "machine", "mesin", "line", "unit")
+        ):
             continue
         if values.astype(str).nunique() <= max_groups:
             return str(column)
@@ -1926,14 +2170,18 @@ def whatsapp_table(lines: Sequence[str]) -> pd.DataFrame:
         match = _WHATSAPP.match(line)
         if match:
             date, clock, ampm, sender, message = match.groups()
-            stamp = f"{date} {clock.replace('.', ':')}" + (f" {ampm.replace('.', '').replace(' ', '').upper()}" if ampm else "")
+            stamp = f"{date} {clock.replace('.', ':')}" + (
+                f" {ampm.replace('.', '').replace(' ', '').upper()}" if ampm else ""
+            )
             rows.append({"time": stamp, "sender": sender.strip(), "message": message.strip()})
         elif rows and line.strip():
             rows[-1]["message"] += "\n" + line.strip()
     return pd.DataFrame(rows, columns=["time", "sender", "message"], dtype="object")
 
 
-def read_whatsapp(source: str | PathLike[str] | bytes, *, name: str | None = None, day_first: bool | None = None) -> pd.DataFrame:
+def read_whatsapp(
+    source: str | PathLike[str] | bytes, *, name: str | None = None, day_first: bool | None = None
+) -> pd.DataFrame:
     """Read a WhatsApp chat export (``.txt`` or ``.zip``, from "Export chat") into a table.
 
     Returns the columns ``time``, ``sender`` and ``message``. Android and iPhone exports in English
@@ -1967,7 +2215,14 @@ def whatsapp_readings(chat: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["time", "source", "variable", "value", "unit"])
 
 
-_FORM_TIME = ("timestamp", "stempel waktu", "marca temporal", "horodateur", "zeitstempel", "carimbo de data/hora")
+_FORM_TIME = (
+    "timestamp",
+    "stempel waktu",
+    "marca temporal",
+    "horodateur",
+    "zeitstempel",
+    "carimbo de data/hora",
+)
 
 
 def read_google_form(source: str | PathLike[str] | pd.DataFrame, *, show: bool = True) -> pd.DataFrame:

@@ -69,7 +69,7 @@ def _widgets() -> Any:
                 text(
                     'The app needs ipywidgets (Google Colab has it). Run  %pip install "plainmetrics[gui]"  '
                     "and run this cell again.",
-                    'Aplikasi ini memerlukan ipywidgets (Google Colab sudah punya). Jalankan  %pip install '
+                    "Aplikasi ini memerlukan ipywidgets (Google Colab sudah punya). Jalankan  %pip install "
                     '"plainmetrics[gui]"  lalu jalankan sel ini lagi.',
                 )
             )
@@ -138,6 +138,14 @@ def _default_plot(result: Any) -> Any:
         return None
 
 
+def _safe_plot(plot: Any, result: Any) -> str:
+    """The plot as HTML; a plot that fails never hides the result (the reason is shown instead)."""
+    try:
+        return _figure_html(plot(result))
+    except Exception as err:
+        return f"<small>{_esc(text('No plot for this result', 'Tidak ada grafik untuk hasil ini'))}: {_esc(err)}</small>"
+
+
 def _upload_items(value: Any) -> list[tuple[str, bytes]]:
     """The (name, bytes) pairs of an ipywidgets FileUpload value (versions 7 and 8)."""
     items: list[tuple[str, bytes]] = []
@@ -174,6 +182,7 @@ class App:
         self.data: pd.DataFrame | None = None
         self.data_note = ""
         self.log: Any = None
+        self.file_kind = "auto"
         self.form: Form | None = None
         self.outcome: Outcome | None = None
         self.result_html = ""
@@ -191,9 +200,9 @@ class App:
         return self.widget._repr_mimebundle_(**kwargs)
 
     def _ipython_display_(self) -> None:  # pragma: no cover - needs a notebook front end
-        from IPython.display import display
+        import importlib
 
-        display(self.widget)
+        importlib.import_module("IPython.display").display(self.widget)
 
     def render(self) -> None:
         """Rebuild the screen in the language in use, keeping the data, method and boxes."""
@@ -276,6 +285,15 @@ class App:
         upload.observe(lambda change: self._uploaded(change["new"]), names="value")
         sample = w.Button(description=str(text("Use practice data", "Pakai data latihan")))
         sample.on_click(lambda _: self.load_sample())
+        kind = w.ToggleButtons(
+            options=[
+                (str(text("Find out for me", "Tentukan otomatis")), "auto"),
+                (str(text("A table (survey, Excel)", "Tabel (survei, Excel)")), "table"),
+                (str(text("A machine log or export", "Log mesin atau ekspor")), "log"),
+            ],
+            value=self.file_kind,
+        )
+        kind.observe(lambda change: setattr(self, "file_kind", change["new"]), names="value")
         parts: list[Any] = [
             w.HTML(
                 _esc(
@@ -287,6 +305,7 @@ class App:
                     )
                 )
             ),
+            kind,
             w.HBox([upload, sample]),
         ]
         if self.data_note:
@@ -326,19 +345,27 @@ class App:
             self._take_table(source)
             return
         path = Path(source)
+        kind = self.file_kind
+        if kind == "auto":
+            kind = "table" if path.suffix.lower() in _TABLE_TYPES and not _looks_like_log(path) else "log"
         try:
-            if path.suffix.lower() in _TABLE_TYPES and not _looks_like_log(path):
-                from .easy import load
+            if kind == "table":
+                from .easy import DataProblem, load
 
-                self._take_table(load(str(path), show=False))
-            else:
-                from .logs import read_log
+                try:
+                    self._take_table(load(str(path), show=False))
+                    return
+                except DataProblem:
+                    if self.file_kind == "table":
+                        raise
+                    # "Find out for me": a table that pm.load cannot read may be a log with lines above it
+            from .logs import read_log
 
-                self.log = read_log(path, show=False)
-                self.data = None
-                self.data_note = _pre(self.log.check())
-                self.result_html = ""
-                self.render()
+            self.log = read_log(path, show=False)
+            self.data = None
+            self.data_note = _pre(self.log.check())
+            self.result_html = ""
+            self.render()
         except ValueError as err:  # DataProblem and LogProblem are ValueErrors with the fix in them
             self._data_error(str(err))
 
@@ -395,7 +422,9 @@ class App:
         search.observe(find, names="value")
         parts: list[Any] = [chooser, search, hits]
         if self.form is not None:
-            parts.append(w.HTML(f"<b>{_esc(self.form.title.pick())}</b><br><i>{_esc(self.form.summary.pick())}</i>"))
+            parts.append(
+                w.HTML(f"<b>{_esc(self.form.title.pick())}</b><br><i>{_esc(self.form.summary.pick())}</i>")
+            )
             self.boxes = {f.name: self._box(f, values.get(f.name, f.default)) for f in self.form.fields}
             for f in self.form.fields:
                 parts.append(self.boxes[f.name])
@@ -440,7 +469,10 @@ class App:
                 for c in registry.column_choices(f, self.data)
             ]
             return w.VBox(
-                [w.HTML(_esc(label)), w.GridBox(ticks, layout=w.Layout(grid_template_columns="repeat(3, 32%)"))]
+                [
+                    w.HTML(_esc(label)),
+                    w.GridBox(ticks, layout=w.Layout(grid_template_columns="repeat(3, 32%)")),
+                ]
             )
         if f.kind == "choice":
             options = [(c[1].pick(), c[0]) for c in f.choices]
@@ -461,7 +493,9 @@ class App:
                 style=style,
                 layout=w.Layout(width="90%", height="120px"),
             )
-        return w.Text(value="" if value is None else str(value), description=label, style=style, layout=layout)
+        return w.Text(
+            value="" if value is None else str(value), description=label, style=style, layout=layout
+        )
 
     def choose(self, key: str) -> None:
         """Pick a method by its form key, such as ``"core.ttest"``."""
@@ -528,19 +562,17 @@ class App:
             items = "".join(f"<li>{_esc(p.pick())}</li>" for p in outcome.problems)
             return f"<div style='color:#b00020'><ul>{items}</ul></div>"
         if outcome.error:
-            return (
-                f"<div style='color:#b00020'>{_pre(outcome.error)}</div>"
-                + (f"<div><code>{_esc(outcome.code)}</code></div>" if outcome.code else "")
+            return f"<div style='color:#b00020'>{_pre(outcome.error)}</div>" + (
+                f"<div><code>{_esc(outcome.code)}</code></div>" if outcome.code else ""
             )
         parts = [_pre(outcome.result)]
         plot = outcome.form.plot or _default_plot
-        try:
-            parts.append(_figure_html(plot(outcome.result)))
-        except Exception:  # pragma: no cover - a plot that fails never hides the result
-            pass
+        parts.append(_safe_plot(plot, outcome.result))
         parts.append(
             "<div>"
-            + _esc(text("Same result in code (copy it into your own notebook):", "Kode untuk hasil yang sama:"))
+            + _esc(
+                text("Same result in code (copy it into your own notebook):", "Kode untuk hasil yang sama:")
+            )
             + f"<br><code>import plainmetrics as pm<br>{_esc(outcome.code)}</code></div>"
         )
         return "".join(parts)
@@ -548,7 +580,9 @@ class App:
     def _report_parts(self) -> list[Any]:
         if self.outcome is None or not self.outcome.ok:
             return []
-        button = self.w.Button(description=str(text("Make a Word report", "Buat laporan Word")), icon="download")
+        button = self.w.Button(
+            description=str(text("Make a Word report", "Buat laporan Word")), icon="download"
+        )
         button.on_click(lambda _: self.word_report())
         return [button, self.w.HTML(self.report_html)]
 
@@ -594,7 +628,9 @@ def _looks_like_log(path: Path) -> bool:
     return looks_like_log(path)
 
 
-def gui(modules: Sequence[str] | None = None, *, language: str | None = None, data: pd.DataFrame | None = None) -> App:
+def gui(
+    modules: Sequence[str] | None = None, *, language: str | None = None, data: pd.DataFrame | None = None
+) -> App:
     """Open the no-code app: upload a file, pick a method from the menu, read the explained result.
 
     Parameters
@@ -636,7 +672,9 @@ def gui_modules() -> pd.DataFrame:
                 "module": m.title.pick(),
                 "covers": m.summary.pick(),
                 "methods": count,
-                "install": 'pip install "plainmetrics[gui]"' if m.key == "core" else f'pip install "plainmetrics[{m.key}]"',
+                "install": 'pip install "plainmetrics[gui]"'
+                if m.key == "core"
+                else f'pip install "plainmetrics[{m.key}]"',
             }
         )
     return pd.DataFrame(rows)

@@ -72,11 +72,13 @@ class Descriptives:
                 _t(
                     "How to read it: mean = average; sd = how far values typically are from the mean; median = the "
                     "middle value. Skewness beyond -1..1 means a long tail on one side (then the median describes "
-                    "the middle better than the mean). Kurtosis above 3 means some extreme values. Next: compare "
+                    "the middle better than the mean). Kurtosis is 0 for a normal curve; above 3 means many extreme "
+                    "values. Next: compare "
                     "groups or look at links between columns (pm.correlation).",
                     "Cara membaca: mean = rata-rata; sd = seberapa jauh nilai biasanya dari rata-rata; median = nilai "
                     "tengah. Skewness di luar -1..1 berarti ekor panjang di satu sisi (median lebih tepat daripada "
-                    "rata-rata). Kurtosis di atas 3 berarti ada nilai ekstrem. Berikutnya: bandingkan kelompok atau "
+                    "rata-rata). Kurtosis bernilai 0 untuk kurva normal; di atas 3 berarti banyak nilai ekstrem. "
+                    "Berikutnya: bandingkan kelompok atau "
                     "lihat hubungan antarkolom (pm.correlation).",
                 ),
                 lang,
@@ -110,7 +112,10 @@ def describe(data: pd.DataFrame, columns: Sequence[str] | None = None) -> Descri
     """
     if not isinstance(data, pd.DataFrame):
         raise DataProblem(
-            _t("data must be a table: data = pm.load('file.xlsx').", "data harus tabel: data = pm.load('file.xlsx').")
+            _t(
+                "data must be a table: data = pm.load('file.xlsx').",
+                "data harus tabel: data = pm.load('file.xlsx').",
+            )
         )
     names = [str(c) for c in data.columns] if columns is None else list(columns)
     _require_columns(data, names)
@@ -254,14 +259,19 @@ def correlation(
         )
     if not isinstance(data, pd.DataFrame):
         raise DataProblem(
-            _t("data must be a table: data = pm.load('file.xlsx').", "data harus tabel: data = pm.load('file.xlsx').")
+            _t(
+                "data must be a table: data = pm.load('file.xlsx').",
+                "data harus tabel: data = pm.load('file.xlsx').",
+            )
         )
     if columns is None:
         names = [str(c) for c in data.columns if pd.api.types.is_numeric_dtype(data[c])]
     else:
         names = list(columns)
         _require_columns(data, names)
-    text = [n for n in names if not pd.api.types.is_numeric_dtype(data[n]) or pd.api.types.is_bool_dtype(data[n])]
+    text = [
+        n for n in names if not pd.api.types.is_numeric_dtype(data[n]) or pd.api.types.is_bool_dtype(data[n])
+    ]
     if text:
         raise DataProblem(
             _t(
@@ -270,9 +280,7 @@ def correlation(
             )
         )
     if len(names) < 2:
-        raise DataProblem(
-            _t("Give at least two number columns.", "Berikan minimal dua kolom angka.")
-        )
+        raise DataProblem(_t("Give at least two number columns.", "Berikan minimal dua kolom angka."))
     k = len(names)
     r = pd.DataFrame(np.eye(k), index=names, columns=names)
     p = pd.DataFrame(np.zeros((k, k)), index=names, columns=names)
@@ -305,7 +313,17 @@ def correlation(
             r.iloc[i, j] = r.iloc[j, i] = value
             p.iloc[i, j] = p.iloc[j, i] = pval
             n.iloc[i, j] = n.iloc[j, i] = len(both)
-            pairs.append({"a": names[i], "b": names[j], "r": value, "p": pval, "n": len(both), "ci_low": low, "ci_high": high})
+            pairs.append(
+                {
+                    "a": names[i],
+                    "b": names[j],
+                    "r": value,
+                    "p": pval,
+                    "n": len(both),
+                    "ci_low": low,
+                    "ci_high": high,
+                }
+            )
     for i in range(k):
         n.iloc[i, i] = int(data[names[i]].notna().sum())
     frame = pd.DataFrame(pairs).sort_values("r", key=lambda s: -s.abs()).reset_index(drop=True)

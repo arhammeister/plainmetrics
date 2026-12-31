@@ -15,30 +15,42 @@ PREDICTORS = ("number", "yes_no", "text")
 OUTCOME = ("number", "yes_no")
 
 
-def column(name: str, en: str, id_: str, accepts: tuple[str, ...] = (), *, required: bool = True, **kw: Any) -> Field:
+def column(
+    name: str, en: str, id_: str, accepts: tuple[str, ...] = (), *, required: bool = True, **kw: Any
+) -> Field:
     """A box that picks one column."""
     return Field(name, "column", text(en, id_), accepts=accepts, required=required, **kw)
 
 
-def columns(name: str, en: str, id_: str, accepts: tuple[str, ...] = (), *, required: bool = True, **kw: Any) -> Field:
+def columns(
+    name: str, en: str, id_: str, accepts: tuple[str, ...] = (), *, required: bool = True, **kw: Any
+) -> Field:
     """A box that picks several columns."""
     return Field(name, "columns", text(en, id_), accepts=accepts, required=required, **kw)
 
 
-def number(name: str, en: str, id_: str, default: float | None = None, *, required: bool = False, **kw: Any) -> Field:
+def number(
+    name: str, en: str, id_: str, default: float | None = None, *, required: bool = False, **kw: Any
+) -> Field:
     """A number box."""
     return Field(name, "number", text(en, id_), default=default, required=required, **kw)
 
 
-def integer(name: str, en: str, id_: str, default: int | None = None, *, required: bool = False, **kw: Any) -> Field:
+def integer(
+    name: str, en: str, id_: str, default: int | None = None, *, required: bool = False, **kw: Any
+) -> Field:
     """A whole-number box."""
     return Field(name, "integer", text(en, id_), default=default, required=required, **kw)
 
 
-def choice(name: str, en: str, id_: str, options: list[tuple[Any, str, str]], *, default: Any = None) -> Field:
+def choice(
+    name: str, en: str, id_: str, options: list[tuple[Any, str, str]], *, default: Any = None
+) -> Field:
     """A dropdown; ``options`` holds (value, English, Indonesian). The first option is the default."""
     pairs = tuple((value, Text(o_en, o_id)) for value, o_en, o_id in options)
-    return Field(name, "choice", text(en, id_), choices=pairs, default=options[0][0] if default is None else default)
+    return Field(
+        name, "choice", text(en, id_), choices=pairs, default=options[0][0] if default is None else default
+    )
 
 
 def flag(name: str, en: str, id_: str, default: bool = False) -> Field:
