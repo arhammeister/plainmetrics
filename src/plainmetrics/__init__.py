@@ -18,6 +18,15 @@ from .autocorrelation import breusch_godfrey, durbin_watson, ljung_box
 from .binary import classification, hosmer_lemeshow, link_test, separation
 from .causality import granger
 from .cointegration import engle_granger, johansen
+from .collinearity import (
+    collinearity,
+    collinearity_indicators,
+    condition_index,
+    farrar_glauber,
+    gvif,
+    klein,
+    tolerance,
+)
 from .context import Context, context
 from .count import excess_zeros, overdispersion
 from .diagnose import diagnose
@@ -30,6 +39,7 @@ from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
 from .matching import match
 from .models import explain, model_kind
 from .multicollinearity import vif
+from .mvnormality import henze_zirkler, mardia, multivariate_normality, royston
 from .normality import (
     anderson_darling,
     dagostino,
@@ -38,6 +48,15 @@ from .normality import (
     normality_tests,
     shapiro_francia,
     shapiro_wilk,
+)
+from .normality_more import (
+    bonett_seier,
+    cramer_von_mises,
+    kolmogorov_smirnov,
+    kurtosis_test,
+    pearson_chi_square,
+    ryan_joiner,
+    skewness_test,
 )
 from .panel import hausman, poolability
 from .plots import plot
@@ -132,6 +151,25 @@ __all__ = [
     "dagostino",
     "shapiro_francia",
     "normality_tests",
+    # Added in 0.4.0: more normality and collinearity tests
+    "kolmogorov_smirnov",
+    "cramer_von_mises",
+    "pearson_chi_square",
+    "skewness_test",
+    "kurtosis_test",
+    "bonett_seier",
+    "ryan_joiner",
+    "mardia",
+    "henze_zirkler",
+    "royston",
+    "multivariate_normality",
+    "tolerance",
+    "condition_index",
+    "farrar_glauber",
+    "klein",
+    "gvif",
+    "collinearity",
+    "collinearity_indicators",
     "Advice",
     "suggest",
     "plot",

@@ -126,6 +126,9 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Compare like with like | `match(df, treatment, covariates, outcome)` | propensity score matching or weighting, balance (new in 0.4.0) |
 | Are nearby places alike? Which spatial model? | `morans_i(x, w)`, `spatial_diagnostics(model, w)`, `spatial_regression(...)` | Moran's I, LM tests, spatial lag and error models (new in 0.4.0) |
 | Trade between countries, with zeros | `ppml(formula, df, fixed_effects)` | PPML gravity model, RESET (new in 0.4.0) |
+| Is it bell-shaped, by every test there is? Which way is it off? | `normality_tests(x, include="all")`, `kolmogorov_smirnov`, `cramer_von_mises`, `pearson_chi_square`, `skewness_test`, `kurtosis_test`, `bonett_seier`, `ryan_joiner` | 12 normality tests, each matching R (new in 0.4.0) |
+| Are several variables bell-shaped together (before SEM, MANOVA, factor analysis)? | `multivariate_normality(df)`, `mardia`, `henze_zirkler`, `royston` | Mardia, Henze-Zirkler, Royston (new in 0.4.0) |
+| Which predictors overlap, how much, and where? | `collinearity(model)`, `tolerance`, `condition_index`, `farrar_glauber`, `klein`, `gvif`, `collinearity_indicators` | tolerance, Belsley condition indices and variance proportions, Farrar-Glauber, Klein, GVIF, Theil (new in 0.4.0) |
 
 ## When the checks disagree
 

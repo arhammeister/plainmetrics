@@ -14,6 +14,7 @@ nav:
       - Test mediation and moderation: how-to/mediation-moderation.md
       - Give your study's context: how-to/context.md
       - Dummy variables and sample size: how-to/dummies-power.md
+      - Check normality and collinearity fully: how-to/normality-and-collinearity.md
       - Explain a whole model: explain.md
       - Bayesian models: bayes.md
       - Output, languages and write-ups: output-options.md
@@ -30,6 +31,7 @@ nav:
       - Normality (all tests): tests/normality.md
       - Yes/no and count models: tests/binary-count.md
       - Multicollinearity (VIF): tests/vif.md
+      - Collinearity beyond VIF: tests/collinearity.md
       - Functional form (RESET): tests/reset.md
       - Stationarity (ADF, KPSS): tests/stationarity.md
       - Cointegration: tests/cointegration.md
@@ -43,6 +45,7 @@ nav:
       - Mediation and moderation in plain words: explanation/mediation-moderation.md
       - Why context changes the meaning of a number: explanation/context.md
       - Dummy variables and power in plain words: explanation/dummies-power.md
+      - Why there are so many normality and collinearity tests: explanation/normality-and-collinearity.md
   - Bahasa Indonesia:
       - Survival, desain kausal, spasial dan gravitasi: id/survival-desain-spasial.md
       - Penasihat keputusan: id/penasihat-keputusan.md
@@ -50,4 +53,5 @@ nav:
       - Mediasi dan moderasi: id/mediasi-moderasi.md
       - Konteks penelitian: id/konteks-penelitian.md
       - Dummy dan daya uji: id/dummy-dan-daya-uji.md
+      - Normalitas dan kolinearitas: id/normalitas-dan-kolinearitas.md
   - Contributing: contributing.md
