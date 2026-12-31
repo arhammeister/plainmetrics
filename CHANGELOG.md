@@ -33,7 +33,8 @@ follow [Semantic Versioning](https://semver.org/).
 - Choosing: `which_test()`, `which_posthoc()` and one-call `compare()`; `advise()` now weighs
   `group_assumptions()` results and suggests the comparison to run.
 - Plots: `plot_groups()`, `plot_interaction()`, `plot_posthoc()`.
-- Every result explains itself in English and Bahasa Indonesia, with effect sizes and next steps.
+- Every result explains itself in English and Bahasa Indonesia, with effect sizes and next steps; when a
+  result is not significant, it points to `power_ttest()` or `power_anova()` for the sample size needed.
 - Docs: a tutorial, how-to recipes, a reference with the R function behind each number, an explanation page
   and a Bahasa Indonesia page.
 
