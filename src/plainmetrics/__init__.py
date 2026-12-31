@@ -11,6 +11,7 @@ the verdict, what it means and what to do next.
 from . import bayes, datasets, dynpanel, efficiency, filters, nonparametric, systems, tsmodels
 from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
+from ._methods_core import BiResult, MethodReport, Section
 from ._model_report import Coefficient, ModelReport
 from ._result import Report, Result
 from .advisor import advise
@@ -200,6 +201,9 @@ from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 __version__ = "0.4.0"
 
 __all__ = [
+    "MethodReport",
+    "Section",
+    "BiResult",
     "make_dummies",
     "seasonal_dummies",
     "dummy_trap",

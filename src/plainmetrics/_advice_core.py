@@ -444,7 +444,7 @@ class Decision:
         if part == "title":
             if self.title_msg is not None:
                 return self.title_msg.render(language)
-            en, id_ = ISSUES[self.issue]
+            en, id_ = ISSUES.get(self.issue, (self.issue, self.issue))
             return id_ if language == "id" else en
         if part == "next_step":
             return self.next_msg.render(language)
@@ -484,7 +484,7 @@ class Decision:
     @property
     def references(self) -> list[str]:
         """Full references for the sources behind this advice."""
-        return [SOURCES[s] for s in self.sources]
+        return [SOURCES.get(s, s) for s in self.sources]
 
     def status_text(self, language: str | None = None) -> str:
         _, en, id_ = STATUS[self.status]
@@ -543,7 +543,7 @@ class Decision:
             out.append(_fill(lab("links"), self.text("links", language)))
         out.append(_fill(lab("next_step"), self.text("next_step", language)))
         if self.sources and level != "researcher":
-            out.append(_fill(lab("sources"), "; ".join(CITE[s] for s in self.sources)))
+            out.append(_fill(lab("sources"), "; ".join(CITE.get(s, s) for s in self.sources)))
         return "\n".join(out)
 
     def to_markdown(self, level: str | None = None, language: str | None = None) -> str:
@@ -584,7 +584,7 @@ class Decision:
             lines.append(f"**{lab('links')}:** {e(self.text('links', language))}")
         lines.append(f"**{lab('next_step')}:** {e(self.text('next_step', language))}")
         if self.sources:
-            lines.append(f"**{lab('sources')}:** {e('; '.join(CITE[s] for s in self.sources))}")
+            lines.append(f"**{lab('sources')}:** {e('; '.join(CITE.get(s, s) for s in self.sources))}")
         return "\n".join(lines)
 
     def _repr_html_(self) -> str:
@@ -623,7 +623,7 @@ class Decision:
             )
             + f"<p><strong>{lab('next_step')}:</strong> {escape(self.text('next_step', language))}</p>"
             + (
-                f"<p style='font-size:smaller'>{lab('sources')}: {escape('; '.join(CITE[s] for s in self.sources))}</p>"
+                f"<p style='font-size:smaller'>{lab('sources')}: {escape('; '.join(CITE.get(s, s) for s in self.sources))}</p>"
                 if self.sources
                 else ""
             )
@@ -645,7 +645,7 @@ class Decision:
             "why": self.text("why", language),
             "links": [m.render(language) for m in self.links],
             "next_step": self.text("next_step", language),
-            "sources": [SOURCES[s] for s in self.sources],
+            "sources": [SOURCES.get(s, s) for s in self.sources],
             "details": dict(self.details),
         }
 
@@ -700,7 +700,7 @@ class DecisionReport(Report):
         return head + (f" ({m} with mixed results)." if m else ".")
 
     def _clear_line(self, language: str) -> str:
-        names = [ISSUES[c][1 if language == "id" else 0] for c in self.clear]
+        names = [ISSUES.get(c, (c, c))[1 if language == "id" else 0] for c in self.clear]
         word = "Tidak perlu keputusan" if language == "id" else "No decision needed"
         return f"{word}: {'; '.join(names)}."
 
