@@ -1916,13 +1916,12 @@ def _jt_perm(samples, n_perm, seed):
         rec(list(idx_all), 0, [])
         return np.array(dist), "exact"
     rng = np.random.default_rng(seed)
-    dist = np.empty(n_perm)
+    sims = np.empty(n_perm)
     for b in range(n_perm):
         perm = rng.permutation(pooled)
-        dist[b] = _jt_stat(np.split(perm, cuts))
+        sims[b] = _jt_stat(np.split(perm, cuts))
     obs = _jt_stat(samples)
-    dist = np.append(dist, obs)
-    return dist, f"Monte Carlo ({n_perm} permutations, seed {seed})"
+    return np.append(sims, obs), f"Monte Carlo ({n_perm} permutations, seed {seed})"
 
 
 # ---------------------------------------------------------------------------------------------
