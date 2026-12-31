@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 from itertools import combinations
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -19,8 +20,8 @@ from . import _effects as fx
 from . import _linmodel as lm
 from ._compat import check_alpha
 from ._groupdata import check_conf, describe, samples_from
-from ._result import Report
-from ._twolang import M, EffectSize, TestResult, make, num, pp, size_word
+from ._result import Report, Result
+from ._twolang import EffectSize, M, TestResult, make, num, pp, size_word
 
 # ---------------------------------------------------------------------------------------------
 # One-way ANOVA
@@ -44,8 +45,18 @@ def _oneway_numbers(samples: list[np.ndarray]) -> dict:
     ssw = float(((n - 1) * var).sum())
     df1, df2 = k - 1, N - k
     msw = ssw / df2
-    return {"k": k, "n": n, "means": means, "var": var, "N": N, "ssb": ssb, "ssw": ssw,
-            "df1": df1, "df2": df2, "msw": msw}
+    return {
+        "k": k,
+        "n": n,
+        "means": means,
+        "var": var,
+        "N": N,
+        "ssb": ssb,
+        "ssw": ssw,
+        "df1": df1,
+        "df2": df2,
+        "msw": msw,
+    }
 
 
 def _welch(o: dict) -> tuple[float, float, float]:
@@ -117,20 +128,28 @@ def anova_oneway(
         f, df1, df2 = f_classic, float(o["df1"]), float(o["df2"])
     elif method == "welch":
         if np.any(o["var"] == 0):
-            raise ValueError("Welch's ANOVA needs some spread in every group; one group has identical values.")
+            raise ValueError(
+                "Welch's ANOVA needs some spread in every group; one group has identical values."
+            )
         f, df1, df2 = _welch(o)
     else:
         f, df1, df2 = _brown_forsythe(o)
     p = float(stats.f.sf(f, df1, df2))
     sig = bool(p < alpha)
     sst = o["ssb"] + o["ssw"]
-    eta = fx.partial_eta_squared(f_classic, o["df1"], o["df2"], conf, name="eta squared", name_id="eta kuadrat")
+    eta = fx.partial_eta_squared(
+        f_classic, o["df1"], o["df2"], conf, name="eta squared", name_id="eta kuadrat"
+    )
     omega = (o["ssb"] - o["df1"] * o["msw"]) / (sst + o["msw"])
     eps = (o["ssb"] - o["df1"] * o["msw"]) / sst
     cohen_f = math.sqrt(eta.value / (1 - eta.value)) if eta.value < 1 else float("inf")
     effects = [
-        EffectSize("omega squared", omega, None, conf, size_word(omega, fx.ETA_CUTS), name_id="omega kuadrat"),
-        EffectSize("epsilon squared", eps, None, conf, size_word(eps, fx.ETA_CUTS), name_id="epsilon kuadrat"),
+        EffectSize(
+            "omega squared", omega, None, conf, size_word(omega, fx.ETA_CUTS), name_id="omega kuadrat"
+        ),
+        EffectSize(
+            "epsilon squared", eps, None, conf, size_word(eps, fx.ETA_CUTS), name_id="epsilon kuadrat"
+        ),
         EffectSize("Cohen's f", cohen_f, None, conf, size_word(cohen_f, fx.F_CUTS), name_id="f Cohen"),
     ]
     k = o["k"]
@@ -149,14 +168,18 @@ def anova_oneway(
         verdict = M(
             "The {k} group averages are not all the same ({nums}). Highest: {hi}; lowest: {lo}.",
             "Rata-rata {k} kelompok tidak semuanya sama ({nums}). Tertinggi: {hi}; terendah: {lo}.",
-            k=k, nums=nums, hi=hi, lo=lo,
+            k=k,
+            nums=nums,
+            hi=hi,
+            lo=lo,
         )
         meaning = M(
             "At least one group's average differs from the others. ANOVA does not say which ones; "
             "eta squared ({e}) says the group explains about {pct}% of the spread in the outcome.",
             "Setidaknya satu rata-rata kelompok berbeda dari yang lain. ANOVA tidak menyebut kelompok mana; "
             "eta kuadrat ({e}) berarti kelompok menjelaskan sekitar {pct}% keragaman variabel hasil.",
-            e=num(eta.value), pct=num(100 * eta.value, 1),
+            e=num(eta.value),
+            pct=num(100 * eta.value, 1),
         )
         rec = "tukey" if method == "classic" else "games-howell"
         next_step = M(
@@ -172,7 +195,8 @@ def anova_oneway(
         verdict = M(
             "No clear difference among the {k} group averages ({nums}).",
             "Tidak ada perbedaan jelas di antara rata-rata {k} kelompok ({nums}).",
-            k=k, nums=nums,
+            k=k,
+            nums=nums,
         )
         meaning = M(
             "The averages differ by no more than chance would easily give. That is not proof they are equal; "
@@ -182,9 +206,9 @@ def anova_oneway(
         )
         next_step = M(
             "Report the group averages and eta squared with its interval. Do not run post-hoc tests to hunt "
-            "for a difference. pm.power_anova() shows the sample a real difference would need.",
+            "for a difference. A power analysis shows the sample a real difference would need.",
             "Laporkan rata-rata kelompok dan eta kuadrat beserta selangnya. Jangan menjalankan uji post-hoc "
-            "untuk mencari-cari perbedaan.",
+            "untuk mencari-cari perbedaan. Analisis daya menunjukkan ukuran sampel yang diperlukan.",
         )
     table = pd.DataFrame(
         {
@@ -212,15 +236,23 @@ def anova_oneway(
             + (" Versi ini tidak mengasumsikan sebaran yang sama." if method != "classic" else ""),
             k=k,
         ),
-        null=M("all groups have the same true average", "semua kelompok memiliki rata-rata sebenarnya yang sama"),
+        null=M(
+            "all groups have the same true average", "semua kelompok memiliki rata-rata sebenarnya yang sama"
+        ),
         verdict=verdict,
         meaning=meaning,
         next_step=next_step,
         effect=eta,
         effects=effects,
         table=desc,
-        details={"df1": df1, "df2": df2, "method": method, "groups": names, "anova_table": table,
-                 "f_classic": f_classic},
+        details={
+            "df1": df1,
+            "df2": df2,
+            "method": method,
+            "groups": names,
+            "anova_table": table,
+            "f_classic": f_classic,
+        },
     )
 
 
@@ -229,8 +261,9 @@ def anova_oneway(
 # ---------------------------------------------------------------------------------------------
 
 
-def _partial_omega(f: float, df1: float, df2: float) -> float:
-    return (f - 1) * df1 / (f * df1 + df2 + 1)
+def _partial_omega(f: float, df1: float, n_total: float) -> float:
+    """Partial omega squared from F, as ``effectsize::omega_squared(partial = TRUE)``."""
+    return (f - 1) * df1 / (f * df1 + n_total - df1)
 
 
 def _term_result(term, ss, df1, sse, df2, alpha, conf, outcome, n_total) -> TestResult:
@@ -238,50 +271,79 @@ def _term_result(term, ss, df1, sse, df2, alpha, conf, outcome, n_total) -> Test
     p = float(stats.f.sf(f, df1, df2))
     sig = bool(p < alpha)
     eta = fx.partial_eta_squared(f, df1, df2, conf)
-    om = _partial_omega(f, df1, df2)
+    om = _partial_omega(f, df1, n_total)
     is_inter = ":" in term
     nice = term.replace(":", " x ")
-    nums = M("F({d1}, {d2}) = {f}, {p}", "F({d1}, {d2}) = {f}, {p}", d1=int(df1), d2=int(df2), f=num(f), p=pp(p))
+    nums = M(
+        "F({d1}, {d2}) = {f}, {p}", "F({d1}, {d2}) = {f}, {p}", d1=int(df1), d2=int(df2), f=num(f), p=pp(p)
+    )
     if is_inter:
         verdict = (
-            M("The effect of one factor depends on the other ({t}; {nums}).",
-              "Pengaruh satu faktor bergantung pada faktor lain ({t}; {nums}).", t=nice, nums=nums)
+            M(
+                "The effect of one factor depends on the other ({t}; {nums}).",
+                "Pengaruh satu faktor bergantung pada faktor lain ({t}; {nums}).",
+                t=nice,
+                nums=nums,
+            )
             if sig
-            else M("No clear interaction between {t} ({nums}).", "Tidak ada interaksi jelas antara {t} ({nums}).",
-                   t=nice, nums=nums)
+            else M(
+                "No clear interaction between {t} ({nums}).",
+                "Tidak ada interaksi jelas antara {t} ({nums}).",
+                t=nice,
+                nums=nums,
+            )
         )
         meaning = (
-            M("Read the main effects with care: they average over a pattern that changes. Plot the cell means "
-              "(pm.plot_interaction) and compare simple effects.",
-              "Baca efek utama dengan hati-hati: efek itu merata-ratakan pola yang berubah. Gambarkan rata-rata "
-              "sel (pm.plot_interaction) dan bandingkan efek sederhana.")
+            M(
+                "Read the main effects with care: they average over a pattern that changes. Plot the cell means "
+                "(pm.plot_interaction) and compare simple effects.",
+                "Baca efek utama dengan hati-hati: efek itu merata-ratakan pola yang berubah. Gambarkan rata-rata "
+                "sel (pm.plot_interaction) dan bandingkan efek sederhana.",
+            )
             if sig
-            else M("Each factor's effect looks similar at every level of the other, so the main effects can be "
-                   "read on their own.",
-                   "Pengaruh tiap faktor tampak serupa di setiap level faktor lain, jadi efek utama dapat dibaca "
-                   "sendiri-sendiri.")
+            else M(
+                "Each factor's effect looks similar at every level of the other, so the main effects can be "
+                "read on their own.",
+                "Pengaruh tiap faktor tampak serupa di setiap level faktor lain, jadi efek utama dapat dibaca "
+                "sendiri-sendiri.",
+            )
         )
     else:
         verdict = (
-            M("{t} makes a clear difference to {y} ({nums}).", "{t} membuat perbedaan jelas pada {y} ({nums}).",
-              t=nice, y=outcome, nums=nums)
+            M(
+                "{t} makes a clear difference to {y} ({nums}).",
+                "{t} membuat perbedaan jelas pada {y} ({nums}).",
+                t=nice,
+                y=outcome,
+                nums=nums,
+            )
             if sig
-            else M("No clear effect of {t} on {y} ({nums}).", "Tidak ada efek jelas {t} terhadap {y} ({nums}).",
-                   t=nice, y=outcome, nums=nums)
+            else M(
+                "No clear effect of {t} on {y} ({nums}).",
+                "Tidak ada efek jelas {t} terhadap {y} ({nums}).",
+                t=nice,
+                y=outcome,
+                nums=nums,
+            )
         )
         meaning = M(
             "Partial eta squared is {e}: {t} accounts for that share of the spread left after the other terms.",
             "Eta kuadrat parsial {e}: {t} menjelaskan porsi keragaman sebesar itu setelah suku lain.",
-            e=num(eta.value), t=nice,
+            e=num(eta.value),
+            t=nice,
         )
     next_step = (
-        M("For a factor with 3 or more levels, see which levels differ with pm.posthoc() or compare "
-          "estimated marginal means. Report F, df, p and partial eta squared.",
-          "Untuk faktor dengan 3 level atau lebih, lihat level mana yang berbeda dengan pm.posthoc() atau "
-          "bandingkan rata-rata marginal. Laporkan F, df, p dan eta kuadrat parsial.")
+        M(
+            "For a factor with 3 or more levels, see which levels differ with pm.posthoc() or compare "
+            "estimated marginal means. Report F, df, p and partial eta squared.",
+            "Untuk faktor dengan 3 level atau lebih, lihat level mana yang berbeda dengan pm.posthoc() atau "
+            "bandingkan rata-rata marginal. Laporkan F, df, p dan eta kuadrat parsial.",
+        )
         if sig
-        else M("Report F, df, p and partial eta squared with its interval.",
-               "Laporkan F, df, p dan eta kuadrat parsial beserta selangnya.")
+        else M(
+            "Report F, df, p and partial eta squared with its interval.",
+            "Laporkan F, df, p dan eta kuadrat parsial beserta selangnya.",
+        )
     )
     return make(
         test=f"ANOVA effect: {nice}",
@@ -292,15 +354,27 @@ def _term_result(term, ss, df1, sse, df2, alpha, conf, outcome, n_total) -> Test
         alpha=alpha,
         significant=sig,
         statistic_name="F",
-        checks=M("Whether {t} changes the average of {y}, holding the other terms fixed.",
-                 "Apakah {t} mengubah rata-rata {y}, dengan suku lain dibuat tetap.", t=nice, y=outcome),
+        checks=M(
+            "Whether {t} changes the average of {y}, holding the other terms fixed.",
+            "Apakah {t} mengubah rata-rata {y}, dengan suku lain dibuat tetap.",
+            t=nice,
+            y=outcome,
+        ),
         null=M("{t} has no effect on the average", "{t} tidak berpengaruh pada rata-rata", t=nice),
         verdict=verdict,
         meaning=meaning,
         next_step=next_step,
         effect=eta,
-        effects=[EffectSize("partial omega squared", om, None, conf, size_word(om, fx.ETA_CUTS),
-                            name_id="omega kuadrat parsial")],
+        effects=[
+            EffectSize(
+                "partial omega squared",
+                om,
+                None,
+                conf,
+                size_word(om, fx.ETA_CUTS),
+                name_id="omega kuadrat parsial",
+            )
+        ],
         details={"term": term, "SS": ss, "df1": df1, "df2": df2, "n": n_total},
     )
 
@@ -371,17 +445,38 @@ def anova(
     H, E, df_err = lm.hypothesis_sscp(terms, yv, typ)
     sse = float(E[0, 0])
     if df_err <= 0 or sse <= 0:
-        raise ValueError("Not enough observations to estimate the error: each cell needs more than one value.")
-    results = []
+        raise ValueError(
+            "Not enough observations to estimate the error: each cell needs more than one value."
+        )
+    results: list[Result] = []
     rows = []
     for t in terms:
         ss = float(H[t.name][0, 0])
         d1 = lm.term_df(t)
-        results.append(_term_result(t.name, ss, d1, sse, df_err, alpha, conf, y, len(df)))
-        rows.append({"term": t.name, "SS": ss, "df": d1, "MS": ss / d1, "F": results[-1].statistic,
-                     "p": results[-1].p_value, "partial_eta_sq": results[-1].effect.value})
-    rows.append({"term": "Residuals", "SS": sse, "df": df_err, "MS": sse / df_err, "F": np.nan, "p": np.nan,
-                 "partial_eta_sq": np.nan})
+        res = _term_result(t.name, ss, d1, sse, df_err, alpha, conf, y, len(df))
+        results.append(res)
+        rows.append(
+            {
+                "term": t.name,
+                "SS": ss,
+                "df": d1,
+                "MS": ss / d1,
+                "F": res.statistic,
+                "p": res.p_value,
+                "partial_eta_sq": res.effect.value if res.effect is not None else np.nan,
+            }
+        )
+    rows.append(
+        {
+            "term": "Residuals",
+            "SS": sse,
+            "df": df_err,
+            "MS": sse / df_err,
+            "F": np.nan,
+            "p": np.nan,
+            "partial_eta_sq": np.nan,
+        }
+    )
     kind = "ANCOVA" if covs else ("Factorial ANOVA" if len(factors) > 1 else "ANOVA")
     rep = Report(title=f"{kind} (Type {typ} sums of squares)", results=results)
     rep.table = pd.DataFrame(rows)  # type: ignore[attr-defined]
@@ -444,25 +539,48 @@ def ancova(
         significant=bad,
         statistic_name="F",
         kind="assumption",
-        checks=M("Whether the covariate's link with {y} has the same slope in every group.",
-                 "Apakah hubungan kovariat dengan {y} memiliki kemiringan yang sama di setiap kelompok.", y=y),
+        checks=M(
+            "Whether the covariate's link with {y} has the same slope in every group.",
+            "Apakah hubungan kovariat dengan {y} memiliki kemiringan yang sama di setiap kelompok.",
+            y=y,
+        ),
         null=M("the slopes are the same in every group", "kemiringannya sama di setiap kelompok"),
-        verdict=(M("The slopes differ between groups ({nums}).", "Kemiringan berbeda antar kelompok ({nums}).", nums=nums)
-                 if bad else
-                 M("No clear sign that the slopes differ ({nums}).",
-                   "Tidak ada tanda jelas bahwa kemiringan berbeda ({nums}).", nums=nums)),
-        meaning=(M("The group difference depends on the covariate's value, so one adjusted difference does not "
-                   "describe the data.",
-                   "Perbedaan kelompok bergantung pada nilai kovariat, sehingga satu selisih yang disesuaikan tidak "
-                   "menggambarkan data.")
-                 if bad else
-                 M("The ANCOVA assumption of parallel slopes looks fine.",
-                   "Asumsi ANCOVA tentang kemiringan sejajar tampak terpenuhi.")),
-        next_step=(M("Report the interaction model instead, or compare groups at chosen covariate values "
-                     "(Johnson-Neyman).",
-                     "Laporkan model interaksi, atau bandingkan kelompok pada nilai kovariat tertentu "
-                     "(Johnson-Neyman).")
-                   if bad else M("No change needed for this assumption.", "Tidak perlu perubahan untuk asumsi ini.")),
+        verdict=(
+            M(
+                "The slopes differ between groups ({nums}).",
+                "Kemiringan berbeda antar kelompok ({nums}).",
+                nums=nums,
+            )
+            if bad
+            else M(
+                "No clear sign that the slopes differ ({nums}).",
+                "Tidak ada tanda jelas bahwa kemiringan berbeda ({nums}).",
+                nums=nums,
+            )
+        ),
+        meaning=(
+            M(
+                "The group difference depends on the covariate's value, so one adjusted difference does not "
+                "describe the data.",
+                "Perbedaan kelompok bergantung pada nilai kovariat, sehingga satu selisih yang disesuaikan tidak "
+                "menggambarkan data.",
+            )
+            if bad
+            else M(
+                "The ANCOVA assumption of parallel slopes looks fine.",
+                "Asumsi ANCOVA tentang kemiringan sejajar tampak terpenuhi.",
+            )
+        ),
+        next_step=(
+            M(
+                "Report the interaction model instead, or compare groups at chosen covariate values "
+                "(Johnson-Neyman).",
+                "Laporkan model interaksi, atau bandingkan kelompok pada nilai kovariat tertentu "
+                "(Johnson-Neyman).",
+            )
+            if bad
+            else M("No change needed for this assumption.", "Tidak perlu perubahan untuk asumsi ini.")
+        ),
     )
     rep.results.append(slopes)
     # Adjusted means at the covariate averages.
@@ -478,8 +596,13 @@ def ancova(
         else:
             g_row[:] = -1.0
         x0 = np.concatenate([[1.0], g_row, np.zeros(len(covs))])
-        rows.append({"group": str(level), "adjusted_mean": float(x0 @ beta),
-                     "raw_mean": float(yv[df[group].to_numpy() == level].mean())})
+        rows.append(
+            {
+                "group": str(level),
+                "adjusted_mean": float(x0 @ beta),
+                "raw_mean": float(yv[df[group].to_numpy() == level].mean()),
+            }
+        )
     resid = yv - X @ beta
     s2 = float(resid @ resid) / (n - lm.rank(X))
     cov = s2 * np.linalg.pinv(X.T @ X)
@@ -619,7 +742,9 @@ def rm_anova(
     subj_info = df.drop_duplicates(subject).set_index(subject).loc[wide.index]
     for f in bf:
         if df.groupby(subject)[f].nunique().max() > 1:
-            raise ValueError(f"Between factor {f!r} changes within a subject; it should be fixed per subject.")
+            raise ValueError(
+                f"Between factor {f!r} changes within a subject; it should be fixed per subject."
+            )
         subj_info[f] = subj_info[f].astype("category").cat.remove_unused_categories()
     Y = wide.to_numpy(dtype=float)
     n = Y.shape[0]
@@ -637,7 +762,7 @@ def rm_anova(
     results: list = []
     rows = []
     strata_sse = []
-    effects_raw = []
+    effects_raw: list[tuple[Any, ...]] = []
     c = int(np.prod(ks))
 
     # Between-subjects stratum: subject means scaled so sums of squares are on the cell scale.
@@ -651,7 +776,9 @@ def rm_anova(
     mauchly_p: dict[str, float] = {}
     for order in range(1, len(wf) + 1):
         for combo in combinations(range(len(wf)), order):
-            mats = [lm.helmert(k) if i in combo else (np.ones((k, 1)) / math.sqrt(k)) for i, k in enumerate(ks)]
+            mats = [
+                lm.helmert(k) if i in combo else (np.ones((k, 1)) / math.sqrt(k)) for i, k in enumerate(ks)
+            ]
             C = mats[0]
             for m in mats[1:]:
                 C = np.kron(C, m)
@@ -668,8 +795,16 @@ def rm_anova(
                     W, chi, mp = mauchly_numbers(E, v, c)
                     mauchly_p[name] = mp
                     results.append(
-                        _mauchly_result(name, W, chi, p * (p + 1) // 2 - 1, mp, gg_epsilon(E),
-                                        min(1.0, hf_epsilon(gg_epsilon(E), v, p)), alpha)
+                        _mauchly_result(
+                            name,
+                            W,
+                            chi,
+                            p * (p + 1) // 2 - 1,
+                            mp,
+                            gg_epsilon(E),
+                            min(1.0, hf_epsilon(gg_epsilon(E), v, p)),
+                            alpha,
+                        )
                     )
             effects_raw.append((name, float(np.trace(_lin_hyp(X, Ys, [0]))), 1, sse, E, p, name))
             for t in b_terms:
@@ -705,17 +840,52 @@ def rm_anova(
                 " Degrees of freedom corrected by {w} (epsilon = {e}): df {d1} and {d2}, {p}.",
                 " Derajat bebas dikoreksi dengan {w} (epsilon = {e}): df {d1} dan {d2}, {p}.",
                 w="Greenhouse-Geisser" if use == "gg" else "Huynh-Feldt",
-                e=num(eps_use), d1=num(df1 * eps_use, 2), d2=num(df2 * eps_use, 2), p=pp(p_use),
+                e=num(eps_use),
+                d1=num(df1 * eps_use, 2),
+                d2=num(df2 * eps_use, 2),
+                p=pp(p_use),
             )
             res.msgs["verdict"] = res.msgs["verdict"] + note
             res.verdict = res.msgs["verdict"].render("en")
-        res.effects.append(EffectSize("generalized eta squared", ges, None, conf, size_word(ges, fx.ETA_CUTS),
-                                      name_id="eta kuadrat tergeneralisasi"))
-        res.details.update({"p_uncorrected": p_unc, "p_gg": p_gg, "p_hf": p_hf, "gg_epsilon": gg,
-                            "hf_epsilon": hf, "correction": use, "ges": ges})
+        # Partial omega squared from the between-subjects formula does not apply here.
+        res.effects = []
+        res.effects.append(
+            EffectSize(
+                "generalized eta squared",
+                ges,
+                None,
+                conf,
+                size_word(ges, fx.ETA_CUTS),
+                name_id="eta kuadrat tergeneralisasi",
+            )
+        )
+        res.details.update(
+            {
+                "p_uncorrected": p_unc,
+                "p_gg": p_gg,
+                "p_hf": p_hf,
+                "gg_epsilon": gg,
+                "hf_epsilon": hf,
+                "correction": use,
+                "ges": ges,
+            }
+        )
         results.append(res)
-        rows.append({"effect": name, "SS": ss, "df1": df1, "df2": df2, "F": f, "p": p_unc, "GG_eps": gg,
-                     "p_GG": p_gg, "HF_eps": hf, "p_HF": p_hf, "ges": ges})
+        rows.append(
+            {
+                "effect": name,
+                "SS": ss,
+                "df1": df1,
+                "df2": df2,
+                "F": f,
+                "p": p_unc,
+                "GG_eps": gg,
+                "p_GG": p_gg,
+                "HF_eps": hf,
+                "p_HF": p_hf,
+                "ges": ges,
+            }
+        )
     title = "Mixed ANOVA" if bf else "Repeated-measures ANOVA"
     rep = Report(title=title, results=results, notes=notes)
     rep.table = pd.DataFrame(rows)  # type: ignore[attr-defined]
@@ -724,8 +894,14 @@ def rm_anova(
 
 def _mauchly_result(effect, W, chi, df, p, gg, hf, alpha) -> TestResult:
     bad = bool(p < alpha)
-    nums = M("W = {w}, chi-squared({df}) = {c}, {p}", "W = {w}, chi-kuadrat({df}) = {c}, {p}",
-             w=num(W), df=df, c=num(chi), p=pp(p))
+    nums = M(
+        "W = {w}, chi-squared({df}) = {c}, {p}",
+        "W = {w}, chi-kuadrat({df}) = {c}, {p}",
+        w=num(W),
+        df=df,
+        c=num(chi),
+        p=pp(p),
+    )
     return make(
         test=f"Mauchly's test of sphericity ({effect})",
         test_id=f"Uji sferisitas Mauchly ({effect})",
@@ -736,30 +912,53 @@ def _mauchly_result(effect, W, chi, df, p, gg, hf, alpha) -> TestResult:
         significant=bad,
         statistic_name="W",
         kind="assumption",
-        checks=M("Whether the differences between every pair of {e} conditions have the same spread "
-                 "(sphericity), which repeated-measures ANOVA assumes.",
-                 "Apakah selisih antara setiap pasangan kondisi {e} memiliki sebaran yang sama (sferisitas), "
-                 "yang diasumsikan ANOVA pengukuran berulang.", e=effect),
+        checks=M(
+            "Whether the differences between every pair of {e} conditions have the same spread "
+            "(sphericity), which repeated-measures ANOVA assumes.",
+            "Apakah selisih antara setiap pasangan kondisi {e} memiliki sebaran yang sama (sferisitas), "
+            "yang diasumsikan ANOVA pengukuran berulang.",
+            e=effect,
+        ),
         null=M("sphericity holds", "sferisitas terpenuhi"),
-        verdict=(M("Sphericity does not hold ({nums}); Greenhouse-Geisser epsilon = {gg}.",
-                   "Sferisitas tidak terpenuhi ({nums}); epsilon Greenhouse-Geisser = {gg}.", nums=nums, gg=num(gg))
-                 if bad else
-                 M("No clear sign that sphericity fails ({nums}).",
-                   "Tidak ada tanda jelas bahwa sferisitas gagal ({nums}).", nums=nums)),
-        meaning=(M("The uncorrected F test is too eager to find effects here. The corrected p-values fix this by "
-                   "shrinking the degrees of freedom.",
-                   "Uji F tanpa koreksi terlalu mudah menemukan efek di sini. p-value yang dikoreksi memperbaikinya "
-                   "dengan mengecilkan derajat bebas.")
-                 if bad else
-                 M("The uncorrected F test is fine. Mauchly's test has little power in small samples, so many "
-                   "researchers report the Greenhouse-Geisser p-value anyway.",
-                   "Uji F tanpa koreksi layak dipakai. Uji Mauchly lemah pada sampel kecil, jadi banyak peneliti "
-                   "tetap melaporkan p-value Greenhouse-Geisser.")),
-        next_step=(M("Report the Greenhouse-Geisser corrected result (used automatically). If epsilon is above "
-                     "0.75, Huynh-Feldt is a little less conservative.",
-                     "Laporkan hasil terkoreksi Greenhouse-Geisser (dipakai otomatis). Jika epsilon di atas 0,75, "
-                     "Huynh-Feldt sedikit kurang konservatif.")
-                   if bad else M("No change needed.", "Tidak perlu perubahan.")),
+        verdict=(
+            M(
+                "Sphericity does not hold ({nums}); Greenhouse-Geisser epsilon = {gg}.",
+                "Sferisitas tidak terpenuhi ({nums}); epsilon Greenhouse-Geisser = {gg}.",
+                nums=nums,
+                gg=num(gg),
+            )
+            if bad
+            else M(
+                "No clear sign that sphericity fails ({nums}).",
+                "Tidak ada tanda jelas bahwa sferisitas gagal ({nums}).",
+                nums=nums,
+            )
+        ),
+        meaning=(
+            M(
+                "The uncorrected F test is too eager to find effects here. The corrected p-values fix this by "
+                "shrinking the degrees of freedom.",
+                "Uji F tanpa koreksi terlalu mudah menemukan efek di sini. p-value yang dikoreksi memperbaikinya "
+                "dengan mengecilkan derajat bebas.",
+            )
+            if bad
+            else M(
+                "The uncorrected F test is fine. Mauchly's test has little power in small samples, so many "
+                "researchers report the Greenhouse-Geisser p-value anyway.",
+                "Uji F tanpa koreksi layak dipakai. Uji Mauchly lemah pada sampel kecil, jadi banyak peneliti "
+                "tetap melaporkan p-value Greenhouse-Geisser.",
+            )
+        ),
+        next_step=(
+            M(
+                "Report the Greenhouse-Geisser corrected result (used automatically). If epsilon is above "
+                "0.75, Huynh-Feldt is a little less conservative.",
+                "Laporkan hasil terkoreksi Greenhouse-Geisser (dipakai otomatis). Jika epsilon di atas 0,75, "
+                "Huynh-Feldt sedikit kurang konservatif.",
+            )
+            if bad
+            else M("No change needed.", "Tidak perlu perubahan.")
+        ),
         details={"effect": effect, "chi_squared": chi, "df": df, "gg_epsilon": gg, "hf_epsilon": hf},
     )
 
@@ -784,8 +983,8 @@ def manova_statistics(eig: np.ndarray, q: int, v: int) -> pd.DataFrame:
     test = float(np.prod(1 / (1 + eig)))
     a = v - 0.5 * (p - q + 1)
     b = (p * q - 2) / 4
-    c = p**2 + q**2 - 5
-    c = math.sqrt(((p * q) ** 2 - 4) / c) if c > 0 else 1.0
+    c0 = p**2 + q**2 - 5
+    c = math.sqrt(((p * q) ** 2 - 4) / c0) if c0 > 0 else 1.0
     rows.append(("Wilks", test, ((test ** (-1 / c) - 1) * (a * c - 2 * b)) / p / q, p * q, a * c - 2 * b))
     # Hotelling-Lawley
     test = float(eig.sum())
@@ -854,8 +1053,10 @@ def manova(
     terms, _ = lm.build_terms(df, factors, covs)
     H, E, v = lm.hypothesis_sscp(terms, Y, typ)
     if np.linalg.matrix_rank(E) < len(ys):
-        raise ValueError("The outcomes are perfectly related (or too few rows), so MANOVA cannot be run. "
-                         "Drop an outcome that is a sum or copy of others.")
+        raise ValueError(
+            "The outcomes are perfectly related (or too few rows), so MANOVA cannot be run. "
+            "Drop an outcome that is a sum or copy of others."
+        )
     results: list = []
     if len(factors) == 1 and not covs:
         results.append(box_m(df, ys, factors[0]))
@@ -872,50 +1073,91 @@ def manova(
         s = min(len(ys), q)
         peta = pillai / s
         nice = t.name.replace(":", " x ")
-        nums = M("{st} = {val}, approx. F({d1}, {d2}) = {f}, {p}",
-                 "{st} = {val}, F perkiraan({d1}, {d2}) = {f}, {p}",
-                 st=statistic, val=num(row["value"]), d1=num(row["df1"], 0), d2=num(row["df2"], 2),
-                 f=num(row["F"]), p=pp(p_val))
-        results.append(make(
-            test=f"MANOVA effect: {nice}",
-            test_id=f"Efek MANOVA: {nice}",
-            key="manova_term",
-            statistic=float(row["value"]),
-            p_value=p_val,
-            alpha=alpha,
-            significant=sig,
-            statistic_name=statistic,
-            checks=M("Whether {t} changes the outcomes ({ys}) when they are looked at together.",
-                     "Apakah {t} mengubah variabel hasil ({ys}) bila dilihat bersama-sama.", t=nice,
-                     ys=", ".join(ys)),
-            null=M("{t} has no effect on any combination of the outcomes",
-                   "{t} tidak berpengaruh pada kombinasi apa pun dari variabel hasil", t=nice),
-            verdict=(M("{t} makes a clear difference to the outcomes taken together ({nums}).",
-                       "{t} membuat perbedaan jelas pada variabel hasil secara bersama-sama ({nums}).",
-                       t=nice, nums=nums)
-                     if sig else
-                     M("No clear effect of {t} on the outcomes taken together ({nums}).",
-                       "Tidak ada efek jelas {t} pada variabel hasil secara bersama-sama ({nums}).",
-                       t=nice, nums=nums)),
-            meaning=(M("At least one outcome, or a combination of them, differs. The four statistics usually "
-                       "agree; when they do not, trust Pillai's trace.",
-                       "Setidaknya satu variabel hasil, atau kombinasinya, berbeda. Keempat statistik biasanya "
-                       "sejalan; jika tidak, percayai Pillai's trace.")
-                     if sig else
-                     M("The groups look alike on the outcomes together.",
-                       "Kelompok tampak serupa pada variabel hasil secara bersama-sama.")),
-            next_step=(M("Follow up with a univariate ANOVA for each outcome (pm.anova) and adjust for several "
-                         "tests, or with discriminant analysis to see which combination separates the groups.",
-                         "Lanjutkan dengan ANOVA univariat untuk tiap variabel hasil (pm.anova) dan sesuaikan "
-                         "untuk banyak uji, atau analisis diskriminan untuk melihat kombinasi yang memisahkan "
-                         "kelompok.")
-                       if sig else M("Report Pillai's trace with F, df and p.",
-                                     "Laporkan Pillai's trace beserta F, df dan p.")),
-            effect=EffectSize("partial eta squared (Pillai)", peta, None, 0.95, size_word(peta, fx.ETA_CUTS),
-                              name_id="eta kuadrat parsial (Pillai)"),
-            table=tab,
-            details={"term": t.name, "eigenvalues": eig.tolist(), "df_error": v},
-        ))
+        nums = M(
+            "{st} = {val}, approx. F({d1}, {d2}) = {f}, {p}",
+            "{st} = {val}, F perkiraan({d1}, {d2}) = {f}, {p}",
+            st=statistic,
+            val=num(row["value"]),
+            d1=num(row["df1"], 0),
+            d2=num(row["df2"], 2),
+            f=num(row["F"]),
+            p=pp(p_val),
+        )
+        results.append(
+            make(
+                test=f"MANOVA effect: {nice}",
+                test_id=f"Efek MANOVA: {nice}",
+                key="manova_term",
+                statistic=float(row["value"]),
+                p_value=p_val,
+                alpha=alpha,
+                significant=sig,
+                statistic_name=statistic,
+                checks=M(
+                    "Whether {t} changes the outcomes ({ys}) when they are looked at together.",
+                    "Apakah {t} mengubah variabel hasil ({ys}) bila dilihat bersama-sama.",
+                    t=nice,
+                    ys=", ".join(ys),
+                ),
+                null=M(
+                    "{t} has no effect on any combination of the outcomes",
+                    "{t} tidak berpengaruh pada kombinasi apa pun dari variabel hasil",
+                    t=nice,
+                ),
+                verdict=(
+                    M(
+                        "{t} makes a clear difference to the outcomes taken together ({nums}).",
+                        "{t} membuat perbedaan jelas pada variabel hasil secara bersama-sama ({nums}).",
+                        t=nice,
+                        nums=nums,
+                    )
+                    if sig
+                    else M(
+                        "No clear effect of {t} on the outcomes taken together ({nums}).",
+                        "Tidak ada efek jelas {t} pada variabel hasil secara bersama-sama ({nums}).",
+                        t=nice,
+                        nums=nums,
+                    )
+                ),
+                meaning=(
+                    M(
+                        "At least one outcome, or a combination of them, differs. The four statistics usually "
+                        "agree; when they do not, trust Pillai's trace.",
+                        "Setidaknya satu variabel hasil, atau kombinasinya, berbeda. Keempat statistik biasanya "
+                        "sejalan; jika tidak, percayai Pillai's trace.",
+                    )
+                    if sig
+                    else M(
+                        "The groups look alike on the outcomes together.",
+                        "Kelompok tampak serupa pada variabel hasil secara bersama-sama.",
+                    )
+                ),
+                next_step=(
+                    M(
+                        "Follow up with a univariate ANOVA for each outcome (pm.anova) and adjust for several "
+                        "tests, or with discriminant analysis to see which combination separates the groups.",
+                        "Lanjutkan dengan ANOVA univariat untuk tiap variabel hasil (pm.anova) dan sesuaikan "
+                        "untuk banyak uji, atau analisis diskriminan untuk melihat kombinasi yang memisahkan "
+                        "kelompok.",
+                    )
+                    if sig
+                    else M(
+                        "Report Pillai's trace with F, df and p.",
+                        "Laporkan Pillai's trace beserta F, df dan p.",
+                    )
+                ),
+                effect=EffectSize(
+                    "partial eta squared (Pillai)",
+                    peta,
+                    None,
+                    0.95,
+                    size_word(peta, fx.ETA_CUTS),
+                    name_id="eta kuadrat parsial (Pillai)",
+                ),
+                table=tab,
+                details={"term": t.name, "eigenvalues": eig.tolist(), "df_error": v},
+            )
+        )
     return Report(title=f"MANOVA (Type {typ})", results=results)
 
 
@@ -947,8 +1189,14 @@ def box_m(data: pd.DataFrame, outcomes, group: str, alpha: float = 0.001) -> Tes
     dfc = p * (p + 1) * (g - 1) / 2
     pv = float(stats.chi2.sf(chi, dfc))
     bad = bool(pv < alpha)
-    nums = M("M = {m}, chi-squared({df}) = {c}, {p}", "M = {m}, chi-kuadrat({df}) = {c}, {p}",
-             m=num(m_stat), df=num(dfc, 0), c=num(chi), p=pp(pv))
+    nums = M(
+        "M = {m}, chi-squared({df}) = {c}, {p}",
+        "M = {m}, chi-kuadrat({df}) = {c}, {p}",
+        m=num(m_stat),
+        df=num(dfc, 0),
+        c=num(chi),
+        p=pp(pv),
+    )
     return make(
         test="Box's M test (equal covariance matrices)",
         test_id="Uji Box's M (kesamaan matriks kovarians)",
@@ -960,22 +1208,48 @@ def box_m(data: pd.DataFrame, outcomes, group: str, alpha: float = 0.001) -> Tes
         statistic_name="chi-squared",
         statistic_name_id="chi-kuadrat",
         kind="assumption",
-        checks=M("Whether the outcomes vary and move together in the same way in every group.",
-                 "Apakah variabel hasil bervariasi dan bergerak bersama dengan cara yang sama di setiap kelompok."),
-        null=M("all groups have the same covariance matrix", "semua kelompok memiliki matriks kovarians yang sama"),
-        verdict=(M("The groups' covariance matrices differ ({nums}, below {a}).",
-                   "Matriks kovarians kelompok berbeda ({nums}, di bawah {a}).", nums=nums, a=f"{alpha:g}")
-                 if bad else
-                 M("No clear sign that the covariance matrices differ ({nums}).",
-                   "Tidak ada tanda jelas bahwa matriks kovarians berbeda ({nums}).", nums=nums)),
-        meaning=(M("With unequal group sizes this can make Wilks' lambda unreliable; Pillai's trace holds up best.",
-                   "Dengan ukuran kelompok yang tidak sama, hal ini bisa membuat Wilks' lambda kurang andal; "
-                   "Pillai's trace paling tahan.")
-                 if bad else M("The MANOVA assumption of equal covariances looks fine.",
-                               "Asumsi MANOVA tentang kesamaan kovarians tampak terpenuhi.")),
-        next_step=(M("Read Pillai's trace (the default here). If group sizes are equal, MANOVA is robust to this.",
-                     "Baca Pillai's trace (bawaan di sini). Jika ukuran kelompok sama, MANOVA tahan terhadap ini.")
-                   if bad else M("No change needed.", "Tidak perlu perubahan.")),
+        checks=M(
+            "Whether the outcomes vary and move together in the same way in every group.",
+            "Apakah variabel hasil bervariasi dan bergerak bersama dengan cara yang sama di setiap kelompok.",
+        ),
+        null=M(
+            "all groups have the same covariance matrix",
+            "semua kelompok memiliki matriks kovarians yang sama",
+        ),
+        verdict=(
+            M(
+                "The groups' covariance matrices differ ({nums}, below {a}).",
+                "Matriks kovarians kelompok berbeda ({nums}, di bawah {a}).",
+                nums=nums,
+                a=f"{alpha:g}",
+            )
+            if bad
+            else M(
+                "No clear sign that the covariance matrices differ ({nums}).",
+                "Tidak ada tanda jelas bahwa matriks kovarians berbeda ({nums}).",
+                nums=nums,
+            )
+        ),
+        meaning=(
+            M(
+                "With unequal group sizes this can make Wilks' lambda unreliable; Pillai's trace holds up best.",
+                "Dengan ukuran kelompok yang tidak sama, hal ini bisa membuat Wilks' lambda kurang andal; "
+                "Pillai's trace paling tahan.",
+            )
+            if bad
+            else M(
+                "The MANOVA assumption of equal covariances looks fine.",
+                "Asumsi MANOVA tentang kesamaan kovarians tampak terpenuhi.",
+            )
+        ),
+        next_step=(
+            M(
+                "Read Pillai's trace (the default here). If group sizes are equal, MANOVA is robust to this.",
+                "Baca Pillai's trace (bawaan di sini). Jika ukuran kelompok sama, MANOVA tahan terhadap ini.",
+            )
+            if bad
+            else M("No change needed.", "Tidak perlu perubahan.")
+        ),
         details={"M": m_stat, "df": dfc, "groups": g},
     )
 
@@ -1002,11 +1276,27 @@ def levene(*groups, data=None, y=None, group=None, center: str = "median", alpha
     res = stats.levene(*samples, center=center, proportiontocut=0.1)
     k, N = len(samples), sum(s.size for s in samples)
     return _spread_result(
-        "Levene's test (equal spreads)" if center == "mean" else
-        ("Brown-Forsythe test (equal spreads)" if center == "median" else "Levene's test, trimmed (equal spreads)"),
-        "Uji Levene (kesamaan sebaran)" if center == "mean" else
-        ("Uji Brown-Forsythe (kesamaan sebaran)" if center == "median" else "Uji Levene terpangkas (kesamaan sebaran)"),
-        "levene", float(res.statistic), float(res.pvalue), alpha, f"F({k - 1}, {N - k})", names, samples,
+        "Levene's test (equal spreads)"
+        if center == "mean"
+        else (
+            "Brown-Forsythe test (equal spreads)"
+            if center == "median"
+            else "Levene's test, trimmed (equal spreads)"
+        ),
+        "Uji Levene (kesamaan sebaran)"
+        if center == "mean"
+        else (
+            "Uji Brown-Forsythe (kesamaan sebaran)"
+            if center == "median"
+            else "Uji Levene terpangkas (kesamaan sebaran)"
+        ),
+        "levene",
+        float(res.statistic),
+        float(res.pvalue),
+        alpha,
+        f"F({k - 1}, {N - k})",
+        names,
+        samples,
     )
 
 
@@ -1019,40 +1309,82 @@ def bartlett(*groups, data=None, y=None, group=None, alpha: float = 0.05) -> Tes
     if len(samples) < 2:
         raise ValueError("Bartlett's test needs at least 2 groups.")
     res = stats.bartlett(*samples)
-    return _spread_result("Bartlett's test (equal variances)", "Uji Bartlett (kesamaan varians)", "bartlett",
-                          float(res.statistic), float(res.pvalue), alpha, f"K-squared({len(samples) - 1})",
-                          names, samples)
+    return _spread_result(
+        "Bartlett's test (equal variances)",
+        "Uji Bartlett (kesamaan varians)",
+        "bartlett",
+        float(res.statistic),
+        float(res.pvalue),
+        alpha,
+        f"K-squared({len(samples) - 1})",
+        names,
+        samples,
+    )
 
 
 def _spread_result(test, test_id, key, stat, p, alpha, label, names, samples) -> TestResult:
     bad = bool(p < alpha)
     sds = [float(np.std(s, ddof=1)) for s in samples]
     ratio = max(sds) / min(sds) if min(sds) > 0 else float("inf")
-    nums = M("{lab} = {s}, {p}; largest SD is {r} times the smallest",
-             "{lab} = {s}, {p}; SD terbesar {r} kali SD terkecil", lab=label, s=num(stat), p=pp(p), r=num(ratio, 2))
+    nums = M(
+        "{lab} = {s}, {p}; largest SD is {r} times the smallest",
+        "{lab} = {s}, {p}; SD terbesar {r} kali SD terkecil",
+        lab=label,
+        s=num(stat),
+        p=pp(p),
+        r=num(ratio, 2),
+    )
     return make(
-        test=test, test_id=test_id, key=key, statistic=stat, p_value=p, alpha=alpha, significant=bad,
-        kind="assumption", statistic_name=label.split("(")[0],
-        checks=M("Whether the groups have the same spread, which the classic t-test and ANOVA assume.",
-                 "Apakah kelompok memiliki sebaran yang sama, yang diasumsikan uji t klasik dan ANOVA."),
+        test=test,
+        test_id=test_id,
+        key=key,
+        statistic=stat,
+        p_value=p,
+        alpha=alpha,
+        significant=bad,
+        kind="assumption",
+        statistic_name=label.split("(")[0],
+        checks=M(
+            "Whether the groups have the same spread, which the classic t-test and ANOVA assume.",
+            "Apakah kelompok memiliki sebaran yang sama, yang diasumsikan uji t klasik dan ANOVA.",
+        ),
         null=M("all groups have the same spread", "semua kelompok memiliki sebaran yang sama"),
-        verdict=(M("The spreads differ ({nums}).", "Sebaran berbeda ({nums}).", nums=nums) if bad else
-                 M("No clear sign that the spreads differ ({nums}).",
-                   "Tidak ada tanda jelas bahwa sebaran berbeda ({nums}).", nums=nums)),
-        meaning=(M("The classic t-test and ANOVA can give wrong p-values here, especially when group sizes differ.",
-                   "Uji t klasik dan ANOVA bisa memberi p-value yang keliru di sini, terutama bila ukuran kelompok "
-                   "berbeda.")
-                 if bad else
-                 M("Equal spreads look reasonable. A large sample can flag tiny differences, and a small one can miss "
-                   "big ones, so the SD ratio is worth a look too.",
-                   "Sebaran yang sama tampak wajar. Sampel besar bisa menandai selisih kecil dan sampel kecil bisa "
-                   "melewatkan selisih besar, jadi rasio SD juga layak dilihat.")),
-        next_step=(M("Use Welch's versions: pm.ttest(a, b) (Welch by default) or pm.anova_oneway(..., "
-                     "method='welch'), with Games-Howell post-hoc tests.",
-                     "Pakai versi Welch: pm.ttest(a, b) (Welch secara bawaan) atau pm.anova_oneway(..., "
-                     "method='welch'), dengan uji post-hoc Games-Howell.")
-                   if bad else M("No change needed. Welch's versions are still a safe default.",
-                                 "Tidak perlu perubahan. Versi Welch tetap pilihan bawaan yang aman.")),
+        verdict=(
+            M("The spreads differ ({nums}).", "Sebaran berbeda ({nums}).", nums=nums)
+            if bad
+            else M(
+                "No clear sign that the spreads differ ({nums}).",
+                "Tidak ada tanda jelas bahwa sebaran berbeda ({nums}).",
+                nums=nums,
+            )
+        ),
+        meaning=(
+            M(
+                "The classic t-test and ANOVA can give wrong p-values here, especially when group sizes differ.",
+                "Uji t klasik dan ANOVA bisa memberi p-value yang keliru di sini, terutama bila ukuran kelompok "
+                "berbeda.",
+            )
+            if bad
+            else M(
+                "Equal spreads look reasonable. A large sample can flag tiny differences, and a small one can miss "
+                "big ones, so the SD ratio is worth a look too.",
+                "Sebaran yang sama tampak wajar. Sampel besar bisa menandai selisih kecil dan sampel kecil bisa "
+                "melewatkan selisih besar, jadi rasio SD juga layak dilihat.",
+            )
+        ),
+        next_step=(
+            M(
+                "Use Welch's versions: pm.ttest(a, b) (Welch by default) or pm.anova_oneway(..., "
+                "method='welch'), with Games-Howell post-hoc tests.",
+                "Pakai versi Welch: pm.ttest(a, b) (Welch secara bawaan) atau pm.anova_oneway(..., "
+                "method='welch'), dengan uji post-hoc Games-Howell.",
+            )
+            if bad
+            else M(
+                "No change needed. Welch's versions are still a safe default.",
+                "Tidak perlu perubahan. Versi Welch tetap pilihan bawaan yang aman.",
+            )
+        ),
         details={"sds": sds, "sd_ratio": ratio, "groups": names},
     )
 
@@ -1066,10 +1398,13 @@ def group_assumptions(*groups, data=None, y=None, group=None, alpha: float = 0.0
     """
     alpha = check_alpha(alpha)
     if len(groups) == 1 and not isinstance(groups[0], (dict, pd.DataFrame)) and data is None:
-        names, samples = ["values"], [np.asarray(groups[0], dtype=float)[np.isfinite(np.asarray(groups[0], dtype=float))]]
+        names, samples = (
+            ["values"],
+            [np.asarray(groups[0], dtype=float)[np.isfinite(np.asarray(groups[0], dtype=float))]],
+        )
     else:
         names, samples = samples_from(groups, data, y, group, minimum=3)
-    results = []
+    results: list[Result] = []
     for nm, s in zip(names, samples, strict=True):
         if s.size < 3:
             continue
@@ -1078,32 +1413,71 @@ def group_assumptions(*groups, data=None, y=None, group=None, alpha: float = 0.0
         q1, q3 = np.percentile(s, [25, 75])
         iqr = q3 - q1
         n_out = int(((s < q1 - 1.5 * iqr) | (s > q3 + 1.5 * iqr)).sum())
-        nums = M("W = {w}, {p}, n = {n}, {o} outlier(s)", "W = {w}, {p}, n = {n}, {o} pencilan",
-                 w=num(sw.statistic), p=pp(sw.pvalue), n=s.size, o=n_out)
-        results.append(make(
-            test=f"Shapiro-Wilk test in {nm} (shape)", test_id=f"Uji Shapiro-Wilk pada {nm} (bentuk)",
-            key="group_shape", statistic=float(sw.statistic), p_value=float(sw.pvalue), alpha=alpha,
-            significant=bad, kind="assumption", statistic_name="W",
-            checks=M("Whether the values in {g} follow a bell shape.", "Apakah nilai pada {g} mengikuti bentuk lonceng.",
-                     g=nm),
-            null=M("the values follow a bell shape", "nilai mengikuti bentuk lonceng"),
-            verdict=(M("{g} is not bell-shaped ({nums}).", "{g} tidak berbentuk lonceng ({nums}).", g=nm, nums=nums)
-                     if bad else
-                     M("No clear departure from a bell shape in {g} ({nums}).",
-                       "Tidak ada penyimpangan jelas dari bentuk lonceng pada {g} ({nums}).", g=nm, nums=nums)),
-            meaning=(M("With fewer than about 30 values per group, t-tests and ANOVA can be off. With more, they are "
-                       "usually fine because averages become bell-shaped.",
-                       "Dengan kurang dari sekitar 30 nilai per kelompok, uji t dan ANOVA bisa meleset. Dengan lebih "
-                       "banyak, biasanya aman karena rata-rata menjadi berbentuk lonceng.")
-                     if bad else M("Shape looks fine for tests on averages.",
-                                   "Bentuk tampak layak untuk uji rata-rata.")),
-            next_step=(M("With a small group, confirm with the rank-based test (pm.which_test() suggests one). "
-                         "Look at outliers before deciding.",
-                         "Dengan kelompok kecil, pastikan dengan uji berbasis peringkat (pm.which_test() "
-                         "menyarankannya). Lihat pencilan sebelum memutuskan.")
-                       if bad else M("No change needed.", "Tidak perlu perubahan.")),
-            details={"outliers": n_out, "n": int(s.size)},
-        ))
+        nums = M(
+            "W = {w}, {p}, n = {n}, {o} outlier(s)",
+            "W = {w}, {p}, n = {n}, {o} pencilan",
+            w=num(sw.statistic),
+            p=pp(sw.pvalue),
+            n=s.size,
+            o=n_out,
+        )
+        results.append(
+            make(
+                test=f"Shapiro-Wilk test in {nm} (shape)",
+                test_id=f"Uji Shapiro-Wilk pada {nm} (bentuk)",
+                key="group_shape",
+                statistic=float(sw.statistic),
+                p_value=float(sw.pvalue),
+                alpha=alpha,
+                significant=bad,
+                kind="assumption",
+                statistic_name="W",
+                checks=M(
+                    "Whether the values in {g} follow a bell shape.",
+                    "Apakah nilai pada {g} mengikuti bentuk lonceng.",
+                    g=nm,
+                ),
+                null=M("the values follow a bell shape", "nilai mengikuti bentuk lonceng"),
+                verdict=(
+                    M(
+                        "{g} is not bell-shaped ({nums}).",
+                        "{g} tidak berbentuk lonceng ({nums}).",
+                        g=nm,
+                        nums=nums,
+                    )
+                    if bad
+                    else M(
+                        "No clear departure from a bell shape in {g} ({nums}).",
+                        "Tidak ada penyimpangan jelas dari bentuk lonceng pada {g} ({nums}).",
+                        g=nm,
+                        nums=nums,
+                    )
+                ),
+                meaning=(
+                    M(
+                        "With fewer than about 30 values per group, t-tests and ANOVA can be off. With more, they are "
+                        "usually fine because averages become bell-shaped.",
+                        "Dengan kurang dari sekitar 30 nilai per kelompok, uji t dan ANOVA bisa meleset. Dengan lebih "
+                        "banyak, biasanya aman karena rata-rata menjadi berbentuk lonceng.",
+                    )
+                    if bad
+                    else M(
+                        "Shape looks fine for tests on averages.", "Bentuk tampak layak untuk uji rata-rata."
+                    )
+                ),
+                next_step=(
+                    M(
+                        "With a small group, confirm with the rank-based test (pm.which_test() suggests one). "
+                        "Look at outliers before deciding.",
+                        "Dengan kelompok kecil, pastikan dengan uji berbasis peringkat (pm.which_test() "
+                        "menyarankannya). Lihat pencilan sebelum memutuskan.",
+                    )
+                    if bad
+                    else M("No change needed.", "Tidak perlu perubahan.")
+                ),
+                details={"outliers": n_out, "n": int(s.size)},
+            )
+        )
     if len(samples) >= 2:
         results.append(levene(*samples, center="median", alpha=alpha))
         results[-1].details["groups"] = names

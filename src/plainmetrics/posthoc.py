@@ -25,15 +25,22 @@ from scipy import integrate, stats
 
 from ._compat import check_alpha
 from ._groupdata import blocks_from, check_alternative, check_conf, samples_from
-from ._twolang import M, TestResult, make, num
+from ._twolang import M, TestResult, make
 
 # ---------------------------------------------------------------------------------------------
 # p-value adjustment
 # ---------------------------------------------------------------------------------------------
 
 P_ADJUST = ("none", "bonferroni", "sidak", "holm", "holm-sidak", "hochberg", "hommel", "BH", "BY")
-_ALIASES = {"fdr": "BH", "bh": "BH", "by": "BY", "fdr_bh": "BH", "fdr_by": "BY", "benjamini-hochberg": "BH",
-            "benjamini-yekutieli": "BY"}
+_ALIASES = {
+    "fdr": "BH",
+    "bh": "BH",
+    "by": "BY",
+    "fdr_bh": "BH",
+    "fdr_by": "BY",
+    "benjamini-hochberg": "BH",
+    "benjamini-yekutieli": "BY",
+}
 
 
 def p_adjust(p, method: str = "holm") -> np.ndarray:
@@ -139,9 +146,28 @@ def smm_quantile(prob: float, m: int, df: float) -> float:
 # Parametric post-hoc tests for separate groups
 # ---------------------------------------------------------------------------------------------
 
-PARAMETRIC = ("tukey", "lsd", "bonferroni", "sidak", "holm", "hochberg", "hommel", "BH", "BY", "scheffe", "snk",
-              "duncan", "regwq", "games-howell", "tamhane", "dunnett-t3", "gt2", "gabriel", "dunnett",
-              "welch-t")
+PARAMETRIC = (
+    "tukey",
+    "lsd",
+    "bonferroni",
+    "sidak",
+    "holm",
+    "hochberg",
+    "hommel",
+    "BH",
+    "BY",
+    "scheffe",
+    "snk",
+    "duncan",
+    "regwq",
+    "games-howell",
+    "tamhane",
+    "dunnett-t3",
+    "gt2",
+    "gabriel",
+    "dunnett",
+    "welch-t",
+)
 NONPARAMETRIC = ("dunn", "conover", "nemenyi", "dscf", "mann-whitney", "van-der-waerden", "dunn-control")
 _NAMES = {
     "tukey": ("Tukey HSD (Tukey-Kramer)", "Tukey HSD (Tukey-Kramer)"),
@@ -240,18 +266,23 @@ def _parametric(names, samples, method, alpha, conf, control, alternative, p_adj
         sw = _stepwise(means, se_fn, pairs, dfe, k, method, alpha)
     if method == "dunnett":
         try:
-            dres = stats.dunnett(*[samples[j] for j in range(k) if j != control], control=samples[control],
-                                 alternative=alternative, rng=np.random.default_rng(0))
+            dres = stats.dunnett(
+                *[samples[j] for j in range(k) if j != control],
+                control=samples[control],
+                alternative=alternative,
+                rng=np.random.default_rng(0),
+            )
         except AttributeError as err:  # pragma: no cover - old scipy
             raise ValueError("Dunnett's test needs scipy 1.11 or newer.") from err
         dci = dres.confidence_interval(conf)
     raw_p = []
-    for idx, (i, j) in enumerate(pairs):
+    for _idx, (i, j) in enumerate(pairs):
         diff = means[i] - means[j]
         se = math.sqrt(mse * (1 / n[i] + 1 / n[j]))
         welch_se = math.sqrt(var[i] / n[i] + var[j] / n[j])
         welch_df = (var[i] / n[i] + var[j] / n[j]) ** 2 / (
-            (var[i] / n[i]) ** 2 / (n[i] - 1) + (var[j] / n[j]) ** 2 / (n[j] - 1))
+            (var[i] / n[i]) ** 2 / (n[i] - 1) + (var[j] / n[j]) ** 2 / (n[j] - 1)
+        )
         lo = hi = float("nan")
         if method == "tukey":
             stat = abs(diff) / se * math.sqrt(2)
@@ -324,9 +355,18 @@ def _parametric(names, samples, method, alpha, conf, control, alternative, p_adj
         else:  # pragma: no cover - guarded by caller
             raise ValueError(method)
         raw_p.append(p)
-        rows.append({"group1": names[i], "group2": names[j], "difference": diff, "statistic": stat,
-                     "p_adj": min(1.0, p), "ci_low": lo, "ci_high": hi,
-                     "cohens_d": _cohen_d_pair(samples[i], samples[j])})
+        rows.append(
+            {
+                "group1": names[i],
+                "group2": names[j],
+                "difference": diff,
+                "statistic": stat,
+                "p_adj": min(1.0, p),
+                "ci_low": lo,
+                "ci_high": hi,
+                "cohens_d": _cohen_d_pair(samples[i], samples[j]),
+            }
+        )
     table = pd.DataFrame(rows)
     if method in ("bonferroni", "sidak", "holm", "hochberg", "hommel", "BH", "BY"):
         table.insert(4, "p_raw", raw_p)
@@ -349,20 +389,21 @@ def _nonparametric(names, samples, method, control, p_adjust_method, alternative
     ranks = stats.rankdata(pooled)
     n = np.array([s.size for s in samples], dtype=float)
     idx = np.cumsum([0, *n.astype(int)])
-    rbar = np.array([ranks[idx[g]:idx[g + 1]].mean() for g in range(k)])
+    rbar = np.array([ranks[idx[g] : idx[g + 1]].mean() for g in range(k)])
     _, t = np.unique(pooled, return_counts=True)
     tie = (t**3 - t).sum()
     pairs = _pairs(k, control)
     rows, raw = [], []
     stat_name = "z"
     if method in ("dunn", "dunn-control"):
-        s2 = (N * (N + 1) / 12 - tie / (12 * (N - 1)))
+        s2 = N * (N + 1) / 12 - tie / (12 * (N - 1))
         for i, j in pairs:
             z = (rbar[i] - rbar[j]) / math.sqrt(s2 * (1 / n[i] + 1 / n[j]))
             p = 2 * stats.norm.sf(abs(z))
             raw.append(p)
-            rows.append({"group1": names[i], "group2": names[j], "mean_rank_diff": rbar[i] - rbar[j],
-                         "statistic": z})
+            rows.append(
+                {"group1": names[i], "group2": names[j], "mean_rank_diff": rbar[i] - rbar[j], "statistic": z}
+            )
     elif method == "conover":
         h = stats.kruskal(*samples).statistic
         s2 = (1 / (N - 1)) * ((ranks**2).sum() - N * (N + 1) ** 2 / 4)
@@ -371,16 +412,18 @@ def _nonparametric(names, samples, method, control, p_adjust_method, alternative
             tt = (rbar[i] - rbar[j]) / math.sqrt(s2 * (N - 1 - h) / (N - k) * (1 / n[i] + 1 / n[j]))
             p = 2 * stats.t.sf(abs(tt), dfe)
             raw.append(p)
-            rows.append({"group1": names[i], "group2": names[j], "mean_rank_diff": rbar[i] - rbar[j],
-                         "statistic": tt})
+            rows.append(
+                {"group1": names[i], "group2": names[j], "mean_rank_diff": rbar[i] - rbar[j], "statistic": tt}
+            )
         stat_name = "t"
     elif method == "nemenyi":
         for i, j in pairs:
             q = abs(rbar[i] - rbar[j]) / math.sqrt((N * (N + 1) / 12) * (1 / n[i] + 1 / n[j])) * math.sqrt(2)
             p = float(stats.studentized_range.sf(q, k, np.inf))
             raw.append(p)
-            rows.append({"group1": names[i], "group2": names[j], "mean_rank_diff": rbar[i] - rbar[j],
-                         "statistic": q})
+            rows.append(
+                {"group1": names[i], "group2": names[j], "mean_rank_diff": rbar[i] - rbar[j], "statistic": q}
+            )
         stat_name = "q"
     elif method == "dscf":
         for i, j in pairs:
@@ -395,29 +438,48 @@ def _nonparametric(names, samples, method, control, p_adjust_method, alternative
             q = math.sqrt(2) * (w - u) / math.sqrt(v)
             p = float(stats.studentized_range.sf(abs(q), k, np.inf))
             raw.append(p)
-            rows.append({"group1": names[i], "group2": names[j], "mean_rank_diff": rbar[i] - rbar[j],
-                         "statistic": q})
+            rows.append(
+                {"group1": names[i], "group2": names[j], "mean_rank_diff": rbar[i] - rbar[j], "statistic": q}
+            )
         stat_name = "q"
     elif method == "mann-whitney":
         for i, j in pairs:
-            res = stats.mannwhitneyu(samples[i], samples[j], alternative="two-sided", method="auto"
-                                     if len(np.unique(np.concatenate([samples[i], samples[j]])))
-                                     == samples[i].size + samples[j].size else "asymptotic")
+            res = stats.mannwhitneyu(
+                samples[i],
+                samples[j],
+                alternative="two-sided",
+                method="auto"
+                if len(np.unique(np.concatenate([samples[i], samples[j]])))
+                == samples[i].size + samples[j].size
+                else "asymptotic",
+            )
             raw.append(float(res.pvalue))
-            rows.append({"group1": names[i], "group2": names[j], "mean_rank_diff": rbar[i] - rbar[j],
-                         "statistic": float(res.statistic)})
+            rows.append(
+                {
+                    "group1": names[i],
+                    "group2": names[j],
+                    "mean_rank_diff": rbar[i] - rbar[j],
+                    "statistic": float(res.statistic),
+                }
+            )
         stat_name = "W"
     elif method == "van-der-waerden":
         a = stats.norm.ppf(ranks / (N + 1))
-        abar = np.array([a[idx[g]:idx[g + 1]].mean() for g in range(k)])
+        abar = np.array([a[idx[g] : idx[g + 1]].mean() for g in range(k)])
         s2 = (a**2).sum() / (N - 1)
         t1 = sum(n[g] * abar[g] ** 2 for g in range(k)) / s2
         dfe = N - k
         for i, j in pairs:
             tt = (abar[i] - abar[j]) / math.sqrt(s2 * (N - 1 - t1) / (N - k) * (1 / n[i] + 1 / n[j]))
             raw.append(2 * stats.t.sf(abs(tt), dfe))
-            rows.append({"group1": names[i], "group2": names[j], "mean_score_diff": abar[i] - abar[j],
-                         "statistic": tt})
+            rows.append(
+                {
+                    "group1": names[i],
+                    "group2": names[j],
+                    "mean_score_diff": abar[i] - abar[j],
+                    "statistic": tt,
+                }
+            )
         stat_name = "t"
     else:  # pragma: no cover
         raise ValueError(method)
@@ -439,46 +501,90 @@ def _summary_result(table, method, stat_name, names, alpha, conf, design, extra=
     sig_rows = table[table["p_adj"] < alpha]
     sig = len(sig_rows) > 0
     name_en, name_id = _NAMES.get(method, (method, method))
-    if p_adjust_method and method in ("dunn", "conover", "mann-whitney", "van-der-waerden", "dunn-control",
-                                      "welch-t", "paired-t", "wilcoxon", "conover-blocks", "mcnemar", "z-test"):
+    if p_adjust_method and method in (
+        "dunn",
+        "conover",
+        "mann-whitney",
+        "van-der-waerden",
+        "dunn-control",
+        "welch-t",
+        "paired-t",
+        "wilcoxon",
+        "conover-blocks",
+        "mcnemar",
+        "z-test",
+    ):
         name_en = f"{name_en}, {p_adjust_method} adjustment"
         name_id = f"{name_id}, penyesuaian {p_adjust_method}"
     pairs_txt = "; ".join(f"{r.group1} vs {r.group2}" for r in sig_rows.itertuples())
     total = len(table)
     if sig:
-        verdict = M("{s} of {t} pairs differ: {pairs}.", "{s} dari {t} pasangan berbeda: {pairs}.",
-                    s=len(sig_rows), t=total, pairs=pairs_txt)
-        meaning = M("Only the pairs listed show a clear difference once the number of comparisons is allowed for. "
-                    "Pairs not listed may still differ by a small amount the study could not detect.",
-                    "Hanya pasangan yang disebut yang menunjukkan perbedaan jelas setelah jumlah perbandingan "
-                    "diperhitungkan. Pasangan lain mungkin tetap berbeda sedikit yang tidak terdeteksi studi ini.")
+        verdict = M(
+            "{s} of {t} pairs differ: {pairs}.",
+            "{s} dari {t} pasangan berbeda: {pairs}.",
+            s=len(sig_rows),
+            t=total,
+            pairs=pairs_txt,
+        )
+        meaning = M(
+            "Only the pairs listed show a clear difference once the number of comparisons is allowed for. "
+            "Pairs not listed may still differ by a small amount the study could not detect.",
+            "Hanya pasangan yang disebut yang menunjukkan perbedaan jelas setelah jumlah perbandingan "
+            "diperhitungkan. Pasangan lain mungkin tetap berbeda sedikit yang tidak terdeteksi studi ini.",
+        )
     else:
-        verdict = M("No pair differs clearly after allowing for {t} comparisons.",
-                    "Tidak ada pasangan yang berbeda jelas setelah memperhitungkan {t} perbandingan.", t=total)
-        meaning = M("This can happen even after a clear overall test: the overall test pools all groups, while "
-                    "each pair has less information. Report the overall result and the largest difference.",
-                    "Ini bisa terjadi walau uji keseluruhan jelas: uji keseluruhan menggabungkan semua kelompok, "
-                    "sedangkan tiap pasangan memiliki informasi lebih sedikit. Laporkan hasil keseluruhan dan "
-                    "selisih terbesar.")
-    next_step = M("Report the method, the adjusted p-value and the difference with its interval for each pair. "
-                  "pm.which_posthoc() explains when each method fits.",
-                  "Laporkan metode, p-value yang disesuaikan dan selisih beserta selangnya untuk tiap pasangan. "
-                  "pm.which_posthoc() menjelaskan kapan tiap metode cocok.")
+        verdict = M(
+            "No pair differs clearly after allowing for {t} comparisons.",
+            "Tidak ada pasangan yang berbeda jelas setelah memperhitungkan {t} perbandingan.",
+            t=total,
+        )
+        meaning = M(
+            "This can happen even after a clear overall test: the overall test pools all groups, while "
+            "each pair has less information. Report the overall result and the largest difference.",
+            "Ini bisa terjadi walau uji keseluruhan jelas: uji keseluruhan menggabungkan semua kelompok, "
+            "sedangkan tiap pasangan memiliki informasi lebih sedikit. Laporkan hasil keseluruhan dan "
+            "selisih terbesar.",
+        )
+    next_step = M(
+        "Report the method, the adjusted p-value and the difference with its interval for each pair. "
+        "pm.which_posthoc() explains when each method fits.",
+        "Laporkan metode, p-value yang disesuaikan dan selisih beserta selangnya untuk tiap pasangan. "
+        "pm.which_posthoc() menjelaskan kapan tiap metode cocok.",
+    )
     checks = {
-        "groups": M("Which pairs of the {k} groups differ, keeping the chance of any false alarm under control.",
-                    "Pasangan mana dari {k} kelompok yang berbeda, dengan menjaga peluang alarm palsu.", k=len(names)),
-        "blocks": M("Which pairs of the {k} conditions differ for the same cases.",
-                    "Pasangan mana dari {k} kondisi yang berbeda pada kasus yang sama.", k=len(names)),
-        "proportions": M("Which pairs of the {k} groups have different shares.",
-                         "Pasangan mana dari {k} kelompok yang memiliki proporsi berbeda.", k=len(names)),
+        "groups": M(
+            "Which pairs of the {k} groups differ, keeping the chance of any false alarm under control.",
+            "Pasangan mana dari {k} kelompok yang berbeda, dengan menjaga peluang alarm palsu.",
+            k=len(names),
+        ),
+        "blocks": M(
+            "Which pairs of the {k} conditions differ for the same cases.",
+            "Pasangan mana dari {k} kondisi yang berbeda pada kasus yang sama.",
+            k=len(names),
+        ),
+        "proportions": M(
+            "Which pairs of the {k} groups have different shares.",
+            "Pasangan mana dari {k} kelompok yang memiliki proporsi berbeda.",
+            k=len(names),
+        ),
     }[design]
     table = table.copy()
     table["significant"] = table["p_adj"] < alpha
     return make(
-        test=f"Post-hoc: {name_en}", test_id=f"Post-hoc: {name_id}", key="posthoc", statistic=None,
-        p_value=float(table["p_adj"].min()) if len(table) else None, alpha=alpha, significant=sig,
-        statistic_name=stat_name, checks=checks, verdict=verdict, meaning=meaning, next_step=next_step,
-        table=table, details={"method": method, "p_adjust": p_adjust_method, "groups": names, **(extra or {})},
+        test=f"Post-hoc: {name_en}",
+        test_id=f"Post-hoc: {name_id}",
+        key="posthoc",
+        statistic=None,
+        p_value=float(table["p_adj"].min()) if len(table) else None,
+        alpha=alpha,
+        significant=sig,
+        statistic_name=stat_name,
+        checks=checks,
+        verdict=verdict,
+        meaning=meaning,
+        next_step=next_step,
+        table=table,
+        details={"method": method, "p_adjust": p_adjust_method, "groups": names, **(extra or {})},
     )
 
 
@@ -541,9 +647,20 @@ def posthoc(
     """
     alpha, conf = check_alpha(alpha), check_conf(conf_level)
     alt = check_alternative(alternative)
-    method = {"tukey-kramer": "tukey", "hsd": "tukey", "games_howell": "games-howell", "t3": "dunnett-t3",
-              "fdr": "BH", "bh": "BH", "by": "BY", "dwass-steel": "dscf", "steel-dwass": "dscf",
-              "conover-iman": "conover", "wilcoxon": "mann-whitney", "mann_whitney": "mann-whitney"}.get(method, method)
+    method = {
+        "tukey-kramer": "tukey",
+        "hsd": "tukey",
+        "games_howell": "games-howell",
+        "t3": "dunnett-t3",
+        "fdr": "BH",
+        "bh": "BH",
+        "by": "BY",
+        "dwass-steel": "dscf",
+        "steel-dwass": "dscf",
+        "conover-iman": "conover",
+        "wilcoxon": "mann-whitney",
+        "mann_whitney": "mann-whitney",
+    }.get(method, method)
     if method not in PARAMETRIC + NONPARAMETRIC:
         raise ValueError(f"Unknown method {method!r}. Choose one of {PARAMETRIC + NONPARAMETRIC}.")
     names, samples = samples_from(groups, data, y, group, minimum=2)
@@ -563,9 +680,19 @@ def posthoc(
     else:
         table, stat_name = _nonparametric(names, samples, method, ctrl, p_adjust_method, alt)
         extra = {}
-    return _summary_result(table, method, stat_name, names, alpha, conf, "groups", extra,
-                           p_adjust_method if method in ("dunn", "conover", "mann-whitney", "van-der-waerden",
-                                                         "dunn-control", "welch-t") else None)
+    return _summary_result(
+        table,
+        method,
+        stat_name,
+        names,
+        alpha,
+        conf,
+        "groups",
+        extra,
+        p_adjust_method
+        if method in ("dunn", "conover", "mann-whitney", "van-der-waerden", "dunn-control", "welch-t")
+        else None,
+    )
 
 
 def posthoc_blocks(
@@ -635,7 +762,9 @@ def posthoc_blocks(
         for i, j in pairs:
             tt = (rs[i] - rs[j]) / se
             raw.append(float(2 * stats.t.sf(abs(tt), (b - 1) * (k - 1))))
-            rows.append({"group1": conds[i], "group2": conds[j], "rank_sum_diff": rs[i] - rs[j], "statistic": tt})
+            rows.append(
+                {"group1": conds[i], "group2": conds[j], "rank_sum_diff": rs[i] - rs[j], "statistic": tt}
+            )
         stat_name = "t"
     elif method == "quade":
         q = stats.rankdata(mat.max(axis=1) - mat.min(axis=1))
@@ -647,44 +776,80 @@ def posthoc_blocks(
         for i, j in pairs:
             tt = (sj[i] - sj[j]) / se
             raw.append(float(2 * stats.t.sf(abs(tt), (b - 1) * (k - 1))))
-            rows.append({"group1": conds[i], "group2": conds[j], "weighted_rank_diff": sj[i] - sj[j],
-                         "statistic": tt})
+            rows.append(
+                {"group1": conds[i], "group2": conds[j], "weighted_rank_diff": sj[i] - sj[j], "statistic": tt}
+            )
         stat_name = "t"
     elif method == "wilcoxon":
         for i, j in pairs:
             d = mat[:, i] - mat[:, j]
             nz = d[d != 0]
             ex = nz.size < 50 and len(np.unique(np.abs(nz))) == nz.size and nz.size == d.size
-            res = stats.wilcoxon(mat[:, i], mat[:, j], method="exact" if ex else "asymptotic", correction=not ex)
+            res = stats.wilcoxon(
+                mat[:, i], mat[:, j], method="exact" if ex else "asymptotic", correction=not ex
+            )
             raw.append(float(res.pvalue))
-            rows.append({"group1": conds[i], "group2": conds[j], "median_diff": float(np.median(d)),
-                         "statistic": float(res.statistic)})
+            rows.append(
+                {
+                    "group1": conds[i],
+                    "group2": conds[j],
+                    "median_diff": float(np.median(d)),
+                    "statistic": float(res.statistic),
+                }
+            )
         stat_name = "V"
     else:  # paired-t
         for i, j in pairs:
             res = stats.ttest_rel(mat[:, i], mat[:, j])
             raw.append(float(res.pvalue))
-            rows.append({"group1": conds[i], "group2": conds[j], "mean_diff": float(np.mean(mat[:, i] - mat[:, j])),
-                         "statistic": float(res.statistic)})
+            rows.append(
+                {
+                    "group1": conds[i],
+                    "group2": conds[j],
+                    "mean_diff": float(np.mean(mat[:, i] - mat[:, j])),
+                    "statistic": float(res.statistic),
+                }
+            )
         stat_name = "t"
     table = pd.DataFrame(rows)
     table["p_raw"] = raw
     adjusts = method in ("conover", "siegel", "wilcoxon", "quade", "paired-t")
     table["p_adj"] = p_adjust(raw, p_adjust_method) if adjusts else table["p_raw"]
-    label = {"nemenyi": "nemenyi", "conover": "conover-blocks", "siegel": "siegel", "miller": "miller",
-             "wilcoxon": "wilcoxon", "quade": "quade", "paired-t": "paired-t"}[method]
-    _NAMES.update({
-        "conover-blocks": ("Conover test for blocked data", "Uji Conover untuk data blok"),
-        "siegel": ("Siegel-Castellan test for blocked data", "Uji Siegel-Castellan untuk data blok"),
-        "miller": ("Miller's test for blocked data", "Uji Miller untuk data blok"),
-        "wilcoxon": ("Pairwise Wilcoxon signed-rank tests", "Uji peringkat bertanda Wilcoxon berpasangan"),
-        "quade": ("Quade post-hoc test", "Uji post-hoc Quade"),
-        "paired-t": ("Pairwise paired t-tests", "Uji t berpasangan per pasangan"),
-    })
+    label = {
+        "nemenyi": "nemenyi",
+        "conover": "conover-blocks",
+        "siegel": "siegel",
+        "miller": "miller",
+        "wilcoxon": "wilcoxon",
+        "quade": "quade",
+        "paired-t": "paired-t",
+    }[method]
+    _NAMES.update(
+        {
+            "conover-blocks": ("Conover test for blocked data", "Uji Conover untuk data blok"),
+            "siegel": ("Siegel-Castellan test for blocked data", "Uji Siegel-Castellan untuk data blok"),
+            "miller": ("Miller's test for blocked data", "Uji Miller untuk data blok"),
+            "wilcoxon": (
+                "Pairwise Wilcoxon signed-rank tests",
+                "Uji peringkat bertanda Wilcoxon berpasangan",
+            ),
+            "quade": ("Quade post-hoc test", "Uji post-hoc Quade"),
+            "paired-t": ("Pairwise paired t-tests", "Uji t berpasangan per pasangan"),
+        }
+    )
     if method == "nemenyi":
         label = "nemenyi"
-    return _summary_result(table, label, stat_name, conds, alpha, 0.95, "blocks", {"blocks": b},
-                           p_adjust_method if adjusts else None)
+    return _summary_result(
+        table,
+        label,
+        stat_name,
+        conds,
+        alpha,
+        0.95,
+        "blocks",
+        {"blocks": b},
+        p_adjust_method if adjusts else None,
+    )
 
 
 def posthoc_cochran(data, *, p_adjust_method: str = "holm", alpha: float = 0.05) -> TestResult:
@@ -708,18 +873,32 @@ def posthoc_cochran(data, *, p_adjust_method: str = "holm", alpha: float = 0.05)
             stat = (abs(b - c) - 1) ** 2 / (b + c)
             p = float(stats.chi2.sf(stat, 1))
         raw.append(p)
-        rows.append({"group1": names[i], "group2": names[j], "share_diff": x[:, i].mean() - x[:, j].mean(),
-                     "statistic": stat})
+        rows.append(
+            {
+                "group1": names[i],
+                "group2": names[j],
+                "share_diff": x[:, i].mean() - x[:, j].mean(),
+                "statistic": stat,
+            }
+        )
     table = pd.DataFrame(rows)
     table["p_raw"] = raw
     table["p_adj"] = p_adjust(raw, p_adjust_method)
     _NAMES["mcnemar"] = ("Pairwise McNemar tests", "Uji McNemar berpasangan")
-    return _summary_result(table, "mcnemar", "chi-squared", names, alpha, 0.95, "blocks", None, p_adjust_method)
+    return _summary_result(
+        table, "mcnemar", "chi-squared", names, alpha, 0.95, "blocks", None, p_adjust_method
+    )
 
 
 def posthoc_proportions(
-    successes, totals, *, names=None, method: str = "marascuilo", p_adjust_method: str = "holm",
-    correction: bool = True, alpha: float = 0.05,
+    successes,
+    totals,
+    *,
+    names=None,
+    method: str = "marascuilo",
+    p_adjust_method: str = "holm",
+    correction: bool = True,
+    alpha: float = 0.05,
 ) -> TestResult:
     """Which pairs of groups have different shares (after a chi-square test)?
 
@@ -751,8 +930,16 @@ def posthoc_proportions(
             chi = (d / se) ** 2 if se > 0 else float("inf")
             pv = float(stats.chi2.sf(chi, k - 1))
             raw.append(pv)
-            rows.append({"group1": names[i], "group2": names[j], "difference": d, "critical_range": r,
-                         "statistic": chi, "p_adj": pv})
+            rows.append(
+                {
+                    "group1": names[i],
+                    "group2": names[j],
+                    "difference": d,
+                    "critical_range": r,
+                    "statistic": chi,
+                    "p_adj": pv,
+                }
+            )
         table = pd.DataFrame(rows)
         _NAMES["marascuilo"] = ("Marascuilo procedure", "Prosedur Marascuilo")
         return _summary_result(table, "marascuilo", "chi-squared", names, alpha, 0.95, "proportions")
@@ -762,9 +949,13 @@ def posthoc_proportions(
         tab = np.array([[x[i], n[i] - x[i]], [x[j], n[j] - x[j]]])
         chi, pv, _, _ = stats.chi2_contingency(tab, correction=correction)
         raw.append(float(pv))
-        rows.append({"group1": names[i], "group2": names[j], "difference": p[i] - p[j], "statistic": float(chi)})
+        rows.append(
+            {"group1": names[i], "group2": names[j], "difference": p[i] - p[j], "statistic": float(chi)}
+        )
     table = pd.DataFrame(rows)
     table["p_raw"] = raw
     table["p_adj"] = p_adjust(raw, p_adjust_method)
     _NAMES["z-test"] = ("Pairwise tests of two proportions", "Uji dua proporsi berpasangan")
-    return _summary_result(table, "z-test", "chi-squared", names, alpha, 0.95, "proportions", None, p_adjust_method)
+    return _summary_result(
+        table, "z-test", "chi-squared", names, alpha, 0.95, "proportions", None, p_adjust_method
+    )

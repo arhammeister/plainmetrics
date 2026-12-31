@@ -78,7 +78,9 @@ def rank(X: np.ndarray) -> int:
     return int(np.linalg.matrix_rank(X))
 
 
-def hypothesis_sscp(terms: list[Term], Y: np.ndarray, typ: int) -> tuple[dict[str, np.ndarray], np.ndarray, int]:
+def hypothesis_sscp(
+    terms: list[Term], Y: np.ndarray, typ: int
+) -> tuple[dict[str, np.ndarray], np.ndarray, int]:
     """Hypothesis SSCP matrix for every term, the error SSCP, and error df.
 
     Works for one outcome (1 x 1 matrices) or several (MANOVA).

@@ -120,10 +120,7 @@ def f_ncp_ci(f: float, df1: float, df2: float, conf: float) -> tuple[float, floa
         lo = 0.0
     else:
         lo = optimize.brentq(lambda n: fun(n) - (1 - a), 0.0, _upper(fun, 1 - a, f * df1))
-    if fun(0.0) < a:
-        hi = 0.0
-    else:
-        hi = optimize.brentq(lambda n: fun(n) - a, 0.0, _upper(fun, a, f * df1))
+    hi = 0.0 if fun(0.0) < a else optimize.brentq(lambda n: fun(n) - a, 0.0, _upper(fun, a, f * df1))
     return lo, hi
 
 
@@ -155,7 +152,11 @@ def partial_eta_squared(
 def chisq_ncp_ci(chisq: float, df: float, conf: float) -> tuple[float, float]:
     a = (1 - conf) / 2
     fun = lambda ncp: stats.ncx2.cdf(chisq, df, max(ncp, 1e-12)) if ncp > 0 else stats.chi2.cdf(chisq, df)  # noqa: E731
-    lo = 0.0 if fun(0.0) < 1 - a else optimize.brentq(lambda n: fun(n) - (1 - a), 0.0, _upper(fun, 1 - a, chisq))
+    lo = (
+        0.0
+        if fun(0.0) < 1 - a
+        else optimize.brentq(lambda n: fun(n) - (1 - a), 0.0, _upper(fun, 1 - a, chisq))
+    )
     hi = 0.0 if fun(0.0) < a else optimize.brentq(lambda n: fun(n) - a, 0.0, _upper(fun, a, chisq))
     return lo, hi
 

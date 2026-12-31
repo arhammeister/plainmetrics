@@ -190,9 +190,7 @@ class TestResult(Result):
             rows.append(("Checks", self.text("checks", language)))
         rows.append(("Numbers", self.numbers_line(language)))
         if self.effects and level != "researcher":
-            rows.append(
-                (lab("Effect size", language), "; ".join(e.render(language) for e in self.effects))
-            )
+            rows.append((lab("Effect size", language), "; ".join(e.render(language) for e in self.effects)))
         rows.append(("Verdict", self.text("verdict", language)))
         if level == "student":
             hint = self._how_to_read(language)

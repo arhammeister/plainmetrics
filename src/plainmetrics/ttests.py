@@ -25,9 +25,7 @@ _SIDE = {
 
 def _ci_text(lo: float, hi: float, conf: float) -> M:
     c = int(round(conf * 100))
-    return M(
-        "{c}% CI {lo} to {hi}", "SK {c}% {lo} sampai {hi}", c=c, lo=num(lo), hi=num(hi)
-    )
+    return M("{c}% CI {lo} to {hi}", "SK {c}% {lo} sampai {hi}", c=c, lo=num(lo), hi=num(hi))
 
 
 def _sig_meaning(size_en: str, size_id: str, effect_name: str, d: float) -> M:
@@ -64,7 +62,7 @@ def _next(sig: bool, check_call: str) -> M:
         )
     return M(
         "Report the difference with its confidence interval. If a difference of practical size is still "
-        "inside the interval, the study may be too small: pm.power_ttest() shows the sample you would need. "
+        "inside the interval, the study may be too small; a power analysis shows the sample you would need. "
         "Check the assumptions with {call}.",
         "Laporkan selisih beserta selang kepercayaannya. Jika selisih yang berarti secara praktis masih ada "
         "di dalam selang, studi mungkin terlalu kecil. Periksa asumsi dengan {call}.",
@@ -456,7 +454,9 @@ def ttest(
             conf_level=conf_level,
         )
     if x is None:
-        raise ValueError("Give the values: ttest(x, mu=...), ttest(a, b) or ttest(before, after, paired=True).")
+        raise ValueError(
+            "Give the values: ttest(x, mu=...), ttest(a, b) or ttest(before, after, paired=True)."
+        )
     if y is None:
         return one_sample_ttest(
             x, 0.0 if mu is None else mu, alternative=alternative, alpha=alpha, conf_level=conf_level

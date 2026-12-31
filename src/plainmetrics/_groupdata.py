@@ -105,7 +105,9 @@ def paired_from(
     if isinstance(data, pd.DataFrame) or isinstance(x, pd.DataFrame):
         df = data if isinstance(data, pd.DataFrame) else x
         if before is None or after is None:
-            raise ValueError("With a DataFrame, name the two columns, for example before='pre', after='post'.")
+            raise ValueError(
+                "With a DataFrame, name the two columns, for example before='pre', after='post'."
+            )
         x, y = df[before], df[after]
         names = [str(before), str(after)]
     else:
@@ -161,10 +163,7 @@ def blocks_from(
         wide = pd.DataFrame(np.asarray(data, dtype=float))
         wide.columns = [f"condition {i + 1}" for i in range(wide.shape[1])]
     wide = wide.apply(pd.to_numeric, errors="coerce")
-    if not allow_missing:
-        wide = wide.dropna()
-    else:
-        wide = wide.dropna(how="all")
+    wide = wide.dropna() if not allow_missing else wide.dropna(how="all")
     if wide.shape[1] < 2:
         raise ValueError("Repeated or blocked data need at least 2 conditions (columns).")
     if wide.shape[0] < minimum_blocks:

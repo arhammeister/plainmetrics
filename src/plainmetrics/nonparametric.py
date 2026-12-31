@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 from functools import lru_cache
 from itertools import combinations, permutations
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -30,73 +31,117 @@ from ._groupdata import (
     paired_from,
     samples_from,
 )
-from ._twolang import M, EffectSize, TestResult, make, num, pp, size_word
+from ._twolang import EffectSize, M, TestResult, make, num, pp, size_word
 
 # ---------------------------------------------------------------------------------------------
 # Shared wording, by the kind of question a test answers
 # ---------------------------------------------------------------------------------------------
 
 _SIG = {
-    "location": ("The groups differ in their typical values ({nums}).",
-                 "Kelompok berbeda dalam nilai khasnya ({nums})."),
-    "location2": ("{a} tends to have {dir} values than {b} ({nums}).",
-                  "{a} cenderung memiliki nilai yang {dir_id} daripada {b} ({nums})."),
-    "paired": ("The two measurements differ for the same cases: values tend to be {dir} in {a} ({nums}).",
-               "Kedua pengukuran berbeda pada kasus yang sama: nilai cenderung {dir_id} pada {a} ({nums})."),
+    "location": (
+        "The groups differ in their typical values ({nums}).",
+        "Kelompok berbeda dalam nilai khasnya ({nums}).",
+    ),
+    "location2": (
+        "{a} tends to have {dir} values than {b} ({nums}).",
+        "{a} cenderung memiliki nilai yang {dir_id} daripada {b} ({nums}).",
+    ),
+    "paired": (
+        "The two measurements differ for the same cases: values tend to be {dir} in {a} ({nums}).",
+        "Kedua pengukuran berbeda pada kasus yang sama: nilai cenderung {dir_id} pada {a} ({nums}).",
+    ),
     "one": ("The typical value differs from {mu} ({nums}).", "Nilai khas berbeda dari {mu} ({nums})."),
     "scale": ("The groups differ in spread ({nums}).", "Kelompok berbeda dalam sebarannya ({nums})."),
     "dist2": ("The distributions differ ({nums}).", "Distribusinya berbeda ({nums})."),
-    "dist1": ("The data do not follow the {dist} distribution ({nums}).",
-              "Data tidak mengikuti distribusi {dist} ({nums})."),
-    "trend": ("The values change steadily across the ordered groups ({nums}).",
-              "Nilai berubah secara teratur di sepanjang kelompok berurutan ({nums})."),
+    "dist1": (
+        "The data do not follow the {dist} distribution ({nums}).",
+        "Data tidak mengikuti distribusi {dist} ({nums}).",
+    ),
+    "trend": (
+        "The values change steadily across the ordered groups ({nums}).",
+        "Nilai berubah secara teratur di sepanjang kelompok berurutan ({nums}).",
+    ),
     "corr": ("The two variables move together ({nums}).", "Kedua variabel bergerak bersama ({nums})."),
     "random": ("The order of the values is not random ({nums}).", "Urutan nilai tidak acak ({nums})."),
-    "blocks": ("The conditions differ in their typical values within blocks ({nums}).",
-               "Kondisi berbeda dalam nilai khasnya di dalam blok ({nums})."),
+    "blocks": (
+        "The conditions differ in their typical values within blocks ({nums}).",
+        "Kondisi berbeda dalam nilai khasnya di dalam blok ({nums}).",
+    ),
 }
 _NS = {
-    "location": ("No clear difference in typical values between the groups ({nums}).",
-                 "Tidak ada perbedaan jelas nilai khas antar kelompok ({nums})."),
-    "location2": ("No clear difference between {a} and {b} ({nums}).",
-                  "Tidak ada perbedaan jelas antara {a} dan {b} ({nums})."),
-    "paired": ("No clear difference between {a} and {b} for the same cases ({nums}).",
-               "Tidak ada perbedaan jelas antara {a} dan {b} pada kasus yang sama ({nums})."),
-    "one": ("No clear sign that the typical value differs from {mu} ({nums}).",
-            "Tidak ada tanda jelas bahwa nilai khas berbeda dari {mu} ({nums})."),
+    "location": (
+        "No clear difference in typical values between the groups ({nums}).",
+        "Tidak ada perbedaan jelas nilai khas antar kelompok ({nums}).",
+    ),
+    "location2": (
+        "No clear difference between {a} and {b} ({nums}).",
+        "Tidak ada perbedaan jelas antara {a} dan {b} ({nums}).",
+    ),
+    "paired": (
+        "No clear difference between {a} and {b} for the same cases ({nums}).",
+        "Tidak ada perbedaan jelas antara {a} dan {b} pada kasus yang sama ({nums}).",
+    ),
+    "one": (
+        "No clear sign that the typical value differs from {mu} ({nums}).",
+        "Tidak ada tanda jelas bahwa nilai khas berbeda dari {mu} ({nums}).",
+    ),
     "scale": ("No clear difference in spread ({nums}).", "Tidak ada perbedaan jelas dalam sebaran ({nums})."),
-    "dist2": ("No clear difference between the distributions ({nums}).",
-              "Tidak ada perbedaan jelas antara distribusinya ({nums})."),
-    "dist1": ("No clear sign that the data depart from the {dist} distribution ({nums}).",
-              "Tidak ada tanda jelas bahwa data menyimpang dari distribusi {dist} ({nums})."),
-    "trend": ("No clear steady change across the ordered groups ({nums}).",
-              "Tidak ada perubahan teratur yang jelas di sepanjang kelompok berurutan ({nums})."),
-    "corr": ("No clear link between the two variables ({nums}).",
-             "Tidak ada hubungan jelas antara kedua variabel ({nums})."),
-    "random": ("No clear sign that the order is not random ({nums}).",
-               "Tidak ada tanda jelas bahwa urutannya tidak acak ({nums})."),
-    "blocks": ("No clear difference between the conditions ({nums}).",
-               "Tidak ada perbedaan jelas antar kondisi ({nums})."),
+    "dist2": (
+        "No clear difference between the distributions ({nums}).",
+        "Tidak ada perbedaan jelas antara distribusinya ({nums}).",
+    ),
+    "dist1": (
+        "No clear sign that the data depart from the {dist} distribution ({nums}).",
+        "Tidak ada tanda jelas bahwa data menyimpang dari distribusi {dist} ({nums}).",
+    ),
+    "trend": (
+        "No clear steady change across the ordered groups ({nums}).",
+        "Tidak ada perubahan teratur yang jelas di sepanjang kelompok berurutan ({nums}).",
+    ),
+    "corr": (
+        "No clear link between the two variables ({nums}).",
+        "Tidak ada hubungan jelas antara kedua variabel ({nums}).",
+    ),
+    "random": (
+        "No clear sign that the order is not random ({nums}).",
+        "Tidak ada tanda jelas bahwa urutannya tidak acak ({nums}).",
+    ),
+    "blocks": (
+        "No clear difference between the conditions ({nums}).",
+        "Tidak ada perbedaan jelas antar kondisi ({nums}).",
+    ),
 }
 _MEAN_SIG = {
-    "location": ("Values in some groups tend to be higher than in others. Rank tests compare where values sit "
-                 "in the combined order, so they hold up with skewed data and outliers.",
-                 "Nilai pada beberapa kelompok cenderung lebih tinggi daripada kelompok lain. Uji peringkat "
-                 "membandingkan posisi nilai dalam urutan gabungan, jadi tahan terhadap data menceng dan pencilan."),
-    "scale": ("One group's values are more spread out than another's.",
-              "Nilai satu kelompok lebih menyebar daripada kelompok lain."),
-    "dist": ("The shapes, centres or spreads differ somewhere; the test does not say which.",
-             "Bentuk, pusat atau sebarannya berbeda di suatu tempat; uji ini tidak menyebut yang mana."),
-    "trend": ("The ordered groups follow a steady upward or downward pattern, which a test without order "
-              "would have less power to see.",
-              "Kelompok berurutan mengikuti pola naik atau turun yang teratur, yang kurang terlihat oleh uji "
-              "tanpa urutan."),
-    "corr": ("Higher values of one tend to go with higher (or lower) values of the other. A link is not proof "
-             "of cause.",
-             "Nilai tinggi pada satu variabel cenderung berpasangan dengan nilai tinggi (atau rendah) pada "
-             "variabel lain. Hubungan bukan bukti sebab-akibat."),
-    "random": ("Similar values cluster together (too few runs) or alternate (too many runs).",
-               "Nilai serupa mengumpul (terlalu sedikit run) atau berselang-seling (terlalu banyak run)."),
+    "location": (
+        "Values in some groups tend to be higher than in others. Rank tests compare where values sit "
+        "in the combined order, so they hold up with skewed data and outliers.",
+        "Nilai pada beberapa kelompok cenderung lebih tinggi daripada kelompok lain. Uji peringkat "
+        "membandingkan posisi nilai dalam urutan gabungan, jadi tahan terhadap data menceng dan pencilan.",
+    ),
+    "scale": (
+        "One group's values are more spread out than another's.",
+        "Nilai satu kelompok lebih menyebar daripada kelompok lain.",
+    ),
+    "dist": (
+        "The shapes, centres or spreads differ somewhere; the test does not say which.",
+        "Bentuk, pusat atau sebarannya berbeda di suatu tempat; uji ini tidak menyebut yang mana.",
+    ),
+    "trend": (
+        "The ordered groups follow a steady upward or downward pattern, which a test without order "
+        "would have less power to see.",
+        "Kelompok berurutan mengikuti pola naik atau turun yang teratur, yang kurang terlihat oleh uji "
+        "tanpa urutan.",
+    ),
+    "corr": (
+        "Higher values of one tend to go with higher (or lower) values of the other. A link is not proof "
+        "of cause.",
+        "Nilai tinggi pada satu variabel cenderung berpasangan dengan nilai tinggi (atau rendah) pada "
+        "variabel lain. Hubungan bukan bukti sebab-akibat.",
+    ),
+    "random": (
+        "Similar values cluster together (too few runs) or alternate (too many runs).",
+        "Nilai serupa mengumpul (terlalu sedikit run) atau berselang-seling (terlalu banyak run).",
+    ),
 }
 _MEAN_NS = (
     "The data do not show a clear difference. That is not proof there is none; a small sample can miss it.",
@@ -133,20 +178,46 @@ def _result(
     en, id_ = (_SIG if sig else _NS)[kind]
     fields = {f for t in (en, id_) for f in _fields(t)}
     verdict = M(en, id_, **{k: v for k, v in params.items() if k in fields})
-    mk = meaning_kind or {"location2": "location", "paired": "location", "one": "location", "blocks": "location",
-                          "dist1": "dist", "dist2": "dist"}.get(kind, kind)
+    mk = meaning_kind or {
+        "location2": "location",
+        "paired": "location",
+        "one": "location",
+        "blocks": "location",
+        "dist1": "dist",
+        "dist2": "dist",
+    }.get(kind, kind)
     meaning = M(*_MEAN_SIG[mk]) if sig else M(*_MEAN_NS)
     if effect is not None and effect.size and sig:
-        meaning = meaning + M("The effect size, {e}, says how big the difference is.",
-                              "Ukuran efek, {e_id}, menunjukkan seberapa besar perbedaannya.",
-                              e=effect.render("en"), e_id=effect.render("id"))
-    default_next = M("Report the test statistic, p-value and the effect size with its interval.",
-                     "Laporkan statistik uji, p-value dan ukuran efek beserta selangnya.")
+        meaning = meaning + M(
+            "The effect size, {e}, says how big the difference is.",
+            "Ukuran efek, {e_id}, menunjukkan seberapa besar perbedaannya.",
+            e=effect.render("en"),
+            e_id=effect.render("id"),
+        )
+    default_next = M(
+        "Report the test statistic, p-value and the effect size with its interval.",
+        "Laporkan statistik uji, p-value dan ukuran efek beserta selangnya.",
+    )
     next_step = (next_sig or default_next) if sig else (next_ns or default_next)
     return make(
-        test=test, test_id=test_id, key=key, statistic=stat, p_value=p, alpha=alpha, significant=sig,
-        statistic_name=stat_name, statistic_name_id=stat_name_id, checks=checks, null=null, verdict=verdict,
-        meaning=meaning, next_step=next_step, effect=effect, effects=effects, table=table, details=details,
+        test=test,
+        test_id=test_id,
+        key=key,
+        statistic=stat,
+        p_value=p,
+        alpha=alpha,
+        significant=sig,
+        statistic_name=stat_name,
+        statistic_name_id=stat_name_id,
+        checks=checks,
+        null=null,
+        verdict=verdict,
+        meaning=meaning,
+        next_step=next_step,
+        effect=effect,
+        effects=effects,
+        table=table,
+        details=details,
     )
 
 
@@ -238,7 +309,9 @@ def hodges_lehmann_one(d: np.ndarray, conf: float, alternative: str = "two-sided
         sigma = math.sqrt(nx * (nx + 1) * (2 * nx + 1) / 24 - (cnt**3 - cnt).sum() / 48)
         corr = 0.0
         if correct:
-            corr = {"two-sided": math.copysign(0.5, zd) if zd != 0 else 0.0, "greater": 0.5, "less": -0.5}[alternative]
+            corr = {"two-sided": math.copysign(0.5, zd) if zd != 0 else 0.0, "greater": 0.5, "less": -0.5}[
+                alternative
+            ]
         return (zd - corr) / sigma - zq
 
     def root(zq: float) -> float:
@@ -258,8 +331,9 @@ def hodges_lehmann_one(d: np.ndarray, conf: float, alternative: str = "two-sided
     return est, ci, "asymptotic"
 
 
-def hodges_lehmann_two(x: np.ndarray, y: np.ndarray, conf: float, alternative: str = "two-sided",
-                       correct: bool = True):
+def hodges_lehmann_two(
+    x: np.ndarray, y: np.ndarray, conf: float, alternative: str = "two-sided", correct: bool = True
+):
     """Hodges-Lehmann shift (median of all differences x - y) with the interval of
     R's ``wilcox.test(x, y, conf.int = TRUE)``."""
     m, n = x.size, y.size
@@ -285,7 +359,9 @@ def hodges_lehmann_two(x: np.ndarray, y: np.ndarray, conf: float, alternative: s
         dz = dr[:m].sum() - m * (m + 1) / 2 - m * n / 2
         corr = 0.0
         if correct:
-            corr = {"two-sided": math.copysign(0.5, dz) if dz != 0 else 0.0, "greater": 0.5, "less": -0.5}[alternative]
+            corr = {"two-sided": math.copysign(0.5, dz) if dz != 0 else 0.0, "greater": 0.5, "less": -0.5}[
+                alternative
+            ]
         sigma = math.sqrt((m * n / 12) * ((m + n + 1) - (nties**3 - nties).sum() / ((m + n) * (m + n - 1))))
         return (dz - corr) / sigma - zq
 
@@ -355,8 +431,14 @@ def sign_test(
     k = int(stats.binom.ppf((1 - conf) / 2, n, 0.5))
     lo, hi = (float(full[k - 1]), float(full[n - k])) if 1 <= k <= n - k + 1 else (-math.inf, math.inf)
     share = pos / (pos + neg)
-    nums = M("{pos} above and {neg} below, {p}; median {m}", "{pos} di atas dan {neg} di bawah, {p}; median {m}",
-             pos=pos, neg=neg, p=pp(res.pvalue), m=num(med))
+    nums = M(
+        "{pos} above and {neg} below, {p}; median {m}",
+        "{pos} di atas dan {neg} di bawah, {p}; median {m}",
+        pos=pos,
+        neg=neg,
+        p=pp(res.pvalue),
+        m=num(med),
+    )
     one = y is None
     da, di = _dir(pos - neg)
     return _result(
@@ -369,15 +451,29 @@ def sign_test(
         stat_name_id="tanda positif",
         p=float(res.pvalue),
         alpha=alpha,
-        checks=M("Whether values fall above and below {mu} equally often." if one else
-                 "Whether pairs go up and down equally often.",
-                 "Apakah nilai sama seringnya berada di atas dan di bawah {mu}." if one else
-                 "Apakah pasangan sama seringnya naik dan turun.", mu=num(mu)),
-        null=M("the median is {mu}" if one else "ups and downs are equally likely",
-               "mediannya {mu}" if one else "naik dan turun sama mungkinnya", mu=num(mu)),
+        checks=M(
+            "Whether values fall above and below {mu} equally often."
+            if one
+            else "Whether pairs go up and down equally often.",
+            "Apakah nilai sama seringnya berada di atas dan di bawah {mu}."
+            if one
+            else "Apakah pasangan sama seringnya naik dan turun.",
+            mu=num(mu),
+        ),
+        null=M(
+            "the median is {mu}" if one else "ups and downs are equally likely",
+            "mediannya {mu}" if one else "naik dan turun sama mungkinnya",
+            mu=num(mu),
+        ),
         nums=nums,
-        effect=EffectSize("share of positive signs", share, (float(res.proportion_ci(conf).low),
-                          float(res.proportion_ci(conf).high)), conf, None, name_id="proporsi tanda positif"),
+        effect=EffectSize(
+            "share of positive signs",
+            share,
+            (float(res.proportion_ci(conf).low), float(res.proportion_ci(conf).high)),
+            conf,
+            None,
+            name_id="proporsi tanda positif",
+        ),
         effects=[EffectSize("median", med, (lo, hi), conf, None, name_id="median")],
         details={"positive": pos, "negative": neg, "zeros": int((d == 0).sum()), "median_ci": (lo, hi)},
         extra={"mu": num(mu), "a": names[0], "b": names[1], "dir": da, "dir_id": di},
@@ -459,12 +555,21 @@ def wilcoxon_signed_rank(
             zc = v - n * (n + 1) / 4
             corr = 0.0
             if correction:
-                corr = {"two-sided": math.copysign(0.5, zc) if zc != 0 else 0.0, "greater": 0.5, "less": -0.5}[alt]
+                corr = {
+                    "two-sided": math.copysign(0.5, zc) if zc != 0 else 0.0,
+                    "greater": 0.5,
+                    "less": -0.5,
+                }[alt]
             z = (zc - corr) / sigma
-            p = {"two-sided": 2 * min(stats.norm.cdf(z), stats.norm.sf(z)), "less": stats.norm.cdf(z),
-                 "greater": stats.norm.sf(z)}[alt]
+            p = {
+                "two-sided": 2 * min(stats.norm.cdf(z), stats.norm.sf(z)),
+                "less": stats.norm.cdf(z),
+                "greater": stats.norm.sf(z),
+            }[alt]
     else:
-        res = stats.wilcoxon(d, zero_method="pratt", correction=correction, alternative=alt, method="asymptotic")
+        res = stats.wilcoxon(
+            d, zero_method="pratt", correction=correction, alternative=alt, method="asymptotic"
+        )
         p = float(res.pvalue)
         ranks = stats.rankdata(np.abs(d))
         v = float(ranks[d > 0].sum())
@@ -474,7 +579,9 @@ def wilcoxon_signed_rank(
     est, ci, how = hodges_lehmann_one(d + mu, conf, alt, correction)
     one = y is None
     da, di = _dir(rb.value)
-    nums = M("V = {v}, {p}; pseudomedian {e}", "V = {v}, {p}; pseudomedian {e}", v=num(v, 1), p=pp(p), e=num(est))
+    nums = M(
+        "V = {v}, {p}; pseudomedian {e}", "V = {v}, {p}; pseudomedian {e}", v=num(v, 1), p=pp(p), e=num(est)
+    )
     return _result(
         kind="one" if one else "paired",
         test="Wilcoxon signed-rank test",
@@ -484,21 +591,44 @@ def wilcoxon_signed_rank(
         stat_name="V",
         p=float(p),
         alpha=alpha,
-        checks=M("Whether values sit symmetrically around {mu}, using the size and sign of each difference."
-                 if one else "Whether paired values differ, using the size and sign of each case's change.",
-                 "Apakah nilai tersebar simetris di sekitar {mu}, memakai besar dan tanda tiap selisih."
-                 if one else "Apakah nilai berpasangan berbeda, memakai besar dan tanda perubahan tiap kasus.",
-                 mu=num(mu)),
-        null=M("the differences are centred on zero" if not one else "the values are centred on {mu}",
-               "selisih berpusat di nol" if not one else "nilai berpusat di {mu}", mu=num(mu)),
+        checks=M(
+            "Whether values sit symmetrically around {mu}, using the size and sign of each difference."
+            if one
+            else "Whether paired values differ, using the size and sign of each case's change.",
+            "Apakah nilai tersebar simetris di sekitar {mu}, memakai besar dan tanda tiap selisih."
+            if one
+            else "Apakah nilai berpasangan berbeda, memakai besar dan tanda perubahan tiap kasus.",
+            mu=num(mu),
+        ),
+        null=M(
+            "the differences are centred on zero" if not one else "the values are centred on {mu}",
+            "selisih berpusat di nol" if not one else "nilai berpusat di {mu}",
+            mu=num(mu),
+        ),
         nums=nums,
         effect=rb,
-        effects=[EffectSize("Hodges-Lehmann pseudomedian", est, ci, conf, None, name_id="pseudomedian Hodges-Lehmann")],
-        details={"V": v, "z": z, "exact": use_exact, "n_nonzero": int(nz.size), "zeros": int(d.size - nz.size),
-                 "ties": bool(ties), "hl_estimate": est, "hl_ci": ci, "hl_method": how, "alternative": alt},
+        effects=[
+            EffectSize(
+                "Hodges-Lehmann pseudomedian", est, ci, conf, None, name_id="pseudomedian Hodges-Lehmann"
+            )
+        ],
+        details={
+            "V": v,
+            "z": z,
+            "exact": use_exact,
+            "n_nonzero": int(nz.size),
+            "zeros": int(d.size - nz.size),
+            "ties": bool(ties),
+            "hl_estimate": est,
+            "hl_ci": ci,
+            "hl_method": how,
+            "alternative": alt,
+        },
         extra={"mu": num(mu), "a": names[0], "b": names[1], "dir": da, "dir_id": di},
-        next_sig=M("Report V, p, the rank-biserial correlation and the pseudomedian with its interval.",
-                   "Laporkan V, p, korelasi rank-biserial dan pseudomedian beserta selangnya."),
+        next_sig=M(
+            "Report V, p, the rank-biserial correlation and the pseudomedian with its interval.",
+            "Laporkan V, p, korelasi rank-biserial dan pseudomedian beserta selangnya.",
+        ),
     )
 
 
@@ -550,22 +680,27 @@ def mann_whitney(
     method = _method(method)
     names, samples = samples_from(groups, data, y, group, minimum=1)
     if len(samples) != 2:
-        raise ValueError(f"The Mann-Whitney test compares exactly 2 groups; got {len(samples)}. "
-                         "For 3 or more use pm.kruskal_wallis().")
+        raise ValueError(
+            f"The Mann-Whitney test compares exactly 2 groups; got {len(samples)}. "
+            "For 3 or more use pm.kruskal_wallis()."
+        )
     a, b = samples
     pooled = np.concatenate([a, b])
     ties = len(np.unique(pooled)) < pooled.size
     use_exact = method == "exact" or (method == "auto" and a.size < 50 and b.size < 50 and not ties)
     if use_exact and ties:
         use_exact = False
-    res = stats.mannwhitneyu(a, b, alternative=alt, use_continuity=correction,
-                             method="exact" if use_exact else "asymptotic")
+    res = stats.mannwhitneyu(
+        a, b, alternative=alt, use_continuity=correction, method="exact" if use_exact else "asymptotic"
+    )
     u = float(res.statistic)
     rb = fx.rank_biserial_two(a, b, conf, alt)
     ps = u / (a.size * b.size)
     est, ci, how = hodges_lehmann_two(a, b, conf, alt, correction)
     da, di = _dir(rb.value)
-    nums = M("W = {w}, {p}; shift {e}", "W = {w}, {p}; pergeseran {e}", w=num(u, 1), p=pp(res.pvalue), e=num(est))
+    nums = M(
+        "W = {w}, {p}; shift {e}", "W = {w}, {p}; pergeseran {e}", w=num(u, 1), p=pp(res.pvalue), e=num(est)
+    )
     return _result(
         kind="location2",
         test="Mann-Whitney U test",
@@ -575,26 +710,47 @@ def mann_whitney(
         stat_name="W",
         p=float(res.pvalue),
         alpha=alpha,
-        checks=M("Whether values in one group tend to be larger than in the other, using ranks instead of the "
-                 "values themselves.",
-                 "Apakah nilai pada satu kelompok cenderung lebih besar daripada kelompok lain, memakai peringkat "
-                 "alih-alih nilainya sendiri."),
-        null=M("a value from either group is equally likely to be the larger one",
-               "nilai dari kedua kelompok sama mungkinnya menjadi yang lebih besar"),
+        checks=M(
+            "Whether values in one group tend to be larger than in the other, using ranks instead of the "
+            "values themselves.",
+            "Apakah nilai pada satu kelompok cenderung lebih besar daripada kelompok lain, memakai peringkat "
+            "alih-alih nilainya sendiri.",
+        ),
+        null=M(
+            "a value from either group is equally likely to be the larger one",
+            "nilai dari kedua kelompok sama mungkinnya menjadi yang lebih besar",
+        ),
         nums=nums,
         effect=rb,
         effects=[
-            EffectSize("probability of superiority (A)", ps, None, conf, None, name_id="probabilitas superioritas (A)"),
+            EffectSize(
+                "probability of superiority (A)",
+                ps,
+                None,
+                conf,
+                None,
+                name_id="probabilitas superioritas (A)",
+            ),
             EffectSize("Hodges-Lehmann shift", est, ci, conf, None, name_id="pergeseran Hodges-Lehmann"),
         ],
         table=describe(names, samples),
-        details={"U": u, "exact": use_exact, "ties": bool(ties), "hl_estimate": est, "hl_ci": ci,
-                 "hl_method": how, "alternative": alt, "groups": names},
+        details={
+            "U": u,
+            "exact": use_exact,
+            "ties": bool(ties),
+            "hl_estimate": est,
+            "hl_ci": ci,
+            "hl_method": how,
+            "alternative": alt,
+            "groups": names,
+        },
         extra={"a": names[0], "b": names[1], "dir": da, "dir_id": di},
-        next_sig=M("Report W (or U), p, the rank-biserial correlation and the medians of both groups. If the "
-                   "spreads differ a lot, confirm with pm.brunner_munzel().",
-                   "Laporkan W (atau U), p, korelasi rank-biserial dan median kedua kelompok. Jika sebaran sangat "
-                   "berbeda, pastikan dengan pm.brunner_munzel()."),
+        next_sig=M(
+            "Report W (or U), p, the rank-biserial correlation and the medians of both groups. If the "
+            "spreads differ a lot, confirm with pm.brunner_munzel().",
+            "Laporkan W (atau U), p, korelasi rank-biserial dan median kedua kelompok. Jika sebaran sangat "
+            "berbeda, pastikan dengan pm.brunner_munzel().",
+        ),
     )
 
 
@@ -630,12 +786,21 @@ def brunner_munzel(
     s1 = ((r1 - ri1 - r1.mean() + (n1 + 1) / 2) ** 2).sum() / (n1 - 1)
     s2 = ((r2 - ri2 - r2.mean() + (n2 + 1) / 2) ** 2).sum() / (n2 - 1)
     se = math.sqrt(s1 / (n1 * n2**2) + s2 / (n2 * n1**2))
-    df = (s1 / n2 + s2 / n1) ** 2 / ((s1 / n2) ** 2 / (n1 - 1) + (s2 / n1) ** 2 / (n2 - 1)) if se > 0 else float("nan")
+    df = (
+        (s1 / n2 + s2 / n1) ** 2 / ((s1 / n2) ** 2 / (n1 - 1) + (s2 / n1) ** 2 / (n2 - 1))
+        if se > 0
+        else float("nan")
+    )
     q = stats.t.ppf(1 - (1 - conf) / 2, df) if math.isfinite(df) else float("nan")
     ci = (max(0.0, phat - q * se), min(1.0, phat + q * se))
     da, di = _dir(0.5 - phat)
-    nums = M("BM = {s}, {p}; P(X2 > X1) = {ph}", "BM = {s}, {p}; P(X2 > X1) = {ph}", s=num(res.statistic),
-             p=pp(res.pvalue), ph=num(phat))
+    nums = M(
+        "BM = {s}, {p}; P(X2 > X1) = {ph}",
+        "BM = {s}, {p}; P(X2 > X1) = {ph}",
+        s=num(res.statistic),
+        p=pp(res.pvalue),
+        ph=num(phat),
+    )
     return _result(
         kind="location2",
         test="Brunner-Munzel test",
@@ -645,12 +810,16 @@ def brunner_munzel(
         stat_name="BM",
         p=float(res.pvalue),
         alpha=alpha,
-        checks=M("Whether a value from one group tends to beat a value from the other, allowing the groups to "
-                 "have different spreads and shapes.",
-                 "Apakah nilai dari satu kelompok cenderung mengalahkan nilai dari kelompok lain, dengan kelompok "
-                 "boleh memiliki sebaran dan bentuk berbeda."),
-        null=M("a value from either group is equally likely to be the larger one (P = 0.5)",
-               "nilai dari kedua kelompok sama mungkinnya menjadi yang lebih besar (P = 0,5)"),
+        checks=M(
+            "Whether a value from one group tends to beat a value from the other, allowing the groups to "
+            "have different spreads and shapes.",
+            "Apakah nilai dari satu kelompok cenderung mengalahkan nilai dari kelompok lain, dengan kelompok "
+            "boleh memiliki sebaran dan bentuk berbeda.",
+        ),
+        null=M(
+            "a value from either group is equally likely to be the larger one (P = 0.5)",
+            "nilai dari kedua kelompok sama mungkinnya menjadi yang lebih besar (P = 0,5)",
+        ),
         nums=nums,
         effect=EffectSize("P(X2 > X1)", float(phat), ci, conf, None),
         table=describe(names, samples),
@@ -701,7 +870,7 @@ def _linear_rank(samples: list[np.ndarray], kind: str) -> tuple[float, float, in
     stat, start = 0.0, 0
     sums = []
     for s in samples:
-        aj = a[start:start + s.size]
+        aj = a[start : start + s.size]
         sums.append(aj.mean())
         stat += s.size * (aj.mean() - abar) ** 2
         start += s.size
@@ -765,20 +934,41 @@ def kruskal_wallis(
         stat_name="H",
         p=float(res.pvalue),
         alpha=alpha,
-        checks=M("Whether {k} separate groups differ in their typical values, using ranks.",
-                 "Apakah {k} kelompok yang terpisah berbeda dalam nilai khasnya, memakai peringkat.", k=k),
-        null=M("all groups come from the same distribution", "semua kelompok berasal dari distribusi yang sama"),
+        checks=M(
+            "Whether {k} separate groups differ in their typical values, using ranks.",
+            "Apakah {k} kelompok yang terpisah berbeda dalam nilai khasnya, memakai peringkat.",
+            k=k,
+        ),
+        null=M(
+            "all groups come from the same distribution", "semua kelompok berasal dari distribusi yang sama"
+        ),
         nums=nums,
-        effect=EffectSize("epsilon squared (ranks)", float(eps), eps_ci, conf, size_word(eps, fx.ETA_CUTS),
-                          name_id="epsilon kuadrat (peringkat)"),
-        effects=[EffectSize("eta squared (H)", float(eta_h), None, conf, size_word(eta_h, fx.ETA_CUTS),
-                            name_id="eta kuadrat (H)")],
+        effect=EffectSize(
+            "epsilon squared (ranks)",
+            float(eps),
+            eps_ci,
+            conf,
+            size_word(eps, fx.ETA_CUTS),
+            name_id="epsilon kuadrat (peringkat)",
+        ),
+        effects=[
+            EffectSize(
+                "eta squared (H)",
+                float(eta_h),
+                None,
+                conf,
+                size_word(eta_h, fx.ETA_CUTS),
+                name_id="eta kuadrat (H)",
+            )
+        ],
         table=describe(names, samples),
         details={"df": k - 1, "n": int(n), "groups": names, "bootstrap": {"n_boot": n_boot, "seed": seed}},
-        next_sig=M("See which groups differ with a post-hoc test: pm.posthoc(df, y=..., group=..., method='dunn'). "
-                   "pm.which_posthoc() helps you choose.",
-                   "Lihat kelompok mana yang berbeda dengan uji post-hoc: pm.posthoc(df, y=..., group=..., "
-                   "method='dunn'). pm.which_posthoc() membantu memilih."),
+        next_sig=M(
+            "See which groups differ with a post-hoc test: pm.posthoc(df, y=..., group=..., method='dunn'). "
+            "pm.which_posthoc() helps you choose.",
+            "Lihat kelompok mana yang berbeda dengan uji post-hoc: pm.posthoc(df, y=..., group=..., "
+            "method='dunn'). pm.which_posthoc() membantu memilih.",
+        ),
     )
 
 
@@ -789,8 +979,18 @@ def van_der_waerden(*groups, data=None, y=None, group=None, alpha: float = 0.05)
     more power when the data are close to bell-shaped. Matches
     ``coin::normal_test`` (asymptotic).
     """
-    return _score_test(groups, data, y, group, alpha, "normal", "Van der Waerden test", "Uji van der Waerden",
-                       "van_der_waerden", "location")
+    return _score_test(
+        groups,
+        data,
+        y,
+        group,
+        alpha,
+        "normal",
+        "Van der Waerden test",
+        "Uji van der Waerden",
+        "van_der_waerden",
+        "location",
+    )
 
 
 def savage_test(*groups, data=None, y=None, group=None, alpha: float = 0.05) -> TestResult:
@@ -799,20 +999,33 @@ def savage_test(*groups, data=None, y=None, group=None, alpha: float = 0.05) -> 
     Suited to skewed outcomes such as waiting times or lifetimes. Matches
     ``coin::savage_test`` (asymptotic).
     """
-    return _score_test(groups, data, y, group, alpha, "savage", "Savage test", "Uji Savage", "savage", "location")
+    return _score_test(
+        groups, data, y, group, alpha, "savage", "Savage test", "Uji Savage", "savage", "location"
+    )
 
 
 def klotz_test(*groups, data=None, y=None, group=None, alpha: float = 0.05) -> TestResult:
     """Klotz (squared normal scores) test of equal spreads. Matches ``coin::klotz_test``."""
-    return _score_test(groups, data, y, group, alpha, "klotz", "Klotz test (spread)", "Uji Klotz (sebaran)",
-                       "klotz", "scale")
+    return _score_test(
+        groups, data, y, group, alpha, "klotz", "Klotz test (spread)", "Uji Klotz (sebaran)", "klotz", "scale"
+    )
 
 
 def conover_squared_ranks(*groups, data=None, y=None, group=None, alpha: float = 0.05) -> TestResult:
     """Conover's squared ranks test of equal spreads (squared ranks of distances from each group's mean).
     Matches ``coin::conover_test``."""
-    return _score_test(groups, data, y, group, alpha, "conover", "Conover squared ranks test (spread)",
-                       "Uji peringkat kuadrat Conover (sebaran)", "conover_squared_ranks", "scale")
+    return _score_test(
+        groups,
+        data,
+        y,
+        group,
+        alpha,
+        "conover",
+        "Conover squared ranks test (spread)",
+        "Uji peringkat kuadrat Conover (sebaran)",
+        "conover_squared_ranks",
+        "scale",
+    )
 
 
 def _score_test(groups, data, y, group, alpha, kind, test, test_id, key, question) -> TestResult:
@@ -823,16 +1036,34 @@ def _score_test(groups, data, y, group, alpha, kind, test, test_id, key, questio
     stat, p, df, _ = _linear_rank(samples, kind)
     nums = M("chi-squared({df}) = {s}, {p}", "chi-kuadrat({df}) = {s}, {p}", df=df, s=num(stat), p=pp(p))
     checks = {
-        "location": M("Whether {k} groups differ in typical values, using scores of the ranks.",
-                      "Apakah {k} kelompok berbeda dalam nilai khas, memakai skor dari peringkat.", k=len(samples)),
-        "scale": M("Whether {k} groups differ in spread, using scores of the ranks.",
-                   "Apakah {k} kelompok berbeda dalam sebaran, memakai skor dari peringkat.", k=len(samples)),
+        "location": M(
+            "Whether {k} groups differ in typical values, using scores of the ranks.",
+            "Apakah {k} kelompok berbeda dalam nilai khas, memakai skor dari peringkat.",
+            k=len(samples),
+        ),
+        "scale": M(
+            "Whether {k} groups differ in spread, using scores of the ranks.",
+            "Apakah {k} kelompok berbeda dalam sebaran, memakai skor dari peringkat.",
+            k=len(samples),
+        ),
     }[question]
     return _result(
-        kind=question, test=test, test_id=test_id, key=key, stat=stat, stat_name="chi-squared",
-        stat_name_id="chi-kuadrat", p=p, alpha=alpha, checks=checks,
-        null=M("all groups come from the same distribution", "semua kelompok berasal dari distribusi yang sama"),
-        nums=nums, table=describe(names, samples), details={"df": df, "groups": names},
+        kind=question,
+        test=test,
+        test_id=test_id,
+        key=key,
+        stat=stat,
+        stat_name="chi-squared",
+        stat_name_id="chi-kuadrat",
+        p=p,
+        alpha=alpha,
+        checks=checks,
+        null=M(
+            "all groups come from the same distribution", "semua kelompok berasal dari distribusi yang sama"
+        ),
+        nums=nums,
+        table=describe(names, samples),
+        details={"df": df, "groups": names},
     )
 
 
@@ -848,15 +1079,28 @@ def _scale_result(test, test_id, key, stat, stat_name, p, alpha, names, samples,
     tab = describe(names, samples)
     tab["mad"] = mads
     return _result(
-        kind="scale", test=test, test_id=test_id, key=key, stat=stat, stat_name=stat_name, p=p, alpha=alpha,
-        checks=M("Whether the groups differ in how spread out their values are, without assuming a bell shape.",
-                 "Apakah kelompok berbeda dalam seberapa menyebar nilainya, tanpa mengasumsikan bentuk lonceng."),
+        kind="scale",
+        test=test,
+        test_id=test_id,
+        key=key,
+        stat=stat,
+        stat_name=stat_name,
+        p=p,
+        alpha=alpha,
+        checks=M(
+            "Whether the groups differ in how spread out their values are, without assuming a bell shape.",
+            "Apakah kelompok berbeda dalam seberapa menyebar nilainya, tanpa mengasumsikan bentuk lonceng.",
+        ),
         null=M("the groups have the same spread", "kelompok memiliki sebaran yang sama"),
-        nums=nums, table=tab, details={"sds": sds, "mads": mads, **(details or {})},
-        next_sig=M("If you were going to compare averages, use Welch's versions (pm.ttest, "
-                   "pm.anova_oneway(method='welch')) or pm.brunner_munzel().",
-                   "Jika Anda hendak membandingkan rata-rata, pakai versi Welch (pm.ttest, "
-                   "pm.anova_oneway(method='welch')) atau pm.brunner_munzel()."),
+        nums=nums,
+        table=tab,
+        details={"sds": sds, "mads": mads, **(details or {})},
+        next_sig=M(
+            "If you were going to compare averages, use Welch's versions (pm.ttest, "
+            "pm.anova_oneway(method='welch')) or pm.brunner_munzel().",
+            "Jika Anda hendak membandingkan rata-rata, pakai versi Welch (pm.ttest, "
+            "pm.anova_oneway(method='welch')) atau pm.brunner_munzel().",
+        ),
     )
 
 
@@ -868,14 +1112,36 @@ def fligner_killeen(*groups, data=None, y=None, group=None, alpha: float = 0.05)
     if len(samples) < 2:
         raise ValueError("The Fligner-Killeen test needs at least 2 groups.")
     res = stats.fligner(*samples, center="median")
-    nums = M("chi-squared({df}) = {s}, {p}", "chi-kuadrat({df}) = {s}, {p}", df=len(samples) - 1,
-             s=num(res.statistic), p=pp(res.pvalue))
-    return _scale_result("Fligner-Killeen test (spread)", "Uji Fligner-Killeen (sebaran)", "fligner_killeen",
-                         float(res.statistic), "chi-squared", float(res.pvalue), alpha, names, samples, nums=nums)
+    nums = M(
+        "chi-squared({df}) = {s}, {p}",
+        "chi-kuadrat({df}) = {s}, {p}",
+        df=len(samples) - 1,
+        s=num(res.statistic),
+        p=pp(res.pvalue),
+    )
+    return _scale_result(
+        "Fligner-Killeen test (spread)",
+        "Uji Fligner-Killeen (sebaran)",
+        "fligner_killeen",
+        float(res.statistic),
+        "chi-squared",
+        float(res.pvalue),
+        alpha,
+        names,
+        samples,
+        nums=nums,
+    )
 
 
-def ansari_bradley(*groups, data=None, y=None, group=None, alternative: str = "two-sided",
-                   method: str = "auto", alpha: float = 0.05) -> TestResult:
+def ansari_bradley(
+    *groups,
+    data=None,
+    y=None,
+    group=None,
+    alternative: str = "two-sided",
+    method: str = "auto",
+    alpha: float = 0.05,
+) -> TestResult:
     """Ansari-Bradley test: do two groups with the same median differ in spread?
     Matches R ``ansari.test`` (exact without ties and n < 50, otherwise normal)."""
     alpha = check_alpha(alpha)
@@ -890,13 +1156,23 @@ def ansari_bradley(*groups, data=None, y=None, group=None, alternative: str = "t
     if method == "auto":
         method = "exact" if (a.size < 50 and b.size < 50 and not ties) else "asymptotic"
     res = stats.ansari(a, b, alternative=alt, method=method)
-    return _scale_result("Ansari-Bradley test (spread)", "Uji Ansari-Bradley (sebaran)", "ansari_bradley",
-                         float(res.statistic), "AB", float(res.pvalue), alpha, names, samples,
-                         details={"method": method})
+    return _scale_result(
+        "Ansari-Bradley test (spread)",
+        "Uji Ansari-Bradley (sebaran)",
+        "ansari_bradley",
+        float(res.statistic),
+        "AB",
+        float(res.pvalue),
+        alpha,
+        names,
+        samples,
+        details={"method": method},
+    )
 
 
-def mood_scale(*groups, data=None, y=None, group=None, alternative: str = "two-sided",
-               alpha: float = 0.05) -> TestResult:
+def mood_scale(
+    *groups, data=None, y=None, group=None, alternative: str = "two-sided", alpha: float = 0.05
+) -> TestResult:
     """Mood's two-sample test of spread (squared distance of ranks from the middle).
     Matches R ``mood.test``."""
     alpha = check_alpha(alpha)
@@ -905,12 +1181,22 @@ def mood_scale(*groups, data=None, y=None, group=None, alternative: str = "two-s
     if len(samples) != 2:
         raise ValueError("Mood's test of spread compares exactly 2 groups.")
     res = stats.mood(samples[0], samples[1], alternative=alt)
-    return _scale_result("Mood's test (spread)", "Uji Mood (sebaran)", "mood_scale", float(res.statistic), "Z",
-                         float(res.pvalue), alpha, names, samples)
+    return _scale_result(
+        "Mood's test (spread)",
+        "Uji Mood (sebaran)",
+        "mood_scale",
+        float(res.statistic),
+        "Z",
+        float(res.pvalue),
+        alpha,
+        names,
+        samples,
+    )
 
 
-def siegel_tukey(*groups, data=None, y=None, group=None, alternative: str = "two-sided",
-                 alpha: float = 0.05) -> TestResult:
+def siegel_tukey(
+    *groups, data=None, y=None, group=None, alternative: str = "two-sided", alpha: float = 0.05
+) -> TestResult:
     """Siegel-Tukey test: do two groups differ in spread?
 
     Values are ranked from both ends towards the middle (1 for the smallest,
@@ -949,11 +1235,20 @@ def siegel_tukey(*groups, data=None, y=None, group=None, alternative: str = "two
     for v in np.unique(sorted_vals):
         idx = pooled == v
         st[idx] = st[idx].mean()
-    sa, sb = st[: a.size], st[a.size:]
+    sa, sb = st[: a.size], st[a.size :]
     res = stats.mannwhitneyu(sa, sb, alternative=alt, use_continuity=False, method="asymptotic")
-    return _scale_result("Siegel-Tukey test (spread)", "Uji Siegel-Tukey (sebaran)", "siegel_tukey",
-                         float(res.statistic), "W", float(res.pvalue), alpha, names, samples,
-                         details={"note": "values centred on group medians first"})
+    return _scale_result(
+        "Siegel-Tukey test (spread)",
+        "Uji Siegel-Tukey (sebaran)",
+        "siegel_tukey",
+        float(res.statistic),
+        "W",
+        float(res.pvalue),
+        alpha,
+        names,
+        samples,
+        details={"note": "values centred on group medians first"},
+    )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -961,8 +1256,9 @@ def siegel_tukey(*groups, data=None, y=None, group=None, alternative: str = "two
 # ---------------------------------------------------------------------------------------------
 
 
-def moods_median(*groups, data=None, y=None, group=None, correction: bool = True,
-                 alpha: float = 0.05) -> TestResult:
+def moods_median(
+    *groups, data=None, y=None, group=None, correction: bool = True, alpha: float = 0.05
+) -> TestResult:
     """Mood's median test: do 2+ groups have the same median?
 
     Counts the values above and at-or-below the overall median in each group
@@ -974,27 +1270,57 @@ def moods_median(*groups, data=None, y=None, group=None, correction: bool = True
     if len(samples) < 2:
         raise ValueError("Mood's median test needs at least 2 groups.")
     stat, p, grand, tab = stats.median_test(*samples, ties="below", correction=correction)
-    v = fx.cramers_v(float(stats.chi2_contingency(tab, correction=False)[0]), int(tab.sum()), 2, len(samples), 0.95)
-    nums = M("chi-squared({df}) = {s}, {p}; overall median {m}", "chi-kuadrat({df}) = {s}, {p}; median keseluruhan {m}",
-             df=len(samples) - 1, s=num(stat), p=pp(p), m=num(grand))
+    v = fx.cramers_v(
+        float(stats.chi2_contingency(tab, correction=False)[0]), int(tab.sum()), 2, len(samples), 0.95
+    )
+    nums = M(
+        "chi-squared({df}) = {s}, {p}; overall median {m}",
+        "chi-kuadrat({df}) = {s}, {p}; median keseluruhan {m}",
+        df=len(samples) - 1,
+        s=num(stat),
+        p=pp(p),
+        m=num(grand),
+    )
     table = describe(names, samples)
     table["above_median"] = tab[0]
     return _result(
-        kind="location", test="Mood's median test", test_id="Uji median Mood", key="moods_median", stat=float(stat),
-        stat_name="chi-squared", stat_name_id="chi-kuadrat", p=float(p), alpha=alpha,
-        checks=M("Whether the groups have the same median, by counting values above the overall median.",
-                 "Apakah kelompok memiliki median yang sama, dengan menghitung nilai di atas median keseluruhan."),
+        kind="location",
+        test="Mood's median test",
+        test_id="Uji median Mood",
+        key="moods_median",
+        stat=float(stat),
+        stat_name="chi-squared",
+        stat_name_id="chi-kuadrat",
+        p=float(p),
+        alpha=alpha,
+        checks=M(
+            "Whether the groups have the same median, by counting values above the overall median.",
+            "Apakah kelompok memiliki median yang sama, dengan menghitung nilai di atas median keseluruhan.",
+        ),
         null=M("all groups share the same median", "semua kelompok memiliki median yang sama"),
-        nums=nums, effect=v, table=table, details={"grand_median": float(grand), "contingency": tab},
-        next_sig=M("Mood's median test has low power; Kruskal-Wallis usually finds more. Report the medians.",
-                   "Uji median Mood memiliki daya rendah; Kruskal-Wallis biasanya menemukan lebih banyak. Laporkan "
-                   "mediannya."),
+        nums=nums,
+        effect=v,
+        table=table,
+        details={"grand_median": float(grand), "contingency": tab},
+        next_sig=M(
+            "Mood's median test has low power; Kruskal-Wallis usually finds more. Report the medians.",
+            "Uji median Mood memiliki daya rendah; Kruskal-Wallis biasanya menemukan lebih banyak. Laporkan "
+            "mediannya.",
+        ),
     )
 
 
-_DISTS = {"norm": ("normal", "normal"), "expon": ("exponential", "eksponensial"), "uniform": ("uniform", "seragam"),
-          "lognorm": ("log-normal", "log-normal"), "gamma": ("gamma", "gamma"), "weibull_min": ("Weibull", "Weibull"),
-          "t": ("t", "t"), "logistic": ("logistic", "logistik"), "poisson": ("Poisson", "Poisson")}
+_DISTS = {
+    "norm": ("normal", "normal"),
+    "expon": ("exponential", "eksponensial"),
+    "uniform": ("uniform", "seragam"),
+    "lognorm": ("log-normal", "log-normal"),
+    "gamma": ("gamma", "gamma"),
+    "weibull_min": ("Weibull", "Weibull"),
+    "t": ("t", "t"),
+    "logistic": ("logistic", "logistik"),
+    "poisson": ("Poisson", "Poisson"),
+}
 
 
 def ks_test(
@@ -1032,31 +1358,56 @@ def ks_test(
     x = clean(x, "x", 2)
     if y is None:
         if not hasattr(stats, dist):
-            raise ValueError(f"Unknown distribution {dist!r}; use a scipy.stats name such as 'norm' or 'expon'.")
+            raise ValueError(
+                f"Unknown distribution {dist!r}; use a scipy.stats name such as 'norm' or 'expon'."
+            )
         cdf = getattr(stats, dist)(*params).cdf
         res = stats.kstest(x, cdf, alternative=alt, method="auto" if method == "auto" else method)
         name_en, name_id = _DISTS.get(dist, (dist, dist))
         nums = M("D = {d}, {p}", "D = {d}, {p}", d=num(res.statistic), p=pp(res.pvalue))
         return _result(
-            kind="dist1", test="Kolmogorov-Smirnov test (one sample)", test_id="Uji Kolmogorov-Smirnov (satu sampel)",
-            key="ks_one", stat=float(res.statistic), stat_name="D", p=float(res.pvalue), alpha=alpha,
-            checks=M("Whether the data follow a {d} distribution with the given parameters.",
-                     "Apakah data mengikuti distribusi {d_id} dengan parameter yang diberikan.", d=name_en, d_id=name_id),
-            null=M("the data follow that distribution", "data mengikuti distribusi itu"), nums=nums,
-            details={"dist": dist, "params": tuple(params)}, extra={"dist": name_en},
+            kind="dist1",
+            test="Kolmogorov-Smirnov test (one sample)",
+            test_id="Uji Kolmogorov-Smirnov (satu sampel)",
+            key="ks_one",
+            stat=float(res.statistic),
+            stat_name="D",
+            p=float(res.pvalue),
+            alpha=alpha,
+            checks=M(
+                "Whether the data follow a {d} distribution with the given parameters.",
+                "Apakah data mengikuti distribusi {d_id} dengan parameter yang diberikan.",
+                d=name_en,
+                d_id=name_id,
+            ),
+            null=M("the data follow that distribution", "data mengikuti distribusi itu"),
+            nums=nums,
+            details={"dist": dist, "params": tuple(params)},
+            extra={"dist": name_en},
         )
     yv = clean(y, "y", 2)
     res = stats.ks_2samp(x, yv, alternative=alt, method="auto" if method == "auto" else method)
     nums = M("D = {d}, {p}", "D = {d}, {p}", d=num(res.statistic), p=pp(res.pvalue))
     return _result(
-        kind="dist2", test="Kolmogorov-Smirnov test (two samples)", test_id="Uji Kolmogorov-Smirnov (dua sampel)",
-        key="ks_two", stat=float(res.statistic), stat_name="D", p=float(res.pvalue), alpha=alpha,
-        checks=M("Whether two samples come from the same distribution, using the largest gap between their "
-                 "cumulative shares.",
-                 "Apakah dua sampel berasal dari distribusi yang sama, memakai selisih terbesar antara proporsi "
-                 "kumulatifnya."),
-        null=M("both samples come from the same distribution", "kedua sampel berasal dari distribusi yang sama"),
-        nums=nums, details={"location": float(getattr(res, "statistic_location", np.nan))},
+        kind="dist2",
+        test="Kolmogorov-Smirnov test (two samples)",
+        test_id="Uji Kolmogorov-Smirnov (dua sampel)",
+        key="ks_two",
+        stat=float(res.statistic),
+        stat_name="D",
+        p=float(res.pvalue),
+        alpha=alpha,
+        checks=M(
+            "Whether two samples come from the same distribution, using the largest gap between their "
+            "cumulative shares.",
+            "Apakah dua sampel berasal dari distribusi yang sama, memakai selisih terbesar antara proporsi "
+            "kumulatifnya.",
+        ),
+        null=M(
+            "both samples come from the same distribution", "kedua sampel berasal dari distribusi yang sama"
+        ),
+        nums=nums,
+        details={"location": float(getattr(res, "statistic_location", np.nan))},
     )
 
 
@@ -1076,23 +1427,44 @@ def cramer_von_mises(x, y=None, *, dist: str = "norm", params: tuple = (), alpha
         name_en, name_id = _DISTS.get(dist, (dist, dist))
         nums = M("W-squared = {w}, {p}", "W-kuadrat = {w}, {p}", w=num(res.statistic), p=pp(res.pvalue))
         return _result(
-            kind="dist1", test="Cramer-von Mises test (one sample)", test_id="Uji Cramer-von Mises (satu sampel)",
-            key="cvm_one", stat=float(res.statistic), stat_name="W-squared", stat_name_id="W-kuadrat",
-            p=float(res.pvalue), alpha=alpha,
-            checks=M("Whether the data follow a {d} distribution with the given parameters.",
-                     "Apakah data mengikuti distribusi {d_id} dengan parameter yang diberikan.", d=name_en, d_id=name_id),
-            null=M("the data follow that distribution", "data mengikuti distribusi itu"), nums=nums,
+            kind="dist1",
+            test="Cramer-von Mises test (one sample)",
+            test_id="Uji Cramer-von Mises (satu sampel)",
+            key="cvm_one",
+            stat=float(res.statistic),
+            stat_name="W-squared",
+            stat_name_id="W-kuadrat",
+            p=float(res.pvalue),
+            alpha=alpha,
+            checks=M(
+                "Whether the data follow a {d} distribution with the given parameters.",
+                "Apakah data mengikuti distribusi {d_id} dengan parameter yang diberikan.",
+                d=name_en,
+                d_id=name_id,
+            ),
+            null=M("the data follow that distribution", "data mengikuti distribusi itu"),
+            nums=nums,
             extra={"dist": name_en},
         )
     yv = clean(y, "y", 2)
     res = stats.cramervonmises_2samp(x, yv)
     nums = M("T = {t}, {p}", "T = {t}, {p}", t=num(res.statistic), p=pp(res.pvalue))
     return _result(
-        kind="dist2", test="Cramer-von Mises test (two samples)", test_id="Uji Cramer-von Mises (dua sampel)",
-        key="cvm_two", stat=float(res.statistic), stat_name="T", p=float(res.pvalue), alpha=alpha,
-        checks=M("Whether two samples come from the same distribution.",
-                 "Apakah dua sampel berasal dari distribusi yang sama."),
-        null=M("both samples come from the same distribution", "kedua sampel berasal dari distribusi yang sama"),
+        kind="dist2",
+        test="Cramer-von Mises test (two samples)",
+        test_id="Uji Cramer-von Mises (dua sampel)",
+        key="cvm_two",
+        stat=float(res.statistic),
+        stat_name="T",
+        p=float(res.pvalue),
+        alpha=alpha,
+        checks=M(
+            "Whether two samples come from the same distribution.",
+            "Apakah dua sampel berasal dari distribusi yang sama.",
+        ),
+        null=M(
+            "both samples come from the same distribution", "kedua sampel berasal dari distribusi yang sama"
+        ),
         nums=nums,
     )
 
@@ -1117,12 +1489,24 @@ def anderson_ksamp(*groups, data=None, y=None, group=None, alpha: float = 0.05) 
     stat, p = float(res.statistic), float(res.pvalue)
     nums = M("T.AD = {a}, {p}", "T.AD = {a}, {p}", a=num(stat), p=pp(p))
     return _result(
-        kind="dist2", test="Anderson-Darling k-sample test", test_id="Uji Anderson-Darling k-sampel",
-        key="anderson_ksamp", stat=stat, stat_name="T.AD", p=p, alpha=alpha,
-        checks=M("Whether {k} samples come from the same distribution, with extra weight on the tails.",
-                 "Apakah {k} sampel berasal dari distribusi yang sama, dengan bobot lebih pada ekor.", k=len(samples)),
-        null=M("all samples come from the same distribution", "semua sampel berasal dari distribusi yang sama"),
-        nums=nums, table=describe(names, samples),
+        kind="dist2",
+        test="Anderson-Darling k-sample test",
+        test_id="Uji Anderson-Darling k-sampel",
+        key="anderson_ksamp",
+        stat=stat,
+        stat_name="T.AD",
+        p=p,
+        alpha=alpha,
+        checks=M(
+            "Whether {k} samples come from the same distribution, with extra weight on the tails.",
+            "Apakah {k} sampel berasal dari distribusi yang sama, dengan bobot lebih pada ekor.",
+            k=len(samples),
+        ),
+        null=M(
+            "all samples come from the same distribution", "semua sampel berasal dari distribusi yang sama"
+        ),
+        nums=nums,
+        table=describe(names, samples),
     )
 
 
@@ -1131,8 +1515,17 @@ def anderson_ksamp(*groups, data=None, y=None, group=None, alpha: float = 0.05) 
 # ---------------------------------------------------------------------------------------------
 
 
-def friedman(data, *, y=None, within=None, subject=None, alpha: float = 0.05, conf_level: float = 0.95,
-             n_boot: int = 2000, seed: int = 0) -> TestResult:
+def friedman(
+    data,
+    *,
+    y=None,
+    within=None,
+    subject=None,
+    alpha: float = 0.05,
+    conf_level: float = 0.95,
+    n_boot: int = 2000,
+    seed: int = 0,
+) -> TestResult:
     """Friedman test: do 3+ conditions measured on the same cases differ in typical values?
 
     The rank-based alternative to one-way repeated-measures ANOVA. Each case
@@ -1161,25 +1554,53 @@ def friedman(data, *, y=None, within=None, subject=None, alpha: float = 0.05, co
     chi = _friedman_stat(mat)
     p = float(stats.chi2.sf(chi, k - 1))
     w = chi / (n * (k - 1))
-    ci = fx.bootstrap_rows_ci(lambda m: _friedman_stat(m) / (m.shape[0] * (k - 1)), mat, conf, n_boot, seed) \
-        if n_boot else None
+    ci = (
+        fx.bootstrap_rows_ci(lambda m: _friedman_stat(m) / (m.shape[0] * (k - 1)), mat, conf, n_boot, seed)
+        if n_boot
+        else None
+    )
     ranks = np.apply_along_axis(stats.rankdata, 1, mat)
-    table = pd.DataFrame({"condition": conds, "median": np.median(mat, axis=0), "mean_rank": ranks.mean(axis=0)})
-    nums = M("chi-squared({df}) = {c}, {p}, n = {n}", "chi-kuadrat({df}) = {c}, {p}, n = {n}", df=k - 1, c=num(chi),
-             p=pp(p), n=n)
+    table = pd.DataFrame(
+        {"condition": conds, "median": np.median(mat, axis=0), "mean_rank": ranks.mean(axis=0)}
+    )
+    nums = M(
+        "chi-squared({df}) = {c}, {p}, n = {n}",
+        "chi-kuadrat({df}) = {c}, {p}, n = {n}",
+        df=k - 1,
+        c=num(chi),
+        p=pp(p),
+        n=n,
+    )
     return _result(
-        kind="blocks", test="Friedman test", test_id="Uji Friedman", key="friedman", stat=float(chi),
-        stat_name="chi-squared", stat_name_id="chi-kuadrat", p=p, alpha=alpha,
-        checks=M("Whether {k} conditions measured on the same {n} cases differ, ranking the conditions within "
-                 "each case.",
-                 "Apakah {k} kondisi yang diukur pada {n} kasus yang sama berbeda, dengan memeringkat kondisi di "
-                 "dalam tiap kasus.", k=k, n=n),
-        null=M("every condition is equally likely to rank first", "setiap kondisi sama mungkinnya menempati peringkat pertama"),
+        kind="blocks",
+        test="Friedman test",
+        test_id="Uji Friedman",
+        key="friedman",
+        stat=float(chi),
+        stat_name="chi-squared",
+        stat_name_id="chi-kuadrat",
+        p=p,
+        alpha=alpha,
+        checks=M(
+            "Whether {k} conditions measured on the same {n} cases differ, ranking the conditions within "
+            "each case.",
+            "Apakah {k} kondisi yang diukur pada {n} kasus yang sama berbeda, dengan memeringkat kondisi di "
+            "dalam tiap kasus.",
+            k=k,
+            n=n,
+        ),
+        null=M(
+            "every condition is equally likely to rank first",
+            "setiap kondisi sama mungkinnya menempati peringkat pertama",
+        ),
         nums=nums,
         effect=EffectSize("Kendall's W", float(w), ci, conf, size_word(w, fx.W_CUTS), name_id="W Kendall"),
-        table=table, details={"df": k - 1, "n": n, "conditions": conds},
-        next_sig=M("See which conditions differ with pm.posthoc_blocks(data, method='nemenyi' or 'conover').",
-                   "Lihat kondisi mana yang berbeda dengan pm.posthoc_blocks(data, method='nemenyi' atau 'conover')."),
+        table=table,
+        details={"df": k - 1, "n": n, "conditions": conds},
+        next_sig=M(
+            "See which conditions differ with pm.posthoc_blocks(data, method='nemenyi' or 'conover').",
+            "Lihat kondisi mana yang berbeda dengan pm.posthoc_blocks(data, method='nemenyi' atau 'conover').",
+        ),
     )
 
 
@@ -1206,27 +1627,59 @@ def kendalls_w(data, *, y=None, within=None, subject=None, alpha: float = 0.05) 
     worded for agreement between raters.
     """
     r = friedman(data, y=y, within=within, subject=subject, alpha=alpha, n_boot=0)
-    w = r.effect.value
-    sig = bool(r.p_value < alpha)
-    nums = M("W = {w}, chi-squared({df}) = {c}, {p}", "W = {w}, chi-kuadrat({df}) = {c}, {p}", w=num(w),
-             df=r.details["df"], c=num(r.statistic), p=pp(r.p_value))
+    w = r.effect.value if r.effect is not None else float("nan")
+    p_val = r.p_value if r.p_value is not None else 1.0
+    sig = bool(p_val < alpha)
+    nums = M(
+        "W = {w}, chi-squared({df}) = {c}, {p}",
+        "W = {w}, chi-kuadrat({df}) = {c}, {p}",
+        w=num(w),
+        df=r.details["df"],
+        c=num(r.statistic),
+        p=pp(r.p_value),
+    )
     return make(
-        test="Kendall's W (agreement)", test_id="W Kendall (kesepakatan)", key="kendalls_w", statistic=w,
-        p_value=r.p_value, alpha=alpha, significant=sig, statistic_name="W",
-        checks=M("Whether the raters agree on how to order the items.",
-                 "Apakah para penilai sepakat dalam mengurutkan item."),
+        test="Kendall's W (agreement)",
+        test_id="W Kendall (kesepakatan)",
+        key="kendalls_w",
+        statistic=w,
+        p_value=r.p_value,
+        alpha=alpha,
+        significant=sig,
+        statistic_name="W",
+        checks=M(
+            "Whether the raters agree on how to order the items.",
+            "Apakah para penilai sepakat dalam mengurutkan item.",
+        ),
         null=M("the raters' orders are unrelated", "urutan para penilai tidak saling berkaitan"),
-        verdict=(M("The raters agree beyond chance ({nums}).", "Para penilai sepakat melebihi kebetulan ({nums}).",
-                   nums=nums) if sig else
-                 M("No clear agreement among the raters ({nums}).", "Tidak ada kesepakatan jelas di antara penilai ({nums}).",
-                   nums=nums)),
-        meaning=M("W of {w} means {lvl} agreement.", "W sebesar {w} berarti kesepakatan {lvl_id}.", w=num(w),
-                  lvl={"negligible": "almost no", "small": "weak", "medium": "moderate", "large": "strong"}
-                  [size_word(w, fx.W_CUTS)],
-                  lvl_id={"negligible": "hampir tidak ada", "small": "lemah", "medium": "sedang", "large": "kuat"}
-                  [size_word(w, fx.W_CUTS)]),
+        verdict=(
+            M(
+                "The raters agree beyond chance ({nums}).",
+                "Para penilai sepakat melebihi kebetulan ({nums}).",
+                nums=nums,
+            )
+            if sig
+            else M(
+                "No clear agreement among the raters ({nums}).",
+                "Tidak ada kesepakatan jelas di antara penilai ({nums}).",
+                nums=nums,
+            )
+        ),
+        meaning=M(
+            "W of {w} means {lvl} agreement.",
+            "W sebesar {w} berarti kesepakatan {lvl_id}.",
+            w=num(w),
+            lvl={"negligible": "almost no", "small": "weak", "medium": "moderate", "large": "strong"}[
+                size_word(w, fx.W_CUTS)
+            ],
+            lvl_id={"negligible": "hampir tidak ada", "small": "lemah", "medium": "sedang", "large": "kuat"}[
+                size_word(w, fx.W_CUTS)
+            ],
+        ),
         next_step=M("Report W, chi-square, df and p.", "Laporkan W, chi-kuadrat, df dan p."),
-        effect=r.effect, table=r.table, details=r.details,
+        effect=r.effect,
+        table=r.table,
+        details=r.details,
     )
 
 
@@ -1246,28 +1699,51 @@ def quade(data, *, y=None, within=None, subject=None, alpha: float = 0.05) -> Te
     a = (s**2).sum()
     bb = (s.sum(axis=0) ** 2).sum() / b
     if a == bb:
-        raise ValueError("The Quade statistic cannot be computed for these data (no variation between ranks).")
+        raise ValueError(
+            "The Quade statistic cannot be computed for these data (no variation between ranks)."
+        )
     f = (b - 1) * bb / (a - bb)
     df1, df2 = k - 1, (b - 1) * (k - 1)
     p = float(stats.f.sf(f, df1, df2))
     nums = M("F({d1}, {d2}) = {f}, {p}", "F({d1}, {d2}) = {f}, {p}", d1=df1, d2=df2, f=num(f), p=pp(p))
     table = pd.DataFrame({"condition": conds, "median": np.median(mat, axis=0), "mean_rank": r.mean(axis=0)})
     return _result(
-        kind="blocks", test="Quade test", test_id="Uji Quade", key="quade", stat=float(f), stat_name="F", p=p,
+        kind="blocks",
+        test="Quade test",
+        test_id="Uji Quade",
+        key="quade",
+        stat=float(f),
+        stat_name="F",
+        p=p,
         alpha=alpha,
-        checks=M("Whether {k} conditions on the same cases differ, giving more weight to cases whose values vary "
-                 "more.",
-                 "Apakah {k} kondisi pada kasus yang sama berbeda, dengan bobot lebih pada kasus yang nilainya lebih "
-                 "bervariasi.", k=k),
-        null=M("the conditions do not differ", "kondisi tidak berbeda"), nums=nums, table=table,
+        checks=M(
+            "Whether {k} conditions on the same cases differ, giving more weight to cases whose values vary "
+            "more.",
+            "Apakah {k} kondisi pada kasus yang sama berbeda, dengan bobot lebih pada kasus yang nilainya lebih "
+            "bervariasi.",
+            k=k,
+        ),
+        null=M("the conditions do not differ", "kondisi tidak berbeda"),
+        nums=nums,
+        table=table,
         details={"df1": df1, "df2": df2, "conditions": conds},
-        next_sig=M("See which conditions differ with pm.posthoc_blocks(data, method='quade').",
-                   "Lihat kondisi mana yang berbeda dengan pm.posthoc_blocks(data, method='quade')."),
+        next_sig=M(
+            "See which conditions differ with pm.posthoc_blocks(data, method='quade').",
+            "Lihat kondisi mana yang berbeda dengan pm.posthoc_blocks(data, method='quade').",
+        ),
     )
 
 
-def page_trend(data, *, y=None, within=None, subject=None, predicted_ranks=None, method: str = "auto",
-               alpha: float = 0.05) -> TestResult:
+def page_trend(
+    data,
+    *,
+    y=None,
+    within=None,
+    subject=None,
+    predicted_ranks=None,
+    method: str = "auto",
+    alpha: float = 0.05,
+) -> TestResult:
     """Page's trend test: do values rise steadily across ordered conditions measured on the same cases?
 
     The columns must be in the predicted order, from expected lowest to
@@ -1280,12 +1756,21 @@ def page_trend(data, *, y=None, within=None, subject=None, predicted_ranks=None,
     res = stats.page_trend_test(mat, predicted_ranks=predicted_ranks, method=method)
     nums = M("L = {l}, {p}", "L = {l}, {p}", l=num(res.statistic, 1), p=pp(res.pvalue))
     return _result(
-        kind="trend", test="Page's trend test", test_id="Uji tren Page", key="page_trend",
-        stat=float(res.statistic), stat_name="L", p=float(res.pvalue), alpha=alpha,
-        checks=M("Whether values rise steadily across conditions in the predicted order, for the same cases.",
-                 "Apakah nilai naik secara teratur di sepanjang kondisi sesuai urutan yang diprediksi, pada kasus "
-                 "yang sama."),
-        null=M("there is no trend across the conditions", "tidak ada tren di sepanjang kondisi"), nums=nums,
+        kind="trend",
+        test="Page's trend test",
+        test_id="Uji tren Page",
+        key="page_trend",
+        stat=float(res.statistic),
+        stat_name="L",
+        p=float(res.pvalue),
+        alpha=alpha,
+        checks=M(
+            "Whether values rise steadily across conditions in the predicted order, for the same cases.",
+            "Apakah nilai naik secara teratur di sepanjang kondisi sesuai urutan yang diprediksi, pada kasus "
+            "yang sama.",
+        ),
+        null=M("there is no trend across the conditions", "tidak ada tren di sepanjang kondisi"),
+        nums=nums,
         details={"method": res.method, "conditions": conds},
     )
 
@@ -1295,9 +1780,17 @@ def page_trend(data, *, y=None, within=None, subject=None, predicted_ranks=None,
 # ---------------------------------------------------------------------------------------------
 
 
-def jonckheere_terpstra(*groups, data=None, y=None, group=None, alternative: str = "two-sided",
-                        method: str = "auto", n_perm: int = 20000, seed: int = 0,
-                        alpha: float = 0.05) -> TestResult:
+def jonckheere_terpstra(
+    *groups,
+    data=None,
+    y=None,
+    group=None,
+    alternative: str = "two-sided",
+    method: str = "auto",
+    n_perm: int = 20000,
+    seed: int = 0,
+    alpha: float = 0.05,
+) -> TestResult:
     """Jonckheere-Terpstra test: do values rise (or fall) steadily across ordered groups?
 
     Give the groups in their natural order (for example low, medium, high
@@ -1331,11 +1824,14 @@ def jonckheere_terpstra(*groups, data=None, y=None, group=None, alternative: str
     N = pooled.size
     mean = (N**2 - (ns**2).sum()) / 4
     _, t = np.unique(pooled, return_counts=True)
-    var = ((N * (N - 1) * (2 * N + 5) - (ns * (ns - 1) * (2 * ns + 5)).sum() - (t * (t - 1) * (2 * t + 5)).sum()) / 72
-           + (ns * (ns - 1) * (ns - 2)).sum() * (t * (t - 1) * (t - 2)).sum() / (36 * N * (N - 1) * (N - 2))
-           + (ns * (ns - 1)).sum() * (t * (t - 1)).sum() / (8 * N * (N - 1)))
+    var = (
+        (N * (N - 1) * (2 * N + 5) - (ns * (ns - 1) * (2 * ns + 5)).sum() - (t * (t - 1) * (2 * t + 5)).sum())
+        / 72
+        + (ns * (ns - 1) * (ns - 2)).sum() * (t * (t - 1) * (t - 2)).sum() / (36 * N * (N - 1) * (N - 2))
+        + (ns * (ns - 1)).sum() * (t * (t - 1)).sum() / (8 * N * (N - 1))
+    )
     z = (jt - mean) / math.sqrt(var)
-    ties = t.max() > 1
+    ties = int(np.max(t)) > 1
     use_exact = method == "exact" or (method == "auto" and N < 50 and not ties)
     how = "asymptotic"
     if use_exact:
@@ -1346,22 +1842,40 @@ def jonckheere_terpstra(*groups, data=None, y=None, group=None, alternative: str
         pl = float((dist <= jt + 1e-9).mean())
         p = {"greater": pu, "less": pl, "two-sided": min(1.0, 2 * min(pu, pl))}[alt]
     else:
-        p = {"greater": stats.norm.sf(z), "less": stats.norm.cdf(z),
-             "two-sided": 2 * stats.norm.sf(abs(z))}[alt]
+        p = {"greater": stats.norm.sf(z), "less": stats.norm.cdf(z), "two-sided": 2 * stats.norm.sf(abs(z))}[
+            alt
+        ]
     tau = (jt - mean) / (N**2 - (ns**2).sum()) * 2
     nums = M("JT = {j}, z = {z}, {p}", "JT = {j}, z = {z}, {p}", j=num(jt, 1), z=num(z), p=pp(p))
     return _result(
-        kind="trend", test="Jonckheere-Terpstra test", test_id="Uji Jonckheere-Terpstra", key="jonckheere",
-        stat=float(jt), stat_name="JT", p=float(p), alpha=alpha,
-        checks=M("Whether values rise or fall steadily across {k} groups given in their natural order.",
-                 "Apakah nilai naik atau turun secara teratur di sepanjang {k} kelompok yang diberikan sesuai urutan "
-                 "alaminya.", k=len(samples)),
-        null=M("there is no ordered trend across the groups", "tidak ada tren berurutan di sepanjang kelompok"),
+        kind="trend",
+        test="Jonckheere-Terpstra test",
+        test_id="Uji Jonckheere-Terpstra",
+        key="jonckheere",
+        stat=float(jt),
+        stat_name="JT",
+        p=float(p),
+        alpha=alpha,
+        checks=M(
+            "Whether values rise or fall steadily across {k} groups given in their natural order.",
+            "Apakah nilai naik atau turun secara teratur di sepanjang {k} kelompok yang diberikan sesuai urutan "
+            "alaminya.",
+            k=len(samples),
+        ),
+        null=M(
+            "there is no ordered trend across the groups", "tidak ada tren berurutan di sepanjang kelompok"
+        ),
         nums=nums,
-        effect=EffectSize("Kendall's tau (JT)", float(tau), None, 0.95, size_word(tau, fx.R_CUTS),
-                          name_id="tau Kendall (JT)"),
-        table=describe(names, samples), details={"z": float(z), "variance": float(var), "p_method": how,
-                                                 "groups": names},
+        effect=EffectSize(
+            "Kendall's tau (JT)",
+            float(tau),
+            None,
+            0.95,
+            size_word(tau, fx.R_CUTS),
+            name_id="tau Kendall (JT)",
+        ),
+        table=describe(names, samples),
+        details={"z": float(z), "variance": float(var), "p_method": how, "groups": names},
     )
 
 
@@ -1427,12 +1941,18 @@ def runs_test(x, *, cutoff="median", alternative: str = "two-sided", alpha: floa
     x = x[np.isfinite(x)]
     if x.size < 3:
         raise ValueError("The runs test needs at least 3 values.")
-    c = float(np.median(x)) if cutoff == "median" else (float(np.mean(x)) if cutoff == "mean" else float(cutoff))
+    c = (
+        float(np.median(x))
+        if cutoff == "median"
+        else (float(np.mean(x)) if cutoff == "mean" else float(cutoff))
+    )
     s = x[x != c] > c
     return _runs(s, alt, alpha, "Runs test (randomness)", "Uji run (keacakan)", "runs_test", c)
 
 
-def _runs(s: np.ndarray, alt: str, alpha: float, test: str, test_id: str, key: str, cutoff=None) -> TestResult:
+def _runs(
+    s: np.ndarray, alt: str, alpha: float, test: str, test_id: str, key: str, cutoff=None
+) -> TestResult:
     n1, n2 = int(s.sum()), int((~s).sum())
     if n1 == 0 or n2 == 0:
         raise ValueError("All values fall on one side, so runs cannot be counted.")
@@ -1442,18 +1962,36 @@ def _runs(s: np.ndarray, alt: str, alpha: float, test: str, test_id: str, key: s
     var = 2 * n1 * n2 * (2 * n1 * n2 - n) / (n**2 * (n - 1))
     z = (runs - mu) / math.sqrt(var)
     p = {"two-sided": 2 * stats.norm.sf(abs(z)), "less": stats.norm.cdf(z), "greater": stats.norm.sf(z)}[alt]
-    nums = M("{r} runs (expected {e}), z = {z}, {p}", "{r} run (harapan {e}), z = {z}, {p}", r=runs, e=num(mu, 1),
-             z=num(z), p=pp(p))
+    nums = M(
+        "{r} runs (expected {e}), z = {z}, {p}",
+        "{r} run (harapan {e}), z = {z}, {p}",
+        r=runs,
+        e=num(mu, 1),
+        z=num(z),
+        p=pp(p),
+    )
     return _result(
-        kind="random", test=test, test_id=test_id, key=key, stat=float(z), stat_name="z", p=float(p), alpha=alpha,
-        checks=M("Whether values above and below the cut-off follow each other in random order.",
-                 "Apakah nilai di atas dan di bawah batas muncul dalam urutan acak."),
-        null=M("the order is random", "urutannya acak"), nums=nums,
+        kind="random",
+        test=test,
+        test_id=test_id,
+        key=key,
+        stat=float(z),
+        stat_name="z",
+        p=float(p),
+        alpha=alpha,
+        checks=M(
+            "Whether values above and below the cut-off follow each other in random order.",
+            "Apakah nilai di atas dan di bawah batas muncul dalam urutan acak.",
+        ),
+        null=M("the order is random", "urutannya acak"),
+        nums=nums,
         details={"runs": runs, "n_above": n1, "n_below": n2, "expected_runs": mu, "cutoff": cutoff},
-        next_sig=M("Plot the values in order. For a time series, check for trend (pm.mann_kendall) and "
-                   "autocorrelation (pm.ljung_box).",
-                   "Gambarkan nilai sesuai urutan. Untuk deret waktu, periksa tren (pm.mann_kendall) dan "
-                   "autokorelasi (pm.ljung_box)."),
+        next_sig=M(
+            "Plot the values in order. For a time series, check for trend (pm.mann_kendall) and "
+            "autocorrelation (pm.ljung_box).",
+            "Gambarkan nilai sesuai urutan. Untuk deret waktu, periksa tren (pm.mann_kendall) dan "
+            "autokorelasi (pm.ljung_box).",
+        ),
     )
 
 
@@ -1468,15 +2006,24 @@ def wald_wolfowitz(x, y, *, alpha: float = 0.05) -> TestResult:
     alpha = check_alpha(alpha)
     a, b = clean(x, "x", 2), clean(y, "y", 2)
     if np.intersect1d(a, b).size:
-        raise ValueError("Some values appear in both samples; the two-sample runs test needs no ties between them.")
+        raise ValueError(
+            "Some values appear in both samples; the two-sample runs test needs no ties between them."
+        )
     labels = np.concatenate([np.ones(a.size, bool), np.zeros(b.size, bool)])
     order = np.argsort(np.concatenate([a, b]), kind="mergesort")
-    r = _runs(labels[order], "less", alpha, "Wald-Wolfowitz runs test (two samples)",
-              "Uji run Wald-Wolfowitz (dua sampel)", "wald_wolfowitz")
-    r.msgs["checks"] = M("Whether two samples mix evenly when sorted together; few runs of the same label mean "
-                         "they differ.",
-                         "Apakah dua sampel bercampur merata bila diurutkan bersama; sedikit run label yang sama "
-                         "berarti keduanya berbeda.")
+    r = _runs(
+        labels[order],
+        "less",
+        alpha,
+        "Wald-Wolfowitz runs test (two samples)",
+        "Uji run Wald-Wolfowitz (dua sampel)",
+        "wald_wolfowitz",
+    )
+    r.msgs["checks"] = M(
+        "Whether two samples mix evenly when sorted together; few runs of the same label mean they differ.",
+        "Apakah dua sampel bercampur merata bila diurutkan bersama; sedikit run label yang sama "
+        "berarti keduanya berbeda.",
+    )
     r.checks = r.msgs["checks"].render("en")
     return r
 
@@ -1507,17 +2054,42 @@ def mann_kendall(x, *, alternative: str = "two-sided", alpha: float = 0.05) -> T
     p = {"two-sided": 2 * stats.norm.sf(abs(z)), "greater": stats.norm.sf(z), "less": stats.norm.cdf(z)}[alt]
     tau = stats.kendalltau(t, x).statistic
     ts = stats.theilslopes(x, t)
-    nums = M("S = {s}, z = {z}, {p}; Sen's slope {sl} per step", "S = {s}, z = {z}, {p}; kemiringan Sen {sl} per langkah",
-             s=num(s, 0), z=num(z), p=pp(p), sl=num(ts.slope))
+    nums = M(
+        "S = {s}, z = {z}, {p}; Sen's slope {sl} per step",
+        "S = {s}, z = {z}, {p}; kemiringan Sen {sl} per langkah",
+        s=num(s, 0),
+        z=num(z),
+        p=pp(p),
+        sl=num(ts.slope),
+    )
     return _result(
-        kind="trend", test="Mann-Kendall trend test", test_id="Uji tren Mann-Kendall", key="mann_kendall", stat=s,
-        stat_name="S", p=float(p), alpha=alpha,
-        checks=M("Whether the series tends to go up or down over time.",
-                 "Apakah deret cenderung naik atau turun seiring waktu."),
-        null=M("there is no trend over time", "tidak ada tren seiring waktu"), nums=nums,
-        effect=EffectSize("Kendall's tau-b", float(tau), None, 0.95, size_word(tau, fx.R_CUTS), name_id="tau-b Kendall"),
-        effects=[EffectSize("Sen's slope", float(ts.slope), (float(ts.low_slope), float(ts.high_slope)), 0.95, None,
-                            name_id="kemiringan Sen")],
+        kind="trend",
+        test="Mann-Kendall trend test",
+        test_id="Uji tren Mann-Kendall",
+        key="mann_kendall",
+        stat=s,
+        stat_name="S",
+        p=float(p),
+        alpha=alpha,
+        checks=M(
+            "Whether the series tends to go up or down over time.",
+            "Apakah deret cenderung naik atau turun seiring waktu.",
+        ),
+        null=M("there is no trend over time", "tidak ada tren seiring waktu"),
+        nums=nums,
+        effect=EffectSize(
+            "Kendall's tau-b", float(tau), None, 0.95, size_word(tau, fx.R_CUTS), name_id="tau-b Kendall"
+        ),
+        effects=[
+            EffectSize(
+                "Sen's slope",
+                float(ts.slope),
+                (float(ts.low_slope), float(ts.high_slope)),
+                0.95,
+                None,
+                name_id="kemiringan Sen",
+            )
+        ],
         details={"z": float(z), "variance": float(var)},
     )
 
@@ -1531,19 +2103,32 @@ def cox_stuart(x, *, alternative: str = "two-sided", alpha: float = 0.05) -> Tes
     x = clean(x, "x", 4)
     n = x.size
     c = n // 2
-    first, second = x[:c], x[n - c:]
+    first, second = x[:c], x[n - c :]
     d = second - first
     pos, neg = int((d > 0).sum()), int((d < 0).sum())
     if pos + neg == 0:
         raise ValueError("No pair changed, so the Cox-Stuart test has nothing to count.")
     res = stats.binomtest(pos, pos + neg, 0.5, alternative=alt)
-    nums = M("{pos} up and {neg} down, {p}", "{pos} naik dan {neg} turun, {p}", pos=pos, neg=neg, p=pp(res.pvalue))
+    nums = M(
+        "{pos} up and {neg} down, {p}", "{pos} naik dan {neg} turun, {p}", pos=pos, neg=neg, p=pp(res.pvalue)
+    )
     return _result(
-        kind="trend", test="Cox-Stuart trend test", test_id="Uji tren Cox-Stuart", key="cox_stuart", stat=float(pos),
-        stat_name="increases", stat_name_id="kenaikan", p=float(res.pvalue), alpha=alpha,
-        checks=M("Whether later values tend to be higher (or lower) than earlier ones.",
-                 "Apakah nilai belakangan cenderung lebih tinggi (atau rendah) daripada nilai awal."),
-        null=M("there is no trend", "tidak ada tren"), nums=nums, details={"up": pos, "down": neg},
+        kind="trend",
+        test="Cox-Stuart trend test",
+        test_id="Uji tren Cox-Stuart",
+        key="cox_stuart",
+        stat=float(pos),
+        stat_name="increases",
+        stat_name_id="kenaikan",
+        p=float(res.pvalue),
+        alpha=alpha,
+        checks=M(
+            "Whether later values tend to be higher (or lower) than earlier ones.",
+            "Apakah nilai belakangan cenderung lebih tinggi (atau rendah) daripada nilai awal.",
+        ),
+        null=M("there is no trend", "tidak ada tren"),
+        nums=nums,
+        details={"up": pos, "down": neg},
     )
 
 
@@ -1566,8 +2151,16 @@ def _pairs(x, y, data):
     return a, b
 
 
-def spearman(x, y, *, data=None, alternative: str = "two-sided", method: str = "auto", alpha: float = 0.05,
-             conf_level: float = 0.95) -> TestResult:
+def spearman(
+    x,
+    y,
+    *,
+    data=None,
+    alternative: str = "two-sided",
+    method: str = "auto",
+    alpha: float = 0.05,
+    conf_level: float = 0.95,
+) -> TestResult:
     """Spearman's rank correlation rho: do two variables rise and fall together (not only in a straight line)?
 
     Parameters
@@ -1604,25 +2197,50 @@ def spearman(x, y, *, data=None, alternative: str = "two-sided", method: str = "
         pu = float((ds <= d_obs + 1e-9).mean())
         p = {"greater": pu, "less": pl, "two-sided": min(1.0, 2 * min(pu, pl))}[alt]
     else:
-        t = rho * math.sqrt((n - 2) / max(1e-300, 1 - rho**2)) if abs(rho) < 1 else math.copysign(math.inf, rho)
-        p = {"two-sided": 2 * stats.t.sf(abs(t), n - 2), "greater": stats.t.sf(t, n - 2),
-             "less": stats.t.cdf(t, n - 2)}[alt]
+        t = (
+            rho * math.sqrt((n - 2) / max(1e-300, 1 - rho**2))
+            if abs(rho) < 1
+            else math.copysign(math.inf, rho)
+        )
+        p = {
+            "two-sided": 2 * stats.t.sf(abs(t), n - 2),
+            "greater": stats.t.sf(t, n - 2),
+            "less": stats.t.cdf(t, n - 2),
+        }[alt]
     se = math.sqrt((1 + rho**2 / 2) / (n - 3))
     ci = fx.fisher_z_ci(rho, se, conf, alt)
     nums = M("rho = {r}, {p}, n = {n}", "rho = {r}, {p}, n = {n}", r=num(rho), p=pp(p), n=n)
     return _result(
-        kind="corr", test="Spearman's rank correlation", test_id="Korelasi peringkat Spearman", key="spearman",
-        stat=rho, stat_name="rho", p=float(p), alpha=alpha,
-        checks=M("Whether two variables tend to rise and fall together, using their ranks.",
-                 "Apakah dua variabel cenderung naik dan turun bersama, memakai peringkatnya."),
-        null=M("the ranks are unrelated (rho = 0)", "peringkatnya tidak berkaitan (rho = 0)"), nums=nums,
+        kind="corr",
+        test="Spearman's rank correlation",
+        test_id="Korelasi peringkat Spearman",
+        key="spearman",
+        stat=rho,
+        stat_name="rho",
+        p=float(p),
+        alpha=alpha,
+        checks=M(
+            "Whether two variables tend to rise and fall together, using their ranks.",
+            "Apakah dua variabel cenderung naik dan turun bersama, memakai peringkatnya.",
+        ),
+        null=M("the ranks are unrelated (rho = 0)", "peringkatnya tidak berkaitan (rho = 0)"),
+        nums=nums,
         effect=EffectSize("Spearman's rho", rho, ci, conf, size_word(rho, fx.R_CUTS), name_id="rho Spearman"),
         details={"n": n, "exact": use_exact, "ties": bool(ties)},
     )
 
 
-def kendall(x, y, *, data=None, variant: str = "b", alternative: str = "two-sided", method: str = "auto",
-            alpha: float = 0.05, conf_level: float = 0.95) -> TestResult:
+def kendall(
+    x,
+    y,
+    *,
+    data=None,
+    variant: str = "b",
+    alternative: str = "two-sided",
+    method: str = "auto",
+    alpha: float = 0.05,
+    conf_level: float = 0.95,
+) -> TestResult:
     """Kendall's rank correlation tau: the balance of pairs that agree versus disagree in order.
 
     Parameters
@@ -1660,15 +2278,37 @@ def kendall(x, y, *, data=None, variant: str = "b", alternative: str = "two-side
     tau = float(res.statistic)
     se = math.sqrt(0.437 / (n - 4)) if n > 4 else float("nan")
     ci = fx.fisher_z_ci(tau, se, conf, alt) if math.isfinite(se) else None
-    nums = M("tau-{v} = {t}, {p}, n = {n}", "tau-{v} = {t}, {p}, n = {n}", v=variant, t=num(tau), p=pp(res.pvalue), n=n)
+    nums = M(
+        "tau-{v} = {t}, {p}, n = {n}",
+        "tau-{v} = {t}, {p}, n = {n}",
+        v=variant,
+        t=num(tau),
+        p=pp(res.pvalue),
+        n=n,
+    )
     return _result(
-        kind="corr", test=f"Kendall's tau-{variant}", test_id=f"tau-{variant} Kendall", key="kendall", stat=tau,
-        stat_name=f"tau-{variant}", p=float(res.pvalue), alpha=alpha,
-        checks=M("Whether pairs of cases tend to be ordered the same way on both variables.",
-                 "Apakah pasangan kasus cenderung berurutan sama pada kedua variabel."),
-        null=M("the orders are unrelated (tau = 0)", "urutannya tidak berkaitan (tau = 0)"), nums=nums,
-        effect=EffectSize(f"Kendall's tau-{variant}", tau, ci, conf, size_word(tau, fx.R_CUTS),
-                          name_id=f"tau-{variant} Kendall"),
+        kind="corr",
+        test=f"Kendall's tau-{variant}",
+        test_id=f"tau-{variant} Kendall",
+        key="kendall",
+        stat=tau,
+        stat_name=f"tau-{variant}",
+        p=float(res.pvalue),
+        alpha=alpha,
+        checks=M(
+            "Whether pairs of cases tend to be ordered the same way on both variables.",
+            "Apakah pasangan kasus cenderung berurutan sama pada kedua variabel.",
+        ),
+        null=M("the orders are unrelated (tau = 0)", "urutannya tidak berkaitan (tau = 0)"),
+        nums=nums,
+        effect=EffectSize(
+            f"Kendall's tau-{variant}",
+            tau,
+            ci,
+            conf,
+            size_word(tau, fx.R_CUTS),
+            name_id=f"tau-{variant} Kendall",
+        ),
         details={"n": n, "method": m},
     )
 
@@ -1688,29 +2328,38 @@ def goodman_kruskal_gamma(x, y, *, data=None, alpha: float = 0.05, conf_level: f
     disc = np.zeros_like(tab)
     for i in range(r):
         for j in range(c):
-            conc[i, j] = tab[:i, :j].sum() + tab[i + 1:, j + 1:].sum()
-            disc[i, j] = tab[:i, j + 1:].sum() + tab[i + 1:, :j].sum()
-    P = (tab * conc).sum() / 2
-    Q = (tab * disc).sum() / 2
+            conc[i, j] = tab[:i, :j].sum() + tab[i + 1 :, j + 1 :].sum()
+            disc[i, j] = tab[:i, j + 1 :].sum() + tab[i + 1 :, :j].sum()
+    P = (tab * conc).sum()
+    Q = (tab * disc).sum()
     if P + Q == 0:
         raise ValueError("Every pair is tied, so gamma cannot be computed.")
     g = (P - Q) / (P + Q)
     ase1 = 4 / (P + Q) ** 2 * math.sqrt((tab * (Q * conc - P * disc) ** 2).sum())
-    ase0 = 2 / (P + Q) * math.sqrt((tab * (conc - disc) ** 2).sum() - (P - Q) ** 2 * 4 / tab.sum())
+    ase0 = 2 / (P + Q) * math.sqrt((tab * (conc - disc) ** 2).sum() - (P - Q) ** 2 / tab.sum())
     z = g / ase0 if ase0 > 0 else float("inf")
     p = float(2 * stats.norm.sf(abs(z)))
     q = stats.norm.ppf(1 - (1 - conf) / 2)
     ci = (max(-1.0, g - q * ase1), min(1.0, g + q * ase1))
     nums = M("gamma = {g}, z = {z}, {p}", "gamma = {g}, z = {z}, {p}", g=num(g), z=num(z), p=pp(p))
     return _result(
-        kind="corr", test="Goodman-Kruskal gamma", test_id="Gamma Goodman-Kruskal", key="gamma", stat=float(g),
-        stat_name="gamma", p=p, alpha=alpha,
-        checks=M("Whether two ordered variables move together, counting agreeing versus disagreeing pairs.",
-                 "Apakah dua variabel berurutan bergerak bersama, dengan menghitung pasangan yang sejalan versus "
-                 "berlawanan."),
-        null=M("there is no association (gamma = 0)", "tidak ada asosiasi (gamma = 0)"), nums=nums,
+        kind="corr",
+        test="Goodman-Kruskal gamma",
+        test_id="Gamma Goodman-Kruskal",
+        key="gamma",
+        stat=float(g),
+        stat_name="gamma",
+        p=p,
+        alpha=alpha,
+        checks=M(
+            "Whether two ordered variables move together, counting agreeing versus disagreeing pairs.",
+            "Apakah dua variabel berurutan bergerak bersama, dengan menghitung pasangan yang sejalan versus "
+            "berlawanan.",
+        ),
+        null=M("there is no association (gamma = 0)", "tidak ada asosiasi (gamma = 0)"),
+        nums=nums,
         effect=EffectSize("gamma", float(g), ci, conf, size_word(g, fx.R_CUTS)),
-        details={"concordant": P, "discordant": Q, "ase1": ase1, "ase0": ase0},
+        details={"concordant_pairs": P / 2, "discordant_pairs": Q / 2, "ase1": ase1, "ase0": ase0},
     )
 
 
@@ -1722,13 +2371,29 @@ def somers_d(x, y, *, data=None, alpha: float = 0.05) -> TestResult:
     res = stats.somersd(a, b)
     nums = M("d = {d}, {p}", "d = {d}, {p}", d=num(res.statistic), p=pp(res.pvalue))
     return _result(
-        kind="corr", test="Somers' d", test_id="d Somers", key="somers_d", stat=float(res.statistic), stat_name="d",
-        p=float(res.pvalue), alpha=alpha,
-        checks=M("How well the order of x predicts the order of y.",
-                 "Seberapa baik urutan x memprediksi urutan y."),
-        null=M("x's order says nothing about y's (d = 0)", "urutan x tidak memberi informasi tentang y (d = 0)"),
-        nums=nums, effect=EffectSize("Somers' d", float(res.statistic), None, 0.95,
-                                     size_word(res.statistic, fx.R_CUTS), name_id="d Somers"),
+        kind="corr",
+        test="Somers' d",
+        test_id="d Somers",
+        key="somers_d",
+        stat=float(res.statistic),
+        stat_name="d",
+        p=float(res.pvalue),
+        alpha=alpha,
+        checks=M(
+            "How well the order of x predicts the order of y.", "Seberapa baik urutan x memprediksi urutan y."
+        ),
+        null=M(
+            "x's order says nothing about y's (d = 0)", "urutan x tidak memberi informasi tentang y (d = 0)"
+        ),
+        nums=nums,
+        effect=EffectSize(
+            "Somers' d",
+            float(res.statistic),
+            None,
+            0.95,
+            size_word(res.statistic, fx.R_CUTS),
+            name_id="d Somers",
+        ),
     )
 
 
@@ -1736,7 +2401,7 @@ def somers_d(x, y, *, data=None, alpha: float = 0.05) -> TestResult:
 # Resampling: permutation and bootstrap
 # ---------------------------------------------------------------------------------------------
 
-_STATS = {"mean": np.mean, "median": np.median}
+_STATS: dict[str, Any] = {"mean": np.mean, "median": np.median}
 
 
 def permutation_test(
@@ -1777,15 +2442,26 @@ def permutation_test(
     if paired:
         a, b, names = paired_from(x, y)
         d = a - b
-        res = stats.permutation_test((d,), lambda z, axis=-1: f(z, axis=axis), permutation_type="samples",
-                                     alternative=alt, n_resamples=n_resamples, rng=np.random.default_rng(seed))
+        res = stats.permutation_test(
+            (d,),
+            lambda z, axis=-1: f(z, axis=axis),
+            permutation_type="samples",
+            alternative=alt,
+            n_resamples=n_resamples,
+            rng=np.random.default_rng(seed),
+        )
         obs = float(f(d))
     else:
         a, b = clean(x, "x", 2), clean(y, "y", 2)
         names = ["x", "y"]
-        res = stats.permutation_test((a, b), lambda u, v, axis=-1: f(u, axis=axis) - f(v, axis=axis),
-                                     permutation_type="independent", alternative=alt, n_resamples=n_resamples,
-                                     rng=np.random.default_rng(seed))
+        res = stats.permutation_test(
+            (a, b),
+            lambda u, v, axis=-1: f(u, axis=axis) - f(v, axis=axis),
+            permutation_type="independent",
+            alternative=alt,
+            n_resamples=n_resamples,
+            rng=np.random.default_rng(seed),
+        )
         obs = float(f(a) - f(b))
     null = np.asarray(res.null_distribution)
     p_val = float(res.pvalue)
@@ -1795,17 +2471,36 @@ def permutation_test(
         exact = null.size < n_resamples
         p_val = hits / null.size if exact else (hits + 1) / (null.size + 1)
     da, di = _dir(obs)
-    nums = M("difference in {s}s {d}, {p} ({b} rearrangements)", "selisih {s_id} {d}, {p} ({b} susunan ulang)",
-             s=statistic, s_id="rata-rata" if statistic == "mean" else "median", d=num(obs), p=pp(p_val),
-             b=len(null))
+    nums = M(
+        "difference in {s}s {d}, {p} ({b} rearrangements)",
+        "selisih {s_id} {d}, {p} ({b} susunan ulang)",
+        s=statistic,
+        s_id="rata-rata" if statistic == "mean" else "median",
+        d=num(obs),
+        p=pp(p_val),
+        b=len(null),
+    )
     return _result(
-        kind="paired" if paired else "location2", test="Permutation test", test_id="Uji permutasi",
-        key="permutation_test", stat=obs, stat_name=f"difference in {statistic}s", p=p_val, alpha=alpha,
-        checks=M("How often shuffling the labels gives a difference as big as the observed one.",
-                 "Seberapa sering pengacakan label menghasilkan selisih sebesar yang teramati."),
-        null=M("the labels do not matter (no difference)", "label tidak berpengaruh (tidak ada selisih)"), nums=nums,
-        details={"n_resamples": len(null), "exact": bool(null.size < n_resamples), "seed": seed,
-                 "statistic": statistic},
+        kind="paired" if paired else "location2",
+        test="Permutation test",
+        test_id="Uji permutasi",
+        key="permutation_test",
+        stat=obs,
+        stat_name=f"difference in {statistic}s",
+        p=p_val,
+        alpha=alpha,
+        checks=M(
+            "How often shuffling the labels gives a difference as big as the observed one.",
+            "Seberapa sering pengacakan label menghasilkan selisih sebesar yang teramati.",
+        ),
+        null=M("the labels do not matter (no difference)", "label tidak berpengaruh (tidak ada selisih)"),
+        nums=nums,
+        details={
+            "n_resamples": len(null),
+            "exact": bool(null.size < n_resamples),
+            "seed": seed,
+            "statistic": statistic,
+        },
         extra={"a": names[0], "b": names[1], "dir": da, "dir_id": di},
     )
 
@@ -1842,6 +2537,8 @@ def bootstrap_ci(
         raise ValueError("method must be 'BCa', 'percentile' or 'basic'.")
     f = _STATS[statistic]
     rng = np.random.default_rng(seed)
+    data: tuple[Any, ...]
+    fn: Any
     if y is None:
         a = clean(x, "x", 2)
         data, fn, est = (a,), (lambda z, axis=-1: f(z, axis=axis)), float(f(a))
@@ -1850,41 +2547,85 @@ def bootstrap_ci(
         a, b, _ = paired_from(x, y)
         d = a - b
         data, fn, est = (d,), (lambda z, axis=-1: f(z, axis=axis)), float(f(d))
-        what_en, what_id = f"the {statistic} change", f"perubahan {'rata-rata' if statistic == 'mean' else 'median'}"
+        what_en, what_id = (
+            f"the {statistic} change",
+            f"perubahan {'rata-rata' if statistic == 'mean' else 'median'}",
+        )
     else:
         a, b = clean(x, "x", 2), clean(y, "y", 2)
         data, fn = (a, b), (lambda u, v, axis=-1: f(u, axis=axis) - f(v, axis=axis))
         est = float(f(a) - f(b))
         what_en = f"the difference in {statistic}s"
         what_id = f"selisih {'rata-rata' if statistic == 'mean' else 'median'}"
-    res = stats.bootstrap(data, fn, n_resamples=n_resamples, method=method, confidence_level=conf, rng=rng,
-                          paired=False)
+    res = stats.bootstrap(
+        data, fn, n_resamples=n_resamples, method=method, confidence_level=conf, rng=rng, paired=False
+    )
     lo, hi = float(res.confidence_interval.low), float(res.confidence_interval.high)
     excludes = y is not None and (lo > 0 or hi < 0)
-    nums = M("{e}, {c}% CI {lo} to {hi}", "{e}, SK {c}% {lo} sampai {hi}", e=num(est), c=int(round(conf * 100)),
-             lo=num(lo), hi=num(hi))
+    nums = M(
+        "{e}, {c}% CI {lo} to {hi}",
+        "{e}, SK {c}% {lo} sampai {hi}",
+        e=num(est),
+        c=int(round(conf * 100)),
+        lo=num(lo),
+        hi=num(hi),
+    )
     return make(
-        test=f"Bootstrap confidence interval ({method})", test_id=f"Selang kepercayaan bootstrap ({method})",
-        key="bootstrap_ci", statistic=est, p_value=None, alpha=None, significant=excludes if y is not None else None,
-        statistic_name="estimate", statistic_name_id="estimasi",
-        checks=M("The range of plausible values for {w}, by resampling the data many times.",
-                 "Rentang nilai yang masuk akal untuk {w_id}, dengan mengambil ulang sampel data berkali-kali.",
-                 w=what_en, w_id=what_id),
-        verdict=(M("The interval for {w} excludes 0 ({nums}).", "Selang untuk {w_id} tidak memuat 0 ({nums}).",
-                   w=what_en, w_id=what_id, nums=nums) if excludes else
-                 M("The interval for {w}: {nums}.", "Selang untuk {w_id}: {nums}.", w=what_en, w_id=what_id, nums=nums)),
-        meaning=M("Values inside the interval fit the data; the bootstrap needs no bell-shape assumption.",
-                  "Nilai di dalam selang sesuai dengan data; bootstrap tidak memerlukan asumsi bentuk lonceng."),
-        next_step=M("Report the estimate with its interval and the number of resamples ({b}, seed {s}).",
-                    "Laporkan estimasi beserta selangnya dan jumlah pengambilan ulang ({b}, seed {s}).",
-                    b=n_resamples, s=seed),
-        details={"ci": (lo, hi), "standard_error": float(res.standard_error), "method": method,
-                 "n_resamples": n_resamples, "seed": seed},
+        test=f"Bootstrap confidence interval ({method})",
+        test_id=f"Selang kepercayaan bootstrap ({method})",
+        key="bootstrap_ci",
+        statistic=est,
+        p_value=None,
+        alpha=None,
+        significant=excludes if y is not None else None,
+        statistic_name="estimate",
+        statistic_name_id="estimasi",
+        checks=M(
+            "The range of plausible values for {w}, by resampling the data many times.",
+            "Rentang nilai yang masuk akal untuk {w_id}, dengan mengambil ulang sampel data berkali-kali.",
+            w=what_en,
+            w_id=what_id,
+        ),
+        verdict=(
+            M(
+                "The interval for {w} excludes 0 ({nums}).",
+                "Selang untuk {w_id} tidak memuat 0 ({nums}).",
+                w=what_en,
+                w_id=what_id,
+                nums=nums,
+            )
+            if excludes
+            else M(
+                "The interval for {w}: {nums}.",
+                "Selang untuk {w_id}: {nums}.",
+                w=what_en,
+                w_id=what_id,
+                nums=nums,
+            )
+        ),
+        meaning=M(
+            "Values inside the interval fit the data; the bootstrap needs no bell-shape assumption.",
+            "Nilai di dalam selang sesuai dengan data; bootstrap tidak memerlukan asumsi bentuk lonceng.",
+        ),
+        next_step=M(
+            "Report the estimate with its interval and the number of resamples ({b}, seed {s}).",
+            "Laporkan estimasi beserta selangnya dan jumlah pengambilan ulang ({b}, seed {s}).",
+            b=n_resamples,
+            s=seed,
+        ),
+        details={
+            "ci": (lo, hi),
+            "standard_error": float(res.standard_error),
+            "method": method,
+            "n_resamples": n_resamples,
+            "seed": seed,
+        },
     )
 
 
-def bootstrap_test(x, y, *, n_resamples: int = 9999, seed: int = 0, alternative: str = "two-sided",
-                   alpha: float = 0.05) -> TestResult:
+def bootstrap_test(
+    x, y, *, n_resamples: int = 9999, seed: int = 0, alternative: str = "two-sided", alpha: float = 0.05
+) -> TestResult:
     """Bootstrap test of equal means for two groups (Efron and Tibshirani, 1993, Algorithm 16.2).
 
     Each group is shifted to the pooled mean (so the null is true), resampled
@@ -1908,20 +2649,38 @@ def bootstrap_test(x, y, *, n_resamples: int = 9999, seed: int = 0, alternative:
         ub = b0[rng.integers(0, b.size, b.size)]
         sd = math.sqrt(ua.var(ddof=1) / ua.size + ub.var(ddof=1) / ub.size)
         ts[i] = (ua.mean() - ub.mean()) / sd if sd > 0 else 0.0
-    p = {"greater": (1 + (ts >= t_obs).sum()) / (n_resamples + 1),
-         "less": (1 + (ts <= t_obs).sum()) / (n_resamples + 1),
-         "two-sided": (1 + (np.abs(ts) >= abs(t_obs)).sum()) / (n_resamples + 1)}[alt]
+    p = {
+        "greater": (1 + (ts >= t_obs).sum()) / (n_resamples + 1),
+        "less": (1 + (ts <= t_obs).sum()) / (n_resamples + 1),
+        "two-sided": (1 + (np.abs(ts) >= abs(t_obs)).sum()) / (n_resamples + 1),
+    }[alt]
     da, di = _dir(t_obs)
-    nums = M("t = {t}, bootstrap {p} ({b} resamples)", "t = {t}, bootstrap {p} ({b} pengambilan ulang)",
-             t=num(t_obs), p=pp(p), b=n_resamples)
+    nums = M(
+        "t = {t}, bootstrap {p} ({b} resamples)",
+        "t = {t}, bootstrap {p} ({b} pengambilan ulang)",
+        t=num(t_obs),
+        p=pp(p),
+        b=n_resamples,
+    )
     return _result(
-        kind="location2", test="Bootstrap test of equal means", test_id="Uji bootstrap kesamaan rata-rata",
-        key="bootstrap_test", stat=float(t_obs), stat_name="t", p=float(p), alpha=alpha,
-        checks=M("Whether two groups have different averages, judging chance by resampling instead of a formula.",
-                 "Apakah dua kelompok memiliki rata-rata berbeda, menilai kebetulan dengan pengambilan ulang "
-                 "alih-alih rumus."),
-        null=M("both groups have the same true average", "kedua kelompok memiliki rata-rata sebenarnya yang sama"),
-        nums=nums, details={"n_resamples": n_resamples, "seed": seed},
+        kind="location2",
+        test="Bootstrap test of equal means",
+        test_id="Uji bootstrap kesamaan rata-rata",
+        key="bootstrap_test",
+        stat=float(t_obs),
+        stat_name="t",
+        p=float(p),
+        alpha=alpha,
+        checks=M(
+            "Whether two groups have different averages, judging chance by resampling instead of a formula.",
+            "Apakah dua kelompok memiliki rata-rata berbeda, menilai kebetulan dengan pengambilan ulang "
+            "alih-alih rumus.",
+        ),
+        null=M(
+            "both groups have the same true average", "kedua kelompok memiliki rata-rata sebenarnya yang sama"
+        ),
+        nums=nums,
+        details={"n_resamples": n_resamples, "seed": seed},
         extra={"a": "x", "b": "y", "dir": da, "dir_id": di},
     )
 
@@ -1943,17 +2702,39 @@ def theil_sen(x, y, *, data=None, conf_level: float = 0.95, alpha: float = 0.05)
     a, b = _pairs(x, y, data)
     res = stats.theilslopes(b, a, alpha=conf)
     kt = stats.kendalltau(a, b)
-    nums = M("slope {s} ({c}% CI {lo} to {hi}); Kendall {p}", "kemiringan {s} (SK {c}% {lo} sampai {hi}); Kendall {p}",
-             s=num(res.slope), c=int(round(conf * 100)), lo=num(res.low_slope), hi=num(res.high_slope),
-             p=pp(kt.pvalue))
+    nums = M(
+        "slope {s} ({c}% CI {lo} to {hi}); Kendall {p}",
+        "kemiringan {s} (SK {c}% {lo} sampai {hi}); Kendall {p}",
+        s=num(res.slope),
+        c=int(round(conf * 100)),
+        lo=num(res.low_slope),
+        hi=num(res.high_slope),
+        p=pp(kt.pvalue),
+    )
     return _result(
-        kind="corr", test="Theil-Sen slope", test_id="Kemiringan Theil-Sen", key="theil_sen", stat=float(res.slope),
-        stat_name="slope", stat_name_id="kemiringan", p=float(kt.pvalue), alpha=alpha,
-        checks=M("The typical change in y for one unit of x, robust to outliers.",
-                 "Perubahan khas y untuk satu satuan x, tahan terhadap pencilan."),
-        null=M("the slope is zero", "kemiringannya nol"), nums=nums,
-        effect=EffectSize("Theil-Sen slope", float(res.slope), (float(res.low_slope), float(res.high_slope)), conf,
-                          None, name_id="kemiringan Theil-Sen"),
+        kind="corr",
+        test="Theil-Sen slope",
+        test_id="Kemiringan Theil-Sen",
+        key="theil_sen",
+        stat=float(res.slope),
+        stat_name="slope",
+        stat_name_id="kemiringan",
+        p=float(kt.pvalue),
+        alpha=alpha,
+        checks=M(
+            "The typical change in y for one unit of x, robust to outliers.",
+            "Perubahan khas y untuk satu satuan x, tahan terhadap pencilan.",
+        ),
+        null=M("the slope is zero", "kemiringannya nol"),
+        nums=nums,
+        effect=EffectSize(
+            "Theil-Sen slope",
+            float(res.slope),
+            (float(res.low_slope), float(res.high_slope)),
+            conf,
+            None,
+            name_id="kemiringan Theil-Sen",
+        ),
         details={"intercept": float(res.intercept), "siegel_slope": float(stats.siegelslopes(b, a).slope)},
     )
 
@@ -1963,8 +2744,14 @@ def cliffs_delta(x, y, conf_level: float = 0.95) -> EffectSize:
     Interval as ``effectsize::cliffs_delta``. Sizes follow Romano and others (2006): 0.147, 0.33, 0.474."""
     a, b = clean(x, "x", 1), clean(y, "y", 1)
     es = fx.rank_biserial_two(a, b, check_conf(conf_level), "two-sided")
-    return EffectSize("Cliff's delta", es.value, es.ci, es.conf_level, size_word(es.value, (0.147, 0.33, 0.474)),
-                      name_id="delta Cliff")
+    return EffectSize(
+        "Cliff's delta",
+        es.value,
+        es.ci,
+        es.conf_level,
+        size_word(es.value, (0.147, 0.33, 0.474)),
+        name_id="delta Cliff",
+    )
 
 
 def vargha_delaney_a(x, y) -> EffectSize:
@@ -1983,10 +2770,14 @@ def hodges_lehmann(x, y=None, *, paired: bool = False, conf_level: float = 0.95)
     conf = check_conf(conf_level)
     if y is None:
         est, ci, _ = hodges_lehmann_one(clean(x, "x", 2), conf)
-        return EffectSize("Hodges-Lehmann pseudomedian", est, ci, conf, None, name_id="pseudomedian Hodges-Lehmann")
+        return EffectSize(
+            "Hodges-Lehmann pseudomedian", est, ci, conf, None, name_id="pseudomedian Hodges-Lehmann"
+        )
     if paired:
         a, b, _ = paired_from(x, y)
         est, ci, _ = hodges_lehmann_one(a - b, conf)
-        return EffectSize("Hodges-Lehmann pseudomedian", est, ci, conf, None, name_id="pseudomedian Hodges-Lehmann")
+        return EffectSize(
+            "Hodges-Lehmann pseudomedian", est, ci, conf, None, name_id="pseudomedian Hodges-Lehmann"
+        )
     est, ci, _ = hodges_lehmann_two(clean(x, "x", 1), clean(y, "y", 1), conf)
     return EffectSize("Hodges-Lehmann shift", est, ci, conf, None, name_id="pergeseran Hodges-Lehmann")
