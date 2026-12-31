@@ -84,6 +84,108 @@ follow [Semantic Versioning](https://semver.org/).
 - Docs: a tutorial, how-to, reference and explanation pages for these models, and a page in Bahasa
   Indonesia. The R code behind every reference number is in `tests/reference/survival_designs.R`.
 
+**Every common normality test** (each matches R to at least nine digits;
+script in `tests/reference/normality_more.R`)
+
+- `kolmogorov_smirnov(x, mean=None, sd=None)`: against a bell curve you
+  give (as R's `ks.test`), or with the data's own mean and spread and the
+  Lilliefors p-value (as `nortest::lillie.test`).
+- `cramer_von_mises(x)` (as `nortest::cvm.test`) and
+  `pearson_chi_square(x, n_classes=None, adjust=True)` (as
+  `nortest::pearson.test`).
+- `skewness_test(x)` (D'Agostino) and `kurtosis_test(x)` (Anscombe-Glynn),
+  as `fBasics::dagoTest` and `moments::agostino.test`/`anscombe.test`. They
+  say which way the shape leans, and the next step fits that direction.
+- `bonett_seier(x)`: a tail test based on Geary's measure, as
+  `moments::bonett.test`.
+- `ryan_joiner(x, alpha=0.05)`: Minitab's correlation test, with Ryan and
+  Joiner's (1976) critical values and a p-value range.
+- `normality_tests(x, include="all")` runs these after the main six. The
+  default, `include="main"`, is unchanged.
+
+**Multivariate normality** (matches the published iris example of R's MVN
+package, and `psych::mardia`)
+
+- `mardia(df)` (skewness and kurtosis), `henze_zirkler(df)`, `royston(df)`
+  and `multivariate_normality(df)`, which runs them all and gives one verdict.
+
+**Collinearity beyond VIF** (matches `car::vif`, `psych::cortest.bartlett`
+and Belsley's diagnostics as `perturb::colldiag`; script in
+`tests/reference/collinearity.R`)
+
+- `tolerance(m)`, `condition_index(m)` (eigenvalues, condition indices and
+  variance-decomposition proportions), `farrar_glauber(m)` (chi-square,
+  F per predictor, t per partial correlation), `klein(m)`, `gvif(m)`
+  (generalized VIF for factors, as `car::vif`) and
+  `collinearity_indicators(m)` (determinant, red indicator, sum of
+  1/eigenvalue, Leamer, Theil).
+- `collinearity(m)`: one call that runs them all, with an overall verdict
+  that counts only the size checks as serious.
+
+**Quality**
+
+- All new results in Bahasa Indonesia, docs in four parts (reference,
+  how-to, explanation, and a Bahasa Indonesia page), and a readability test
+  for the new explanations.
+- The three new modules are fully typed and pass `mypy --strict`; CI
+  enforces this through a per-module mypy override.
+
+### Not yet included
+
+- Doornik-Hansen (univariate and multivariate) and Watson's U-squared: no
+  second reference was available to check them against, so they wait for a
+  later daily version.
+**Categorical and limited outcome models** (each one call, each read by
+`explain()` and weighed by `advise()`, in English and Bahasa Indonesia, and
+each checked in the tests against the R package named here)
+
+- `ordered()`: ordered logit and probit (R `MASS::polr`), with `brant()`, the
+  Brant test of parallel lines, overall and per predictor (R `brant`). Odds
+  ratios, cut points and average effects on the top and bottom categories.
+- `multinomial()`: multinomial logit with a chosen base option (R
+  `nnet::multinom`), with `iia()`, the Hausman-McFadden test (R
+  `mlogit::hmftest`). Relative risk ratios and average effects on each option.
+- `conditional_logit()` and `fe_logit()`: conditional (fixed effects) logit for
+  matched sets, choice sets and panels (R `survival::clogit`).
+- `tobit()` with lower, upper or both limits (R `AER::tobit`), and its
+  conditional moment tests `tobit_normality()`, `tobit_heteroskedasticity()`
+  and `tobit_reset()` (R `micsr::cmtest`). Effects on the hidden outcome, the
+  observed outcome and the chance of being inside the limits.
+- `truncated()`: truncated normal regression (R `truncreg`).
+- `heckman()`: Heckman selection by maximum likelihood or two steps (R
+  `sampleSelection`), with `selection_test()` and `heckman_identification()`
+  (exclusion restriction and Mills ratio collinearity).
+- `beta_regression()` with an optional precision formula (R `betareg`) and
+  `precision_test()`; `fractional()` logit or probit with robust standard
+  errors (R `glm` quasibinomial with `sandwich` HC0) and `fractional_reset()`.
+- `zero_inflated()` and `hurdle()` Poisson and negative binomial models (R
+  `pscl`), with `vuong()` (raw, AIC and BIC corrected) and
+  `zero_overdispersion()`.
+- `gee()` with independence, exchangeable or AR(1) working correlation (R
+  `geepack::geeglm`), with `qic()`, `working_correlation()` and
+  `gee_clusters()`.
+- `re_logit()` and `re_probit()`: random intercept panel logit and probit (R
+  `lme4::glmer`), with `random_effect_test()` and the intraclass correlation.
+- `explain()` reads statsmodels `OrderedModel`, `MNLogit`, `ConditionalLogit`,
+  `BetaModel`, zero-inflated models, `GEE` and fractional GLMs you fit
+  yourself, not only the ones made by these functions.
+- `advise()` covers eight new families: ordinal, multinomial, censored,
+  selection, proportion, zeros, GEE and random effects, with cited sources.
+- Docs: a tutorial, how-to recipes, a reference page, an explanation of which
+  model fits which outcome, and a Bahasa Indonesia page.
+
+### Changed
+
+- `explain()` on a multinomial logit now gives a full reading instead of
+  stopping with "table of coefficients"; other models with a table of
+  coefficients still stop with that message.
+- `ordered()` warns when text categories are put in alphabetical order.
+
+### Not yet
+
+- Mixed (random parameters) logit, nested logit, partial proportional odds and
+  plots for these models move to later versions.
+
 ## [0.3.0] - 2026-12-31
 
 This release adds a decision advisor: when checks disagree, it weighs them

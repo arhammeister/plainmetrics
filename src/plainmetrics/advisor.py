@@ -3228,6 +3228,11 @@ from ._advice_more import register as _register_more  # noqa: E402
 _register_more(_KEY_FAMILY, ORDER, _HANDLERS)
 # Families added in 0.4.0: survival, research designs, spatial and PPML.
 _register_designs(_KEY_FAMILY, ORDER, _HANDLERS)
+# Added in 0.4.0: ordered, multinomial, censored, selection, proportion, zero-count, GEE and
+# random effects families.
+from ._advice_limited import register as _register_limited  # noqa: E402
+
+_register_limited(_KEY_FAMILY, ORDER, _HANDLERS)
 
 
 # ---------------------------------------------------------------------------------------------------
