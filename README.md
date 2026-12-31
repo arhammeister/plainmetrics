@@ -126,6 +126,12 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Compare like with like | `match(df, treatment, covariates, outcome)` | propensity score matching or weighting, balance (new in 0.4.0) |
 | Are nearby places alike? Which spatial model? | `morans_i(x, w)`, `spatial_diagnostics(model, w)`, `spatial_regression(...)` | Moran's I, LM tests, spatial lag and error models (new in 0.4.0) |
 | Trade between countries, with zeros | `ppml(formula, df, fixed_effects)` | PPML gravity model, RESET (new in 0.4.0) |
+| A 1-5 rating or other ordered categories | `ordered(formula, df)`, `brant(model)` | ordered logit or probit, Brant test of parallel lines (new in 0.4.0) |
+| A choice among options (bus, car, train) | `multinomial(formula, df)`, `conditional_logit(...)`, `iia(model)` | multinomial and conditional logit, Hausman-McFadden IIA test (new in 0.4.0) |
+| An outcome piled at a limit, cut off, or seen for some rows only | `tobit(...)`, `truncated(...)`, `heckman(selection, outcome, df)` | Tobit with conditional moment tests, truncated regression, Heckman with selection test (new in 0.4.0) |
+| A share or proportion | `beta_regression(...)`, `fractional(...)` | beta and fractional regression, precision and RESET tests (new in 0.4.0) |
+| Counts with many zeros | `zero_inflated(...)`, `hurdle(...)`, `vuong(a, b)` | zero-inflated and hurdle models, Vuong test (new in 0.4.0) |
+| The same people measured again and again | `gee(formula, df, group)`, `re_logit(...)`, `re_probit(...)`, `fe_logit(...)` | GEE with QIC, random and fixed effects panel logit and probit (new in 0.4.0) |
 
 ## When the checks disagree
 
