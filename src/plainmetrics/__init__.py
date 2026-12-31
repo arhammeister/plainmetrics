@@ -214,6 +214,8 @@ from .process import (
     process,
 )
 from .proportions import beta_regression, fractional, fractional_reset, precision_test
+from .questionnaire import QuestionnairePlan, questionnaire
+from .questionnaire_read import QuestionnaireReading, read_questionnaire
 from .scales import (
     ReliabilityReport,
     ave,
@@ -267,6 +269,11 @@ __all__ = [
     "Recipe",
     "LogData",
     "LogProblem",
+    # Added in 0.5.0: questionnaire helpers, both directions
+    "questionnaire",
+    "QuestionnairePlan",
+    "read_questionnaire",
+    "QuestionnaireReading",
     # Added in 0.4.0: the easiest way in (load a file, analyse it in one call)
     "start",
     "load",
