@@ -21,10 +21,13 @@ from .cointegration import engle_granger, johansen
 from .context import Context, context
 from .count import excess_zeros, overdispersion
 from .diagnose import diagnose
+from .did import did, event_study
 from .dummies import chow_test, dummy_trap, make_dummies, seasonal_dummies
+from .gravity import ppml
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
+from .matching import match
 from .models import explain, model_kind
 from .multicollinearity import vif
 from .normality import (
@@ -58,9 +61,11 @@ from .scales import (
     reliability,
     rho_a,
 )
+from .spatial import morans_i, spatial_diagnostics, spatial_regression
 from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
+from .survival import cox, kaplan_meier, logrank, proportional_hazards, survival_regression
 
 __version__ = "0.3.0"
 
@@ -92,6 +97,19 @@ __all__ = [
     "rho_a",
     "ave",
     "htmt",
+    # Added in 0.4.0: survival, research designs, spatial and gravity models
+    "kaplan_meier",
+    "logrank",
+    "cox",
+    "proportional_hazards",
+    "survival_regression",
+    "did",
+    "event_study",
+    "match",
+    "morans_i",
+    "spatial_diagnostics",
+    "spatial_regression",
+    "ppml",
     "advise",
     "Decision",
     "DecisionReport",
