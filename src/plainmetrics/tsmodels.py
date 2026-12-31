@@ -760,13 +760,19 @@ def bounds_test(model, case: int | None = None, alpha: float = 0.05) -> Result:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         bt = uecm.bounds_test(case=case)
-    stat = float(bt.statistic)
-    crit = bt.critical_values
+    # statsmodels 0.15 renamed stat, crit_vals and p_values; read either.
+    stat = float(getattr(bt, "statistic", getattr(bt, "stat", float("nan"))))
+    crit = getattr(bt, "critical_values", None)
+    if crit is None:
+        crit = bt.crit_vals
+    pvals = getattr(bt, "pvalue", None)
+    if pvals is None:
+        pvals = bt.p_values
     pct = np.asarray(crit.index, dtype=float)
     row = int(np.argmin(np.abs(pct - 100 * (1 - alpha))))
     level = round(1 - pct[row] / 100, 4)
     low, high = float(crit.iloc[row]["lower"]), float(crit.iloc[row]["upper"])
-    p_upper, p_lower = float(bt.pvalue["upper"]), float(bt.pvalue["lower"])
+    p_upper, p_lower = float(pvals["upper"]), float(pvals["lower"])
     if stat > high:
         problem: bool | None = False
         verdict = M(
