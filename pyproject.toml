@@ -36,8 +36,8 @@ bayes = ["arviz>=0.17"]
 garch = ["arch>=6"]
 report = ["python-docx>=1.1"]
 all = ["linearmodels>=4.27", "matplotlib>=3.5", "arviz>=0.17", "arch>=6", "python-docx>=1.1"]
-test = ["pytest>=7", "pytest-cov>=5", "linearmodels>=4.27", "matplotlib>=3.5", "arviz>=0.17", "openpyxl>=3", "arch>=6", "python-docx>=1.1"]
-dev = ["pytest>=7", "pytest-cov>=5", "linearmodels>=4.27", "matplotlib>=3.5", "arviz>=0.17", "openpyxl>=3", "arch>=6", "python-docx>=1.1", "ruff>=0.6", "mypy>=1.10", "pre-commit>=3", "build", "twine"]
+test = ["pytest>=7", "pytest-cov>=5", "hypothesis>=6.100", "linearmodels>=4.27", "matplotlib>=3.5", "arviz>=0.17", "openpyxl>=3", "arch>=6", "python-docx>=1.1"]
+dev = ["pytest>=7", "pytest-cov>=5", "hypothesis>=6.100", "linearmodels>=4.27", "matplotlib>=3.5", "arviz>=0.17", "openpyxl>=3", "arch>=6", "python-docx>=1.1", "ruff>=0.6", "mypy>=1.10", "pre-commit>=3", "build", "twine"]
 docs = ["mkdocs>=1.5", "mkdocs-material>=9"]
 
 [project.urls]
@@ -68,7 +68,7 @@ files = ["src/plainmetrics"]
 # Modules added in 0.4.0 are fully typed (they also pass `mypy --strict`); older modules
 # move over one at a time.
 [[tool.mypy.overrides]]
-module = ["plainmetrics.normality_more", "plainmetrics.mvnormality", "plainmetrics.collinearity", "plainmetrics.method_picker", "plainmetrics.easy", "plainmetrics._hints", "plainmetrics._dual", "plainmetrics.ask", "plainmetrics.word"]
+module = ["plainmetrics.normality_more", "plainmetrics.mvnormality", "plainmetrics.collinearity", "plainmetrics.method_picker", "plainmetrics.easy", "plainmetrics._hints", "plainmetrics._dual", "plainmetrics.ask", "plainmetrics.word", "plainmetrics.validity", "plainmetrics._pls_extras"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 disallow_untyped_calls = true

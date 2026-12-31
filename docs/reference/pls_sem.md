@@ -159,3 +159,11 @@ the advice family `"pls_sem"`.
   (250 rows; Tenenhaus et al., 2005).
 
 `pm.datasets.describe(name)` gives the source and the meaning of every column.
+
+## Added in 0.5.0
+
+| Method | Returns |
+|---|---|
+| `fit.fit_indices()` | `MsgResult`; `details["table"]`: `srmr` and `d_uls` for the `saturated` and `estimated` model (cSEM `calculateSRMR`, `calculateDL`; reflective constructs as common factors, formative blocks as observed). Not for higher-order or interaction models. |
+| `fit.blindfolding(omission=7, by="data points")` | `MsgResult`; `details["table"]` (also `fit.q2`): `q2`, `sse`, `sso`, `relevance` per reflective endogenous construct. `by="cases"` hides whole rows. Matches semPLS `qSquared(impfun = meanrep)`. |
+| `fit.bca(ci=None)` | `MsgResult`; adds `bca_low`, `bca_high`, `bca_significant` to the paths, total and indirect effects (`fit.bca_paths`, `fit.bca_total`, `fit.bca_indirect`). Needs the bootstrap; one jackknife refit per case. |
