@@ -173,6 +173,32 @@ def excess_zeros(model, alpha: float = 0.05) -> Result:
         )
         meaning = "The number of zero counts is in line with what the Poisson model predicts."
         next_step = "No change needed for this issue."
+    counts_id = f"{format_number(observed, 0)} teramati, sekitar {format_number(expected, 0)} diharapkan"
+    text_id = {
+        "checks": (
+            "Apakah ada lebih banyak hitungan nol daripada yang diprediksi model Poisson. Nol yang terlalu banyak "
+            "menandakan sebagian kasus bernilai nol karena alasan tersendiri."
+        ),
+        "verdict": (
+            f"Ada lebih banyak nol daripada yang diharapkan model Poisson: {counts_id} ({p_phrase(pval)}, di bawah {alpha:g})."
+            if problem
+            else f"Tidak ada kelebihan nol yang jelas: {counts_id} ({p_phrase(pval)})."
+        ),
+        "meaning": (
+            "Sebagian kasus mungkin bernilai nol karena alasan yang berbeda dari kasus lain, misalnya orang yang "
+            "memang tidak pernah merokok dalam hitungan rokok per hari. Model Poisson biasa memperlakukan semua nol "
+            "sama dan bisa salah menaksir efeknya."
+            if problem
+            else "Jumlah hitungan nol sesuai dengan yang diprediksi model Poisson."
+        ),
+        "next_step": (
+            "Coba model binomial negatif dulu, karena varians yang berlebih juga menghasilkan nol tambahan. Jika nol "
+            "masih menonjol, pakai model zero-inflated (ZeroInflatedPoisson atau ZeroInflatedNegativeBinomialP di "
+            "statsmodels) atau model hurdle."
+            if problem
+            else "Tidak perlu perubahan untuk masalah ini."
+        ),
+    }
     return Result(
         test="Excess zeros test (zero inflation)",
         checks=(
@@ -190,5 +216,5 @@ def excess_zeros(model, alpha: float = 0.05) -> Result:
         statistic_name="z",
         key="excess_zeros",
         outcome="problem" if problem else "ok",
-        params={"p": p_phrase(pval), "alpha": f"{alpha:g}"},
+        params={"p": p_phrase(pval), "alpha": f"{alpha:g}", "_text": {"id": text_id}},
     )

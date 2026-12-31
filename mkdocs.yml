@@ -13,6 +13,7 @@ nav:
   - 'Tutorial: time series, dynamic panels, systems, filters and efficiency': tutorials/time-series-and-panels.md
   - How-to recipes:
       - Analyse your own file in one call: how-to/analyze-your-file.md
+      - Ask in plain words and save a Word report: how-to/ask-and-report.md
       - Find the method for your research question: how-to/which-method.md
       - Survival, causal designs, spatial and gravity: how-to/survival-designs.md
       - Time series, dynamic panels, systems, filters and efficiency: how-to/time-series-panels.md
@@ -67,6 +68,7 @@ nav:
       - More tests (Shapiro-Wilk, Goldfeld-Quandt, Ljung-Box, Granger, IV): tests/more-tests.md
   - Explanation:
       - How pm.analyze chooses a method: explanation/how-analyze-chooses.md
+      - How pm.ask reads a question, and the Word report's numbers: explanation/how-ask-reads.md
       - Choosing a method from your research question: explanation/which-method.md
       - Survival, causal designs, spatial and gravity: explanation/survival-designs.md
       - Time series, dynamic panels, systems, filters and efficiency: explanation/time-series-panels.md

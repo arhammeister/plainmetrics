@@ -31,6 +31,29 @@ Engle-Granger, Hausman and VIF, plus the report summaries. The other tests
 show English text under Indonesian labels until they are translated. New
 languages and translations are welcome; see the contributing guide.
 
+From 0.4.0 the whole reading of a regression from `pm.explain` (what the
+model is, each coefficient, the fit) is in Bahasa Indonesia too, for OLS,
+WLS, GLS, logit, probit, Poisson, negative binomial, GLM, quantile, robust,
+penalised, panel and IV models, together with the separation, AUC and
+excess-zeros checks.
+
+## English and Bahasa Indonesia together
+
+```python
+pm.set_options(language="both")  # or pm.language("both")
+print(pm.diagnose(model))  # the English text, then the Indonesian text
+print(result.explain(language="both"))  # one result only, setting unchanged
+```
+
+## A Word report
+
+```python
+result = pm.analyze(data, y="loyalty", x=["price", "trust"])
+result.save_word("report.docx", language="both")
+```
+
+See [Ask in plain words and save a Word report](how-to/ask-and-report.md).
+
 ## Jupyter notebooks
 
 Results and reports show as a tidy coloured table in Jupyter, with no extra

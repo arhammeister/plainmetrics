@@ -9,15 +9,37 @@ level = "standard"
 
 LEVELS = ("student", "standard", "researcher")
 
-#: Language of the explanations: "en" (English) or "id" (Bahasa Indonesia).
+#: Language the explanations are written in right now: "en" (English) or "id" (Bahasa Indonesia).
 language = "en"
+
+#: The language you chose: "en", "id" or "both" (English and Bahasa Indonesia together, added in
+#: 0.4.0). In "both" mode ``language`` stays "en" and each printed text is shown in both languages.
+mode = "en"
+
+#: The choices for ``set_options(language=...)``.
+MODES = ("en", "id", "both")
 
 
 def check_language(value):
     from ._i18n import LANGUAGES
 
+    if value == "both":
+        raise ValueError(
+            "language='both' shows English and Bahasa Indonesia together. It works with print(), "
+            "explain(), summary(), to_markdown() and write_up(); this part needs 'en' or 'id'."
+        )
     if value not in LANGUAGES:
         raise ValueError(f"language must be one of {LANGUAGES}; got {value!r}.")
+    return value
+
+
+def set_language(value: str) -> str:
+    """Choose "en", "id" or "both" for everything that is printed."""
+    if value not in MODES:
+        raise ValueError(f"language must be one of {MODES}; got {value!r}.")
+    g = globals()
+    g["mode"] = value
+    g["language"] = "en" if value == "both" else value
     return value
 
 
@@ -38,9 +60,10 @@ def set_options(*, show_guide_links=None, level=None, language=None):
         How much each explanation says. "student" adds a line on how the
         verdict follows from the numbers; "researcher" keeps only the
         numbers, verdict and next step.
-    language : {"en", "id"}, optional
-        Language of the explanations. "id" is Bahasa Indonesia. Tests
-        without a translation yet are shown in English.
+    language : {"en", "id", "both"}, optional
+        Language of the explanations. "id" is Bahasa Indonesia. "both"
+        (added in 0.4.0) shows the English text and then the Bahasa
+        Indonesia text. Tests without a translation yet are shown in English.
     """
     g = globals()
     if show_guide_links is not None:
@@ -48,4 +71,4 @@ def set_options(*, show_guide_links=None, level=None, language=None):
     if level is not None:
         g["level"] = check_level(level)
     if language is not None:
-        g["language"] = check_language(language)
+        set_language(language)

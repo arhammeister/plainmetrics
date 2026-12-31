@@ -326,6 +326,45 @@ def classification(model, threshold: float = 0.5) -> Result:
             " Accuracy does not beat always guessing the common outcome here, which is normal when "
             "one outcome is rare; the AUC is the better guide."
         )
+    grade_id = {
+        "outstanding": "sangat istimewa",
+        "excellent": "sangat baik",
+        "acceptable": "cukup",
+        "poor": "lemah",
+        "little better than chance": "hampir tidak lebih baik dari tebakan acak",
+    }[grade]
+    text_id = {
+        "checks": (
+            "Seberapa baik model memisahkan kasus yang hasilnya 'ya' dari kasus yang hasilnya 'tidak'. "
+            "Angka utamanya AUC: peluang bahwa satu kasus 'ya' yang diambil acak mendapat peluang prediksi "
+            "lebih tinggi daripada satu kasus 'tidak' yang diambil acak."
+        ),
+        "verdict": (
+            f"Kemampuan model membedakan kasus 'ya' dari 'tidak' {grade_id} "
+            f"(AUC = {format_number(auc, 2)}, aturan praktis: 0.7 atau lebih sudah cukup)."
+        ),
+        "meaning": (
+            f"Jika Anda mengambil satu kasus 'ya' dan satu kasus 'tidak' secara acak, model memberi peluang "
+            f"lebih tinggi pada kasus 'ya' dalam {format_number(auc * 100, 0)}% kesempatan; 50% sama dengan "
+            f"lempar koin. Dengan batas {threshold:g}, model mengelompokkan {format_number(accuracy * 100, 0)}% "
+            f"kasus dengan benar, dibanding {format_number(base * 100, 0)}% bila selalu menebak hasil yang "
+            f"paling sering. Model menangkap {format_number(sensitivity * 100, 0)}% kasus 'ya' dan "
+            f"{format_number(specificity * 100, 0)}% kasus 'tidak'."
+        ),
+        "next_step": (
+            "Jika tujuan Anda prediksi, cari prediktor yang lebih kuat. Jika tujuan Anda mengestimasi satu "
+            "efek, AUC yang sedang itu biasa dan bukan kesalahan; laporkan saja dan fokus pada koefisien serta "
+            "pemeriksaan lain."
+            if problem
+            else "Laporkan AUC-nya. Jika satu jenis kesalahan lebih mahal daripada yang lain, pilih batas yang "
+            "sesuai dengan itu, jangan otomatis 0.5."
+        ),
+    }
+    if gain <= 0 and not problem:
+        text_id["next_step"] += (
+            " Akurasinya tidak mengalahkan tebakan hasil yang paling sering, dan itu wajar bila satu hasil "
+            "jarang terjadi; AUC adalah panduan yang lebih baik."
+        )
     return Result(
         test="Classification and AUC (discrimination)",
         checks=(
@@ -352,7 +391,7 @@ def classification(model, threshold: float = 0.5) -> Result:
         statistic_name="AUC",
         key="classification",
         outcome="problem" if problem else "ok",
-        params={"auc": format_number(auc, 2), "grade": grade},
+        params={"auc": format_number(auc, 2), "grade": grade, "_text": {"id": text_id}},
     )
 
 
@@ -418,6 +457,41 @@ def separation(model, tol: float = 1e-6) -> Result:
         verdict = "No sign of separation: no predictor splits the outcome perfectly."
         meaning = "The model can settle on a sensible value and standard error for each coefficient."
         next_step = "No change needed for this issue."
+    text_id = {
+        "checks": (
+            "Apakah ada prediktor yang memprediksi hasil dengan sempurna untuk sekelompok kasus. Jika ada, "
+            "model tidak bisa menemukan koefisien yang terhingga."
+        )
+    }
+    if problem:
+        bits_id = []
+        if flagged:
+            bits_id.append(
+                "prediktor 0/1 berikut memberi hasil yang sama untuk semua kasus pada satu nilainya: "
+                + "; ".join(f.replace("(all ", "(semua ") for f in flagged)
+            )
+        if perfect:
+            bits_id.append(f"{perfect} kasus diprediksi dengan pasti (peluang 0 atau 1)")
+        text_id["verdict"] = "Ada tanda separasi: " + ", dan ".join(bits_id) + "."
+        text_id["meaning"] = (
+            "Bila sebuah prediktor membagi hasil dengan sempurna, koefisien terbaiknya tak hingga besarnya. "
+            "Software berhenti di suatu angka besar, dan standard error serta p-value-nya tidak berarti apa-apa. "
+            "Koefisien lain juga bisa terdistorsi."
+        )
+        text_id["next_step"] = (
+            "Jangan laporkan koefisien ini apa adanya. Pilihannya: gabungkan kategori yang jarang, keluarkan "
+            "prediktor yang memprediksi sempurna dan sebutkan hal itu, atau pakai logit berpenalti (Firth) yang "
+            "memberi estimasi terhingga. Di R itu paket logistf; di Python, estimasi berpenalti L2 bisa menjadi "
+            "pengganti yang praktis."
+        )
+    else:
+        text_id["verdict"] = (
+            "Tidak ada tanda separasi: tidak ada prediktor yang membagi hasil dengan sempurna."
+        )
+        text_id["meaning"] = (
+            "Model bisa menemukan nilai dan standard error yang masuk akal untuk setiap koefisien."
+        )
+        text_id["next_step"] = "Tidak perlu perubahan untuk masalah ini."
     return Result(
         test="Separation check (perfect prediction)",
         checks=(
@@ -434,5 +508,5 @@ def separation(model, tol: float = 1e-6) -> Result:
         details={"predictors": flagged, "perfect_cases": perfect, "tol": tol},
         key="separation",
         outcome="problem" if problem else "ok",
-        params={},
+        params={"_text": {"id": text_id}},
     )

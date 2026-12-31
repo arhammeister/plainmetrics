@@ -39,6 +39,8 @@ class Coefficient:
     details : dict
         Extra numbers, such as the probability of direction for a Bayesian
         coefficient.
+    sentence_id : str
+        The reading in Bahasa Indonesia, when there is one (added in 0.4.0).
     """
 
     name: str
@@ -51,6 +53,7 @@ class Coefficient:
     effect: float | None = None
     effect_name: str = ""
     details: dict[str, Any] = field(default_factory=dict)
+    sentence_id: str = field(default="", repr=False, compare=False)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -265,18 +268,21 @@ class ModelReport(Report):
         return "\n".join(parts).rstrip()
 
     def _repr_html_(self) -> str:
-        coefs = "".join(f"<li>{escape(c.sentence)}</li>" for c in self.coefficients)
-        fit = "".join(f"<li>{escape(f)}</li>" for f in self.fit)
-        head = f"<h4 style='margin:4px 0'>{escape(self.model)}</h4>"
-        if self.about:
-            head += f"<p>{escape(self.about)}</p>"
+        heads = {k: v.rstrip(":") for k, v in self._heads(None).items()}
+        about = self._lang_part("about", None)
+        reading = self._lang_part("reading", None)
+        coefs = "".join(f"<li>{escape(s)}</li>" for s in self._sentences(None))
+        fit = "".join(f"<li>{escape(f)}</li>" for f in self._lang_part("fit", None))
+        head = f"<h4 style='margin:4px 0'>{escape(self._lang_part('model', None))}</h4>"
+        if about:
+            head += f"<p>{escape(about)}</p>"
         if coefs:
-            head += f"<p><strong>What the coefficients say</strong></p><ul>{coefs}</ul>"
-        if self.reading:
-            head += f"<p><em>How to read them: {escape(self.reading)}</em></p>"
+            head += f"<p><strong>{heads['coefs']}</strong></p><ul>{coefs}</ul>"
+        if reading:
+            head += f"<p><em>{heads['read']} {escape(reading)}</em></p>"
         if fit:
-            head += f"<p><strong>How well it fits</strong></p><ul>{fit}</ul>"
-        for sec, items in self.sections:
+            head += f"<p><strong>{heads['fit']}</strong></p><ul>{fit}</ul>"
+        for sec, items in self._lang_part("sections", None):
             lis = "".join(f"<li>{escape(x)}</li>" for x in items)
             head += f"<p><strong>{escape(sec)}</strong></p><ul>{lis}</ul>"
         checks = super()._repr_html_() if (self.results or self.notes) else ""

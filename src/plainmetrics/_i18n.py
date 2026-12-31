@@ -770,7 +770,23 @@ _REPORT_TEXT = {
             r"White dilewati: uji White butuh observasi lebih banyak dari \1 sukunya (hanya ada \2). Gunakan "
             r"breusch_pagan().",
         ),
+        # Added in 0.4.0: the rest of the notes that plainmetrics.explain adds to a regression.
+        (
+            r"^The usual checks for uneven spread and bell shape assume ordinary least squares, so they are not "
+            r"run on a (\w+) model, which already allows for uneven or related errors\.$",
+            r"Pemeriksaan sebaran tidak rata dan bentuk lonceng mengasumsikan kuadrat terkecil biasa (OLS), jadi "
+            r"tidak dijalankan pada model \1, yang sudah mengizinkan galat yang tidak rata atau saling berhubungan.",
+        ),
+        (
+            r"^(\S+) was skipped: VIF needs at least two predictors besides the constant\.$",
+            r"\1 dilewati: VIF memerlukan sedikitnya dua prediktor selain konstanta.",
+        ),
+        (
+            r"^(.+) was skipped: This check works on statsmodels OLS, WLS and GLM results\.$",
+            r"\1 dilewati: pemeriksaan ini hanya untuk hasil OLS, WLS dan GLM dari statsmodels.",
+        ),
         (r"^(\S+) was skipped: (.*)$", r"\1 dilewati: \2"),
+        (r"^(.+) could not run \((.*)\)\.$", r"\1 tidak bisa dijalankan (\2)."),
     ]
 }
 

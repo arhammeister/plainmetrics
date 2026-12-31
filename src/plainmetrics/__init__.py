@@ -17,6 +17,7 @@ from ._pathdiagram import path_diagram
 from ._result import Report, Result
 from .advisor import advise
 from .anova import ancova, anova, anova_oneway, bartlett, box_m, group_assumptions, levene, manova, rm_anova
+from .ask import ask
 from .autocorrelation import breusch_godfrey, durbin_watson, ljung_box
 from .binary import classification, hosmer_lemeshow, link_test, separation
 from .categorical import brant, conditional_logit, iia, multinomial, ordered
@@ -231,6 +232,7 @@ from .tsmodels import (
     var_normality,
 )
 from .ttests import independent_ttest, one_sample_ttest, paired_ttest, ttest
+from .word import word_report
 from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 
 __version__ = "0.4.0"
@@ -241,6 +243,8 @@ __all__ = [
     "load",
     "check_data",
     "analyze",
+    "ask",
+    "word_report",
     "language",
     "Analysis",
     "DataCheck",
@@ -558,3 +562,9 @@ __all__ = [
     "paired_ttest",
     "ttest",
 ]
+
+# Added in 0.4.0: English and Bahasa Indonesia together (pm.language("both")). This wraps the
+# text methods of every class above, so it stays the last line.
+from . import _dual, _limited  # noqa: E402, F401  (_limited holds a class to wrap)
+
+_dual.install()
