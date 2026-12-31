@@ -3038,8 +3038,9 @@ def _plot(fit: PLSSEMResult, kind: str, ax: Any, figsize: tuple[float, float] | 
         y = np.arange(len(p))[::-1]
         ax.barh(y, p["estimate"], color="#4C78A8", alpha=0.85)
         if fit.bootstrapped:
-            bars = np.vstack([p["estimate"] - p["ci_low"], p["ci_high"] - p["estimate"]])
-            ax.errorbar(p["estimate"], y, xerr=bars, fmt="none", ecolor="black", capsize=3)
+            # A percentile interval need not contain the estimate, so draw the interval itself, not +/- bars.
+            ax.hlines(y, p["ci_low"], p["ci_high"], color="black", lw=1.2)
+            ax.plot(p["ci_low"], y, "|", p["ci_high"], y, "|", color="black", ms=8)
         ax.axvline(0, color="grey", lw=1)
         ax.set_yticks(y)
         ax.set_yticklabels(labels)
@@ -3063,8 +3064,8 @@ def _plot(fit: PLSSEMResult, kind: str, ax: Any, figsize: tuple[float, float] | 
             color=["#E45756" if abs(v) < LOADING_OK and kind == "loadings" else "#54A24B" for v in o[col]],
         )
         if fit.bootstrapped:
-            bars = np.vstack([o[col] - o[f"{col}_ci_low"], o[f"{col}_ci_high"] - o[col]])
-            ax.errorbar(o[col], y, xerr=bars, fmt="none", ecolor="black", capsize=2)
+            ax.hlines(y, o[f"{col}_ci_low"], o[f"{col}_ci_high"], color="black", lw=1.0)
+            ax.plot(o[f"{col}_ci_low"], y, "|", o[f"{col}_ci_high"], y, "|", color="black", ms=6)
         if kind == "loadings":
             ax.axvline(LOADING_OK, color="black", ls="--", lw=1)
             ax.axvline(LOADING_DROP, color="grey", ls=":", lw=1)

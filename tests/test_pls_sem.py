@@ -1642,6 +1642,16 @@ def test_plots(boot_corp: mod.PLSSEMResult, boot_ext: mod.PLSSEMResult, fits: di
         plt.close(fig)
     fig = boot_ext.plot("weights")
     plt.close(fig)
+    # A percentile interval may leave out the estimate itself (seen on CI): the plots must still draw.
+    import dataclasses
+
+    shifted = boot_corp.paths.copy()
+    shifted.loc[0, ["ci_low", "ci_high"]] = shifted.loc[0, "estimate"] + np.array([0.01, 0.2])
+    outer = boot_corp.outer.copy()
+    outer.loc[0, "loading_ci_low"] = outer.loc[0, "loading"] + 0.01
+    odd = dataclasses.replace(boot_corp, paths=shifted, outer=outer)
+    for kind in ("paths", "loadings"):
+        plt.close(odd.plot(kind))
     fig = fits["corp_simple"].plot("paths")
     plt.close(fig)
     fig, ax = plt.subplots()
