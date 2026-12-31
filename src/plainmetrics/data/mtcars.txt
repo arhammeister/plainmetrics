@@ -1,0 +1,20 @@
+Fuel consumption and 10 design features of 32 cars, 1973-74 models (R's mtcars).
+
+Source: R datasets package, mtcars (R Core Team). Original data: Motor Trend US magazine, 1974.
+Citation: Henderson, H. V., & Velleman, P. F. (1981). Building multiple regression models interactively.
+Biometrics, 37(2), 391-411.
+Licence/notes: public data shipped with base R; exported with write.csv from R 4.3.3.
+Columns:
+  model  car model (used as the row label)
+  mpg    miles per (US) gallon
+  cyl    number of cylinders
+  disp   displacement (cubic inches)
+  hp     gross horsepower
+  drat   rear axle ratio
+  wt     weight (1000 lbs)
+  qsec   quarter-mile time (seconds)
+  vs     engine (0 = V-shaped, 1 = straight)
+  am     transmission (0 = automatic, 1 = manual)
+  gear   number of forward gears
+  carb   number of carburettors
+Used for: PCR and PLS regression with overlapping predictors (pm.pcr, pm.pls_regression).

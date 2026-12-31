@@ -1,0 +1,9 @@
+Strength of a chemical paste: 10 delivery batches, 3 casks per batch, 2 tests per cask (nested data, 60 rows).
+Source: the Pastes data of the R package lme4 (version 1.1-35.1), exported with write.csv.
+Citation: Davies, O. L., & Goldsmith, P. L. (Eds.) (1972). Statistical Methods in Research and Production (4th ed.). Oliver and Boyd. Used as a nested random-effects example in Bates et al. (2015) and the lme4 documentation.
+Licence/notes: distributed with lme4 (GPL-2 | GPL-3) as a published example dataset. The classic model is strength ~ 1 + (1 | batch/cask), in plainmetrics pm.multilevel("strength ~ 1", df, groups="batch", vc_formula={"cask": "0 + C(cask)"}).
+Columns:
+  strength - paste strength
+  batch    - delivery batch (A to J; the top-level grouping variable)
+  cask     - cask within the batch (a, b, c; nested in batch)
+  sample   - batch and cask together (such as A:a), 30 casks in all

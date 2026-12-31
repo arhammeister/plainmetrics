@@ -1,0 +1,13 @@
+Near-infrared (NIR) spectra and density of 28 polyethylene terephthalate (PET) yarns (pls package's yarn).
+
+Source: R package pls 2.8-3 (Mevik, Wehrens & Liland), dataset yarn; exported with write.csv from R 4.3.3.
+Citation: Swierenga, H., de Weijer, A. P., van Wijk, R. J., & Buydens, L. M. C. (1999). Strategy for
+constructing robust multivariate calibration models. Chemometrics and Intelligent Laboratory Systems,
+49(1), 1-17.
+Licence/notes: the pls package is GPL-2; the measurements themselves are published research data. 21 rows
+are marked as the training set and 7 as the test set, as in the pls package.
+Columns:
+  density   density of the yarn (the outcome)
+  train     True for the 21 training rows, False for the 7 test rows
+  NIR1 ... NIR268   NIR absorbance at 268 wavelengths (more predictors than rows)
+Used for: PCR and PLS regression with more predictors than rows (pm.pcr, pm.pls_regression).

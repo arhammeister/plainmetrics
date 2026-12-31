@@ -1,0 +1,23 @@
+Corporate reputation survey of mobile phone customers (344 respondents), the running example of the PLS-SEM primer.
+Source: exported from the R package seminr 2.6.0 (data set "corp_rep_data"), the data of
+Hair, J. F., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2022). A Primer on Partial Least Squares
+Structural Equation Modeling (PLS-SEM) (3rd ed.). Sage; and Hair, J. F., Hult, G. T. M., Ringle, C. M.,
+Sarstedt, M., Danks, N. P., & Ray, S. (2021). Partial Least Squares Structural Equation Modeling (PLS-SEM)
+Using R. Springer.
+Licence/notes: distributed with seminr (GPL-3) for teaching. The original file codes missing answers as
+-99; here they are empty cells (11 in all: cusa 1, cusl_1 3, cusl_2 4, cusl_3 3), so
+pm.pls_sem(..., missing="mean") gives the same numbers as seminr with missing_value = "-99".
+Columns (answers on a 1-7 scale unless noted):
+  servicetype       1 = prepaid plan (125), 2 = contract plan (219)
+  serviceprovider   mobile phone provider, coded 1-4
+  cusa              customer satisfaction (single item)
+  cusl_1-cusl_3     customer loyalty
+  qual_1-qual_8     quality of the company (formative)
+  perf_1-perf_5     performance of the company (formative)
+  csor_1-csor_5     corporate social responsibility (formative)
+  attr_1-attr_3     attractiveness of the company (formative)
+  comp_1-comp_3     competence (reflective)
+  like_1-like_3     likeability (reflective)
+  qual_global, perf_global, csor_global, attr_global   single global items (0-7) for redundancy analysis
+  switch_1-switch_4 perceived switching costs
+Simple model: COMP, LIKE -> CUSA, CUSL; CUSA -> CUSL. Extended model adds QUAL, PERF, CSOR, ATTR -> COMP, LIKE.

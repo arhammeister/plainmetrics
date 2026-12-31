@@ -1,0 +1,10 @@
+Edgar Anderson's iris flowers: four measurements (cm) of 150 flowers from three species, 50 of each.
+Source: R's datasets package (iris), exported with R 4.3.3: write.csv(iris, row.names = FALSE).
+Citation: Fisher, R. A. (1936). The use of multiple measurements in taxonomic problems. Annals of Eugenics, 7(2), 179-188. Data collected by Anderson, E. (1935). The irises of the Gaspe Peninsula. Bulletin of the American Iris Society, 59, 2-5.
+Licence/notes: Public domain. Species is the known grouping, so it can be used to check whether clustering the four measurements recovers it (do not cluster on Species itself).
+Columns:
+  Sepal.Length  sepal length (cm)
+  Sepal.Width   sepal width (cm)
+  Petal.Length  petal length (cm)
+  Petal.Width   petal width (cm)
+  Species       setosa, versicolor or virginica

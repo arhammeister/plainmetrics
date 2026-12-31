@@ -66,6 +66,43 @@ print(rep.table())  # alpha, omega, rho_A, rho_C and AVE per scale
 
 See [How to check that your questionnaire scales are reliable](how-to/reliability.md).
 
+## Run a whole analysis
+
+PLS-SEM, CFA and SEM, multilevel models, factor analysis, PCA, cluster and conjoint analysis each take
+one call and explain themselves. Every one comes with a real dataset to practise on:
+
+```python
+import plainmetrics as pm
+
+df = pm.datasets.load("corp_rep")
+fit = pm.pls_sem(
+    df,
+    """
+    COMP =~ comp_1 + comp_2 + comp_3
+    LIKE =~ like_1 + like_2 + like_3
+    CUSA =~ cusa
+    CUSL =~ cusl_1 + cusl_2 + cusl_3
+    CUSA ~ COMP + LIKE
+    CUSL ~ COMP + LIKE + CUSA
+    """,
+    bootstrap=500,
+    seed=1,
+)
+print(fit)             # what each number means and what to do next
+print(pm.advise(fit))  # options when checks disagree
+
+print(pm.cfa("visual =~ x1 + x2 + x3; textual =~ x4 + x5 + x6; speed =~ x7 + x8 + x9",
+             pm.datasets.load("holzinger_swineford_1939")))
+print(pm.multilevel("Reaction ~ Days", pm.datasets.load("sleepstudy"), groups="Subject", re_formula="~ Days"))
+print(pm.efa(pm.datasets.load("bfi").iloc[:, :25], n_factors=5))
+print(pm.kmeans(pm.datasets.load("usarrests").set_index("State"), k=4, seed=1))
+```
+
+`pm.datasets.available()` lists all datasets. See the how-to pages for
+[PLS-SEM](how-to/pls_sem.md), [CFA and SEM](how-to/sem.md), [multilevel models](how-to/multilevel.md),
+[factor analysis](how-to/efa.md), [PCA, PCR and PLS regression](how-to/components.md),
+[cluster analysis](how-to/cluster.md) and [conjoint analysis](how-to/conjoint.md).
+
 ## Run one test
 
 Each test is also its own function:

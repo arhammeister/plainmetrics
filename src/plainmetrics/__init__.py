@@ -8,7 +8,7 @@ the verdict, what it means and what to do next.
 >>> print(pm.adf(df["price"]))           # doctest: +SKIP
 """
 
-from . import bayes, datasets, dynpanel, efficiency, filters, nonparametric, systems, tsmodels
+from . import bayes, cluster, datasets, dynpanel, efficiency, filters, nonparametric, systems, tsmodels
 from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._methods_core import BiResult, MethodReport, Section
@@ -31,6 +31,7 @@ from .censored import (
     truncated,
 )
 from .choose import compare, which_posthoc, which_test
+from .cluster import ChooseKResult, ClusterResult, choose_k, hierarchical, kmeans, pam
 from .cointegration import engle_granger, johansen
 from .collinearity import (
     collinearity,
@@ -40,6 +41,16 @@ from .collinearity import (
     gvif,
     klein,
     tolerance,
+)
+from .components import PCAResult, PCRResult, PLSRegressionResult, pca, pcr, pls_regression
+from .conjoint import (
+    ChoiceConjointResult,
+    ConjointDesign,
+    ConjointResult,
+    SimulationResult,
+    choice_conjoint,
+    conjoint,
+    conjoint_design,
 )
 from .context import Context, context
 from .count import excess_zeros, overdispersion
@@ -60,6 +71,16 @@ from .diagnose import diagnose
 from .did import did, event_study
 from .dummies import chow_test, dummy_trap, make_dummies, seasonal_dummies
 from .dynpanel import DynamicPanelResults, ab_ar_test, arellano_bond, instrument_count, overid_test
+from .efa import (
+    EFAResult,
+    MAPResult,
+    ParallelResult,
+    bartlett_sphericity,
+    efa,
+    kmo,
+    map_test,
+    parallel_analysis,
+)
 from .efficiency import DEAResult, SFAResults, dea, inefficiency_test, sfa, skewness_check
 from .filters import (
     FilterResult,
@@ -94,6 +115,15 @@ from .longitudinal import (
 from .matching import match
 from .models import explain, model_kind
 from .multicollinearity import vif
+from .multilevel import (
+    ICCResult,
+    MultilevelComparison,
+    MultilevelResult,
+    compare_multilevel,
+    group_center,
+    icc,
+    multilevel,
+)
 from .mvnormality import henze_zirkler, mardia, multivariate_normality, royston
 from .nls import NLSResults, nls
 from .nonparametric import (
@@ -154,6 +184,7 @@ from .normality_more import (
 )
 from .panel import hausman, poolability
 from .plots import plot
+from .pls_sem import PLSPredictResult, PLSSEMResult, pls_sem
 from .posthoc import p_adjust, posthoc, posthoc_blocks, posthoc_cochran, posthoc_proportions
 from .power import power_anova, power_chisq, power_correlation, power_regression, power_ttest
 from .process import (
@@ -176,6 +207,7 @@ from .scales import (
     reliability,
     rho_a,
 )
+from .sem import InvarianceResult, ModelSyntaxError, SEMResult, cfa, measurement_invariance, sem
 from .spatial import morans_i, spatial_diagnostics, spatial_regression
 from .specification import reset
 from .stationarity import adf, kpss, stationarity
@@ -201,6 +233,51 @@ from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 __version__ = "0.4.0"
 
 __all__ = [
+    # Added in 0.4.0: PLS-SEM, CFA/SEM, multilevel models, factor, component, cluster and conjoint analysis
+    "pls_sem",
+    "PLSSEMResult",
+    "PLSPredictResult",
+    "cfa",
+    "sem",
+    "measurement_invariance",
+    "SEMResult",
+    "InvarianceResult",
+    "ModelSyntaxError",
+    "multilevel",
+    "compare_multilevel",
+    "icc",
+    "group_center",
+    "MultilevelResult",
+    "MultilevelComparison",
+    "ICCResult",
+    "pca",
+    "pcr",
+    "pls_regression",
+    "PCAResult",
+    "PCRResult",
+    "PLSRegressionResult",
+    "efa",
+    "kmo",
+    "bartlett_sphericity",
+    "parallel_analysis",
+    "map_test",
+    "EFAResult",
+    "ParallelResult",
+    "MAPResult",
+    "cluster",
+    "kmeans",
+    "hierarchical",
+    "pam",
+    "choose_k",
+    "ClusterResult",
+    "ChooseKResult",
+    "conjoint",
+    "choice_conjoint",
+    "conjoint_design",
+    "ConjointResult",
+    "ChoiceConjointResult",
+    "ConjointDesign",
+    "SimulationResult",
     "MethodReport",
     "Section",
     "BiResult",

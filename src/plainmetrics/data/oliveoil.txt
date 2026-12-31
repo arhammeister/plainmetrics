@@ -1,0 +1,12 @@
+Chemical measurements and sensory panel scores of 16 olive oil samples (pls package's oliveoil).
+
+Source: R package pls 2.8-3 (Mevik, Wehrens & Liland), dataset oliveoil; exported with write.csv from R 4.3.3.
+Citation: Massart, D. L., Vandeginste, B. G. M., Buydens, L. M. C., de Jong, S., Lewi, P. J., &
+Smeyers-Verbeke, J. (1998). Handbook of Chemometrics and Qualimetrics: Part B. Elsevier (Tables 35.1 and
+35.4).
+Licence/notes: the pls package is GPL-2; the measurements themselves are published research data.
+Columns:
+  sample    sample code (G = Greek, I = Italian, S = Spanish; used as the row label)
+  Acidity, Peroxide, K232, K270, DK   chemical quality measurements (predictors)
+  yellow, green, brown, glossy, transp, syrup   mean sensory panel scores (outcomes)
+Used for: PLS regression with several outcomes, PLS2 (pm.pls_regression("yellow + green ~ ...")).
