@@ -247,6 +247,7 @@ from .tsmodels import (
     var_normality,
 )
 from .ttests import independent_ttest, one_sample_ttest, paired_ttest, ttest
+from .validity import aikens_v, content_validity, criterion_validity, lawshe_cvr, nomological_validity
 from .word import word_report
 from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 
@@ -363,6 +364,12 @@ __all__ = [
     "rho_a",
     "ave",
     "htmt",
+    # Added in 0.5.0: content, criterion and nomological validity
+    "content_validity",
+    "lawshe_cvr",
+    "aikens_v",
+    "criterion_validity",
+    "nomological_validity",
     # Added in 0.4.0: dynamic panel GMM
     "dynpanel",
     "DynamicPanelResults",
