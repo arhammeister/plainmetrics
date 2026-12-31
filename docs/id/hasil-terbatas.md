@@ -11,7 +11,7 @@ Indonesia.
 ```python
 import plainmetrics as pm
 
-pm.set_options(language="id")   # semua laporan dalam Bahasa Indonesia
+pm.set_options(language="id")  # semua laporan dalam Bahasa Indonesia
 ```
 
 ## Pilih model dari bentuk hasilnya
@@ -34,9 +34,9 @@ pm.set_options(language="id")   # semua laporan dalam Bahasa Indonesia
 ```python
 m = pm.ordered("kepuasan ~ harga + mutu", data=df)
 laporan = pm.explain(m)
-print(laporan.summary(language="id"))   # ringkas
-print(laporan)                          # lengkap, dengan pemeriksaannya
-print(pm.advise(m))                     # pilihan jika ada pemeriksaan yang gagal
+print(laporan.summary(language="id"))  # ringkas
+print(laporan)  # lengkap, dengan pemeriksaannya
+print(pm.advise(m))  # pilihan jika ada pemeriksaan yang gagal
 ```
 
 ## Pemeriksaan untuk tiap model

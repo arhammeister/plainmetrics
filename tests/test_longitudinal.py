@@ -85,7 +85,9 @@ def test_explain_gee_and_its_checks(panel):
     assert keys == {"working_correlation", "gee_clusters"}
     wc = next(r for r in rep.results if r.key == "working_correlation")
     assert set(wc.details["qic"]) == {"independence", "exchangeable"}
-    assert wc.details["qic"]["exchangeable"] == pytest.approx(R["gee_logit"]["exchangeable"]["qic"]["QIC"], rel=1e-4)
+    assert wc.details["qic"]["exchangeable"] == pytest.approx(
+        R["gee_logit"]["exchangeable"]["qic"]["QIC"], rel=1e-4
+    )
 
 
 def test_working_correlation_includes_ar1_with_time(panel):

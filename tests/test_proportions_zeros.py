@@ -146,7 +146,9 @@ def zinb_model():
 
 
 def _zi_ref(ref):
-    return values(ref["zero"]) + values(ref["count"])[:3], values(ref["zero_se"]) + values(ref["count_se"])[:3]
+    return values(ref["zero"]) + values(ref["count"])[:3], values(ref["zero_se"]) + values(ref["count_se"])[
+        :3
+    ]
 
 
 def test_zip_matches_pscl(zip_model):
@@ -229,7 +231,9 @@ def test_zero_overdispersion(zip_model, zinb_model):
     assert r.problem is True
     h = pm.hurdle("y ~ x1 + x2", data("zeroinfl"), zero="~ z")
     rh = pm.zero_overdispersion(h)
-    assert rh.statistic == pytest.approx(2 * (R["hurdle_nb"]["loglik"] - R["hurdle_pois"]["loglik"]), rel=1e-6)
+    assert rh.statistic == pytest.approx(
+        2 * (R["hurdle_nb"]["loglik"] - R["hurdle_pois"]["loglik"]), rel=1e-6
+    )
     with pytest.raises(ValueError, match="already allows extra spread"):
         pm.zero_overdispersion(zinb_model)
     with pytest.raises(TypeError, match="zero-inflated or hurdle"):

@@ -43,7 +43,9 @@ def test_ordered_matches_mass_polr(link, key):
 def test_ordered_accepts_text_categories_in_order():
     df = data("ordinal")
     df["level"] = pd.Categorical(
-        df.y.map({1: "low", 2: "mid", 3: "high", 4: "top"}), categories=["low", "mid", "high", "top"], ordered=True
+        df.y.map({1: "low", 2: "mid", 3: "high", 4: "top"}),
+        categories=["low", "mid", "high", "top"],
+        ordered=True,
     )
     m = pm.ordered("level ~ x1 + x2 + d", df)
     assert list(m.model.labels) == ["low", "mid", "high", "top"]

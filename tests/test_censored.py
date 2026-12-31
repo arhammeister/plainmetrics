@@ -80,7 +80,8 @@ def test_tobit_errors():
 
 
 @pytest.mark.parametrize(
-    "fn,key", [(pm.tobit_normality, "normality"), (pm.tobit_heteroskedasticity, "heterosc"), (pm.tobit_reset, "reset")]
+    "fn,key",
+    [(pm.tobit_normality, "normality"), (pm.tobit_heteroskedasticity, "heterosc"), (pm.tobit_reset, "reset")],
 )
 def test_tobit_conditional_moment_tests_match_micsr(tob, fn, key):
     r = fn(tob)
@@ -251,7 +252,9 @@ def test_selection_test_ml_and_two_step(heck_ml, heck_2s):
     assert r.statistic_name == "LR chi-squared"
     assert r.details["rho"] == pytest.approx(R["heckman_ml"]["coef"]["rho"], rel=1e-6)
     r2 = pm.selection_test(heck_2s)
-    assert r2.statistic == pytest.approx(R["heckit"]["coef"]["invMillsRatio"] / R["heckit"]["se"]["invMillsRatio"], rel=1e-5)
+    assert r2.statistic == pytest.approx(
+        R["heckit"]["coef"]["invMillsRatio"] / R["heckit"]["se"]["invMillsRatio"], rel=1e-5
+    )
     assert r2.problem is True
     assert "positive" in r.meaning
 

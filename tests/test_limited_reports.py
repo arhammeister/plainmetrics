@@ -249,7 +249,9 @@ def test_limited_kind_ignores_models_without_inner():
     import statsmodels.api as sm
     import statsmodels.formula.api as smf
 
-    two_col = sm.GLM(np.column_stack([df.y * 10, 10 - df.y * 10]), sm.add_constant(df.x), family=sm.families.Binomial()).fit()
+    two_col = sm.GLM(
+        np.column_stack([df.y * 10, 10 - df.y * 10]), sm.add_constant(df.x), family=sm.families.Binomial()
+    ).fit()
     assert limited_kind(two_col) is None
     gauss = smf.glm("y ~ x", df).fit()
     assert limited_kind(gauss) is None

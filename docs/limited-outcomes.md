@@ -44,7 +44,7 @@ pushes every answer up or down by the same amount. Here it flags `selfLR`, and
 When the options have no order (bus, car, train), use a **multinomial logit**:
 
 ```python
-model = pm.multinomial("mode ~ income + distance", data=df)   # your own data
+model = pm.multinomial("mode ~ income + distance", data=df)  # your own data
 print(pm.explain(model))
 ```
 
@@ -86,8 +86,8 @@ together:
 
 ```python
 model = pm.heckman(
-    "works ~ age + kids + educ",   # who is seen
-    "wage ~ age + educ",           # the outcome, for those seen
+    "works ~ age + kids + educ",  # who is seen
+    "wage ~ age + educ",  # the outcome, for those seen
     data=df,
 )
 print(pm.explain(model))
@@ -120,8 +120,9 @@ decisions:
 
 ```python
 rand = sm.datasets.randhie.load_pandas().data
-model = pm.zero_inflated("mdvis ~ lncoins + idp + physlm + disea", data=rand,
-                         inflate="~ lncoins + idp", dist="negbin")
+model = pm.zero_inflated(
+    "mdvis ~ lncoins + idp + physlm + disea", data=rand, inflate="~ lncoins + idp", dist="negbin"
+)
 print(pm.explain(model))
 ```
 
@@ -137,7 +138,7 @@ population-average effects with standard errors that allow for that; a
 ```python
 model = pm.gee("smokes ~ age + female", data=panel, group="id")
 model = pm.re_logit("smokes ~ age + female", data=panel, group="id")
-model = pm.fe_logit("smokes ~ age", data=panel, group="id")   # fixed effects
+model = pm.fe_logit("smokes ~ age", data=panel, group="id")  # fixed effects
 ```
 
 ## Next steps
