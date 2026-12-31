@@ -8,7 +8,7 @@ the verdict, what it means and what to do next.
 >>> print(pm.adf(df["price"]))           # doctest: +SKIP
 """
 
-from . import bayes, datasets, systems, tsmodels
+from . import bayes, datasets, filters, systems, tsmodels
 from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._model_report import Coefficient, ModelReport
@@ -20,6 +20,21 @@ from .causality import granger
 from .cointegration import engle_granger, johansen
 from .count import excess_zeros, overdispersion
 from .diagnose import diagnose
+from .filters import (
+    FilterResult,
+    beveridge_nelson,
+    bk_filter,
+    butterworth,
+    cf_filter,
+    classical_decompose,
+    ets,
+    exp_smoothing,
+    hamilton_filter,
+    hp_filter,
+    kalman,
+    moving_average,
+    stl,
+)
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
@@ -76,6 +91,21 @@ __all__ = [
     "rho_a",
     "ave",
     "htmt",
+    # Added in 0.4.0: time series filters
+    "filters",
+    "FilterResult",
+    "beveridge_nelson",
+    "bk_filter",
+    "butterworth",
+    "cf_filter",
+    "classical_decompose",
+    "ets",
+    "exp_smoothing",
+    "hamilton_filter",
+    "hp_filter",
+    "kalman",
+    "moving_average",
+    "stl",
     # Added in 0.4.0: systems of equations and first-difference panels
     "systems",
     "equation_independence",
