@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import re
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -131,7 +132,7 @@ def model_kind(model) -> str:
     if _is_bayesian(model):
         return "bayes"
     rcls = type(model).__name__
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
     cls = type(inner).__name__
     if rcls.startswith("Regularized") or rcls.startswith("L1"):
         return "regularized"
@@ -189,7 +190,7 @@ def _params_p_ci(model, alpha):
             "This model has a table of coefficients (one column per outcome), which explain() "
             "does not read yet. The checks in plainmetrics still work on it where they apply."
         )
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
     names = getattr(inner, "exog_names", None)
     params = _series(params, index=names if names is not None and len(names) == np.size(params) else None)
     try:
@@ -209,7 +210,7 @@ def _params_p_ci(model, alpha):
 
 
 def _y_name(model) -> str:
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
     name = getattr(inner, "endog_names", None)
     if name is None:
         dep = getattr(inner, "dependent", None)
@@ -279,7 +280,8 @@ def _linear_sentence(name, b, low, high, p, alpha, y, others, y_log, *, prefix="
     effect = None
     effect_name = ""
     if y_log:
-        y_word = _LOG_RE.match(y).group(1)
+        matched = _LOG_RE.match(y)
+        y_word = matched.group(1) if matched else y
         pct = _pct(b)
         effect, effect_name = pct, "percent change in y"
         direction = "higher" if pct >= 0 else "lower"
@@ -504,7 +506,7 @@ def _coefficients(model, kind, alpha):
     others = len(names) > 1
     y_log = bool(_LOG_RE.match(y))
     coefs = []
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
 
     def get(series, n):
         v = series.get(n, np.nan)
@@ -659,7 +661,7 @@ def _coefficients(model, kind, alpha):
 
 def _binary_names(model) -> set[str]:
     """Names of predictors that only take the values 0 and 1 (dummies)."""
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
     names = getattr(inner, "exog_names", None)
     exog = getattr(inner, "exog", None)
     if names is None or exog is None:
@@ -715,7 +717,7 @@ def _checks(model, kind, alpha, time_series):
     results: list[Result] = []
     notes: list[str] = []
     n_pred = 0
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
     exog_names = getattr(inner, "exog_names", None)
     if exog_names is not None:
         n_pred = len([n for n in exog_names if n not in _CONST_NAMES])
