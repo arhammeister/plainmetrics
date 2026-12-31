@@ -519,3 +519,19 @@ def test_readers_accept_models_fitted_on_arrays():
     v = pm.explain(VAR(mg).fit(2))
     assert len(v.coefficients) == 2 * 2 * 2  # two equations, two lags of two series (intercepts not listed)
     assert "portmanteau" in {r.key for r in v.results}
+
+
+def test_garch_persistence_within_tolerance_of_one_reads_as_integrated():
+    """A t-GARCH on the DEM/GBP returns ends a hair below 1: no billion-period half-life is printed."""
+    arch = pytest.importorskip("arch")
+    r = pd.read_csv(DATA / "dem2gbp.csv")["DEM2GBP"]
+    g = arch.arch_model(r, mean="Constant", vol="GARCH", p=1, q=1, dist="t").fit(disp="off")
+    gp = pm.garch_persistence(g)
+    if gp.statistic < 0.999:  # pragma: no cover - depends on the optimiser
+        pytest.skip("persistence not within 0.001 of 1 on this platform")
+    assert gp.problem is True
+    assert np.isinf(gp.details["half_life"])
+    assert np.isnan(gp.details["long_run_variance"])
+    text = pm.explain(g).summary()
+    assert "practically never fade" in text
+    assert "periods.\n" not in text.split("How well it fits:")[1].split("Volatility forecasts")[0]

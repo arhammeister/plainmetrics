@@ -1012,6 +1012,10 @@ def coint_rank(model, alpha: float = 0.05) -> Result:
     )
 
 
+#: Persistence this close to 1 is treated as integrated GARCH (shocks never fade).
+_IGARCH_TOL = 1e-3
+
+
 def _garch_parts(res) -> dict[str, Any]:
     """Persistence, half-life and long-run volatility of an arch volatility model."""
     params = res.params
@@ -1031,8 +1035,11 @@ def _garch_parts(res) -> dict[str, Any]:
         persistence = sum(alphas) + 0.5 * sum(gammas) + sum(betas)
     else:
         persistence = float("nan")
-    half = math.log(0.5) / math.log(persistence) if 0 < persistence < 1 else float("inf")
-    if vname == "GARCH" and power == 2.0 and persistence < 1:
+    # Within 0.001 of 1 the half-life runs to hundreds of periods or more and the long-run level is not
+    # pinned down, so it is read as integrated (IGARCH) rather than printing a meaningless number.
+    integrated = persistence >= 1 - _IGARCH_TOL
+    half = math.log(0.5) / math.log(persistence) if persistence > 0 and not integrated else float("inf")
+    if vname == "GARCH" and power == 2.0 and not integrated:
         long_var = omega / (1 - persistence)
     else:
         long_var = float("nan")
@@ -1046,6 +1053,7 @@ def _garch_parts(res) -> dict[str, Any]:
         "persistence": persistence,
         "half_life": half,
         "long_run_variance": long_var,
+        "integrated": integrated,
     }
 
 
@@ -1152,13 +1160,13 @@ def garch_persistence(model) -> Result:
         "Berapa lama lonjakan volatilitas bertahan. Persistensi mendekati 1 berarti periode bergejolak memudar "
         "perlahan; sama dengan atau di atas 1 berarti tidak pernah memudar.",
     )
-    if pers >= 1:
+    if g["integrated"]:
         problem: bool | None = True
         verdict = M(
-            "Volatility does not settle: persistence is {p}, at or above 1.",
-            "Volatilitas tidak stabil: persistensi {pi}, sama dengan atau di atas 1.",
-            p=num(pers),
-            pi=num_id(pers),
+            "Volatility does not settle: persistence is {p}, at or within 0.001 of 1.",
+            "Volatilitas tidak stabil: persistensi {pi}, sama dengan atau dalam jarak 0,001 dari 1.",
+            p=num(pers, 4),
+            pi=num_id(pers, 4),
         )
         meaning = M(
             "Shocks to the risk never die out, so there is no long-run level of volatility and long-horizon "
@@ -2685,7 +2693,18 @@ def explain_garch(model, alpha: float = 0.05, checks: bool = True) -> ModelRepor
         m=mean_name,
     )
     fit = []
-    if np.isfinite(g["persistence"]):
+    if g["integrated"]:
+        fit.append(
+            M(
+                "Persistence = {p}, at or within 0.001 of 1: shocks to the risk practically never fade, so there "
+                "is no long-run level of volatility to report.",
+                "Persistensi = {pi}, sama dengan atau dalam jarak 0,001 dari 1: guncangan pada risiko praktis tidak "
+                "pernah memudar, jadi tidak ada tingkat volatilitas jangka panjang untuk dilaporkan.",
+                p=num(g["persistence"], 4),
+                pi=num_id(g["persistence"], 4),
+            )
+        )
+    elif np.isfinite(g["persistence"]):
         fit.append(
             M(
                 "Persistence = {p}, so half of a shock to the risk fades in about {h} periods.",

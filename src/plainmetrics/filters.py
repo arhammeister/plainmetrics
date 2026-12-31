@@ -81,7 +81,11 @@ class FilterResult:
 
     @property
     def trend(self) -> pd.Series | None:
-        return self.frame.get("trend", None)
+        """The smooth part: the "trend" column, or "level" (Kalman) or "smoothed" (moving average, smoothing)."""
+        for col in ("trend", "level", "smoothed"):
+            if col in self.frame:
+                return self.frame[col]
+        return None
 
     @property
     def cycle(self) -> pd.Series | None:

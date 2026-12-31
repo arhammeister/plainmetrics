@@ -232,10 +232,19 @@ def test_filter_result_helpers(lgdp):
     r = pm.hp_filter(lgdp)
     assert r["cycle"] is not None and r.to_frame().shape == (len(lgdp), 3)
     assert "<table>" in r._repr_html_()
-    assert pm.moving_average(lgdp, 4).trend is None and pm.moving_average(lgdp, 4).cycle is None
+    assert pm.moving_average(lgdp, 4).trend is not None and pm.moving_average(lgdp, 4).cycle is None
     pytest.importorskip("matplotlib")
     import matplotlib
 
     matplotlib.use("Agg")
     fig = r.plot()
     assert len(fig.axes) == 3
+
+
+def test_trend_property_finds_the_smooth_part():
+    y = pd.Series(np.linspace(1, 10, 48) + np.sin(np.arange(48)))
+    assert pm.moving_average(y, window=4).trend.equals(pm.moving_average(y, window=4).frame["smoothed"])
+    k = pm.kalman(y)
+    assert k.trend.equals(k.frame["level"])
+    assert pm.hp_filter(y).trend.equals(pm.hp_filter(y).frame["trend"])
+    assert pm.moving_average(y, window=4).cycle is None

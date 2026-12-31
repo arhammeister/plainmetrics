@@ -126,6 +126,14 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Compare like with like | `match(df, treatment, covariates, outcome)` | propensity score matching or weighting, balance (new in 0.4.0) |
 | Are nearby places alike? Which spatial model? | `morans_i(x, w)`, `spatial_diagnostics(model, w)`, `spatial_regression(...)` | Moran's I, LM tests, spatial lag and error models (new in 0.4.0) |
 | Trade between countries, with zeros | `ppml(formula, df, fixed_effects)` | PPML gravity model, RESET (new in 0.4.0) |
+| What does my ARIMA, VAR, VECM, ARDL, GARCH or Markov switching model say? | `explain(model)` | forecasts, Granger causality, impulse responses, long-run effects, volatility half-life, regimes (new in 0.4.0) |
+| Is my time series model stable? Are patterns left? | `stability(model)`, `portmanteau(var)`, `mcleod_li(garch)`, `sign_bias(garch)` | roots, Lütkepohl portmanteau, McLeod-Li, Engle-Ng sign bias (new in 0.4.0) |
+| Is there a long-run link? How many? | `bounds_test(ardl)`, `coint_rank(vecm)` | Pesaran-Shin-Smith bounds test, Johansen trace test (new in 0.4.0) |
+| Panel with a lagged outcome | `arellano_bond(df, y, exog, entity, time)` | difference GMM, AR(2), Sargan/Hansen, instrument count (new in 0.4.0) |
+| Groups of equations; first differences | `explain(sur)`, `equation_independence(sur)`, `fd_serial_correlation(fd)` | SUR, 3SLS, LIML, Breusch-Pagan LM, Wooldridge test (new in 0.4.0) |
+| Trend, cycle and season | `hp_filter`, `hamilton_filter`, `bk_filter`, `cf_filter`, `butterworth`, `beveridge_nelson`, `stl`, `classical_decompose`, `moving_average`, `exp_smoothing`, `ets`, `kalman` | twelve filters, each says what it keeps and when to use it (new in 0.4.0) |
+| Who is efficient? | `dea(inputs, outputs)`, `sfa(y, X)` | DEA (CRS, VRS), stochastic frontier (new in 0.4.0) |
+| Fit my own curve | `nls(func, x, y, start)` | nonlinear least squares, runs test (new in 0.4.0) |
 
 ## When the checks disagree
 

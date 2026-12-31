@@ -7,8 +7,10 @@ nav:
   - Home: index.md
   - Getting started (tutorial): getting-started.md
   - 'Tutorial: survival, causal designs, spatial and gravity': tutorials/survival-and-designs.md
+  - 'Tutorial: time series, dynamic panels, systems, filters and efficiency': tutorials/time-series-and-panels.md
   - How-to recipes:
       - Survival, causal designs, spatial and gravity: how-to/survival-designs.md
+      - Time series, dynamic panels, systems, filters and efficiency: how-to/time-series-panels.md
       - Decide what to do when checks disagree: how-to/advise.md
       - Check questionnaire scales (reliability): how-to/reliability.md
       - Explain a whole model: explain.md
@@ -16,6 +18,7 @@ nav:
       - Output, languages and write-ups: output-options.md
   - Reference:
       - Survival, causal designs, spatial and gravity: reference/survival-designs.md
+      - Time series, dynamic panels, systems, filters and efficiency: reference/time-series-panels.md
       - Decision advisor: reference/advise.md
       - Scale reliability: reference/reliability.md
       - Regression checks (diagnose): tests/diagnose.md
@@ -31,11 +34,13 @@ nav:
       - More tests (Shapiro-Wilk, Goldfeld-Quandt, Ljung-Box, Granger, IV): tests/more-tests.md
   - Explanation:
       - Survival, causal designs, spatial and gravity: explanation/survival-designs.md
+      - Time series, dynamic panels, systems, filters and efficiency: explanation/time-series-panels.md
       - Reading a result: reading-results.md
       - How the advisor weighs mixed results: explanation/advisor.md
       - Why there are so many reliability numbers: explanation/reliability.md
   - Bahasa Indonesia:
       - Survival, desain kausal, spasial dan gravitasi: id/survival-desain-spasial.md
+      - Deret waktu, panel dinamis, sistem, filter dan efisiensi: id/deret-waktu-panel.md
       - Penasihat keputusan: id/penasihat-keputusan.md
       - Reliabilitas skala: id/reliabilitas.md
   - Contributing: contributing.md
