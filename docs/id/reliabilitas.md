@@ -18,10 +18,10 @@ skala = {
     "kecepatan": ["x7", "x8", "x9"],
 }
 laporan = pm.reliability(df, skala)
-print(laporan)          # semua ukuran dijelaskan, dengan tabel ringkas di atas
-laporan.table()         # alpha, alpha terstandar, omega, rho_A, rho_C dan AVE per skala
-laporan.items()         # loading, korelasi item-total dan alpha jika item dihapus
-laporan.htmt()          # HTMT antar-skala
+print(laporan)  # semua ukuran dijelaskan, dengan tabel ringkas di atas
+laporan.table()  # alpha, alpha terstandar, omega, rho_A, rho_C dan AVE per skala
+laporan.items()  # loading, korelasi item-total dan alpha jika item dihapus
+laporan.htmt()  # HTMT antar-skala
 print(pm.advise(laporan))  # apa yang sebaiknya dilakukan, dengan pilihan A, B, C
 ```
 

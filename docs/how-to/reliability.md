@@ -13,9 +13,9 @@ import plainmetrics as pm
 
 df = pm.datasets.holzinger()  # real data: 301 school children, 9 tests of 3 abilities
 rep = pm.reliability(df[["x4", "x5", "x6"]])
-print(rep)          # every measure explained, with a table at the top
-rep.table()         # alpha, standardized alpha, omega, rho_A, rho_C and AVE
-rep.items()         # loading, item-total correlation and alpha if deleted, per item
+print(rep)  # every measure explained, with a table at the top
+rep.table()  # alpha, standardized alpha, omega, rho_A, rho_C and AVE
+rep.items()  # loading, item-total correlation and alpha if deleted, per item
 ```
 
 ## Check several scales at once (and HTMT)
@@ -27,8 +27,8 @@ scales = {
     "speed": ["x7", "x8", "x9"],
 }
 rep = pm.reliability(df, scales)
-rep.table()   # one row per scale
-rep.htmt()    # heterotrait-monotrait ratios between every pair of scales
+rep.table()  # one row per scale
+rep.htmt()  # heterotrait-monotrait ratios between every pair of scales
 ```
 
 With two or more scales, HTMT (discriminant validity) is added. Use `htmt_threshold=0.90`
@@ -48,12 +48,12 @@ plainmetrics also warns when an item moves against the rest of its scale, and na
 ## Only one measure
 
 ```python
-pm.cronbach_alpha(df[["x4", "x5", "x6"]])     # with the Feldt 95% interval and alpha if deleted
-pm.omega(df[["x4", "x5", "x6"]])              # McDonald's omega
+pm.cronbach_alpha(df[["x4", "x5", "x6"]])  # with the Feldt 95% interval and alpha if deleted
+pm.omega(df[["x4", "x5", "x6"]])  # McDonald's omega
 pm.composite_reliability(df[["x4", "x5", "x6"]])  # rho_C
-pm.rho_a(df[["x4", "x5", "x6"]])              # rho_A
-pm.ave(df[["x4", "x5", "x6"]])                # average variance extracted
-pm.htmt(df, scales)                           # HTMT; kind="htmt2" for the geometric version
+pm.rho_a(df[["x4", "x5", "x6"]])  # rho_A
+pm.ave(df[["x4", "x5", "x6"]])  # average variance extracted
+pm.htmt(df, scales)  # HTMT; kind="htmt2" for the geometric version
 ```
 
 ## Use rho_A with weights from a PLS-SEM model
