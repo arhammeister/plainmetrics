@@ -127,9 +127,16 @@ def model_kind(model) -> str:
     Returns one of: "ols", "wls", "gls", "logit", "probit", "poisson",
     "negbin", "glm", "quantile", "rlm", "regularized", "panel_fe",
     "panel_re", "panel_pooled", "panel_other", "iv", "bayes", or "other".
+    Added in 0.4.0: "arima", "var", "vecm", "ardl", "uecm", "garch" and
+    "markov" (see :mod:`plainmetrics.tsmodels`).
     """
     if _is_bayesian(model):
         return "bayes"
+    from ._registry import extra_kind
+
+    extra = extra_kind(model)
+    if extra is not None:
+        return extra
     rcls = type(model).__name__
     inner = getattr(model, "model", None)
     cls = type(inner).__name__
@@ -824,6 +831,11 @@ def explain(
 
         return bayes_explain(model, hdi_prob=hdi_prob, rope=rope, var_names=var_names, checks=checks)
     alpha = check_alpha(alpha)
+    from ._registry import explain_extra
+
+    extra = explain_extra(model, alpha=alpha, checks=checks)
+    if extra is not None:
+        return extra
     if not hasattr(model, "params"):
         raise TypeError(
             "explain() needs a fitted model, for example smf.ols('y ~ x', data=df).fit(). "

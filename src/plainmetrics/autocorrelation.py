@@ -168,7 +168,7 @@ def breusch_godfrey(model, nlags: int | None = None, alpha: float = 0.05) -> Res
     )
 
 
-def ljung_box(model_or_series, lags: int | None = None, alpha: float = 0.05) -> Result:
+def ljung_box(model_or_series, lags: int | None = None, alpha: float = 0.05, model_df: int = 0) -> Result:
     """Ljung-Box test: are values (or residuals) linked to earlier ones?
 
     Works on a single series or on a fitted model's residuals, so it is
@@ -180,6 +180,11 @@ def ljung_box(model_or_series, lags: int | None = None, alpha: float = 0.05) -> 
     lags : int, optional
         How many periods back to check. Defaults to ``min(10, n // 5)``.
     alpha : float, default 0.05
+    model_df : int, default 0
+        Number of ARMA coefficients estimated (p + q, plus P + Q for a
+        seasonal model) when testing a model's residuals. The degrees of
+        freedom become ``lags - model_df``, as in R's
+        ``Box.test(..., fitdf = p + q)`` (added in 0.4.0).
 
     Returns
     -------
@@ -208,7 +213,10 @@ def ljung_box(model_or_series, lags: int | None = None, alpha: float = 0.05) -> 
     lags = int(lags)
     if lags < 1:
         raise ValueError("lags must be at least 1.")
-    table = acorr_ljungbox(x, lags=[lags], return_df=True)
+    model_df = int(model_df)
+    if model_df < 0 or model_df >= lags:
+        raise ValueError(f"model_df must be between 0 and lags - 1 ({lags - 1}); got {model_df}.")
+    table = acorr_ljungbox(x, lags=[lags], return_df=True, model_df=model_df)
     stat = float(table["lb_stat"].iloc[-1])
     p = float(table["lb_pvalue"].iloc[-1])
     problem = p < alpha
@@ -244,7 +252,7 @@ def ljung_box(model_or_series, lags: int | None = None, alpha: float = 0.05) -> 
         meaning=meaning,
         next_step=next_step,
         guide=guide_for("autocorrelation"),
-        details={"lags": lags, "nobs": int(n)},
+        details={"lags": lags, "nobs": int(n), "model_df": model_df},
         statistic_name="Q",
         key="ljung_box",
         outcome=("problem" if problem else "ok"),

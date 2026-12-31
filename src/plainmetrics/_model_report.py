@@ -90,6 +90,14 @@ class ModelReport(Report):
         Sentences on how well the model fits.
     coefficients : list of Coefficient
         One entry per predictor, constant left out.
+    sections : list of (str, list of str)
+        Extra headed parts, such as forecasts, impulse responses or the
+        long-run link of a time series model (added in 0.4.0).
+    translations : dict
+        The reading in other languages, keyed by language code. Each entry
+        may hold "model", "about", "reading", "fit", "coefficients" (one
+        sentence per coefficient) and "sections". Missing parts fall back
+        to English (added in 0.4.0).
     """
 
     model: str = ""
@@ -97,6 +105,48 @@ class ModelReport(Report):
     reading: str = ""
     fit: list[str] = field(default_factory=list)
     coefficients: list[Coefficient] = field(default_factory=list)
+    sections: list[tuple[str, list[str]]] = field(default_factory=list)
+    translations: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+    def _part(self, name: str, language: str | None) -> Any:
+        """One part of the reading in ``language``, falling back to English."""
+        from . import _config
+
+        language = _config.check_language(language or _config.language)
+        default = getattr(self, name)
+        if language == "en":
+            return default
+        got = self.translations.get(language, {}).get(name)
+        if got is None:
+            return default
+        if name == "coefficients":
+            return (
+                list(got) if len(got) == len(self.coefficients) else [c.sentence for c in self.coefficients]
+            )
+        return got
+
+    def _sentences(self, language: str | None) -> list[str]:
+        got = self._part("coefficients", language)
+        if got is self.coefficients:
+            return [c.sentence for c in self.coefficients]
+        return list(got)
+
+    @staticmethod
+    def _heads(language: str | None) -> dict[str, str]:
+        from . import _config
+
+        language = _config.check_language(language or _config.language)
+        if language == "id":
+            return {
+                "coefs": "Apa kata koefisiennya:",
+                "read": "Cara membacanya:",
+                "fit": "Seberapa cocok modelnya:",
+            }
+        return {
+            "coefs": "What the coefficients say:",
+            "read": "How to read them:",
+            "fit": "How well it fits:",
+        }
 
     def coefficient(self, name: str) -> Coefficient:
         """The entry for one predictor, by name."""
@@ -106,38 +156,52 @@ class ModelReport(Report):
         names = ", ".join(c.name for c in self.coefficients) or "none"
         raise KeyError(f"No coefficient called {name!r}. The model has: {names}.")
 
-    def reading_text(self) -> str:
+    def reading_text(self, language: str | None = None) -> str:
         """What the model is, what each coefficient says and how well it fits."""
-        lines = [self.model, ""]
-        if self.about:
-            lines.append(textwrap.fill(self.about, width=WIDTH))
+        heads = self._heads(language)
+        about = self._part("about", language)
+        reading = self._part("reading", language)
+        fit = self._part("fit", language)
+        lines = [self._part("model", language), ""]
+        if about:
+            lines.append(textwrap.fill(about, width=WIDTH))
             lines.append("")
         if self.coefficients:
-            lines.append("What the coefficients say:")
-            for c in self.coefficients:
-                lines.append(_fill(f"- {c.sentence}"))
+            lines.append(heads["coefs"])
+            for sentence in self._sentences(language):
+                lines.append(_fill(f"- {sentence}"))
             lines.append("")
-        if self.reading:
-            lines.append(
-                textwrap.fill(f"How to read them: {self.reading}", width=WIDTH, subsequent_indent="  ")
-            )
+        if reading:
+            lines.append(textwrap.fill(f"{heads['read']} {reading}", width=WIDTH, subsequent_indent="  "))
             lines.append("")
-        if self.fit:
-            lines.append("How well it fits:")
-            for f in self.fit:
+        if fit:
+            lines.append(heads["fit"])
+            for f in fit:
                 lines.append(_fill(f"- {f}"))
+            lines.append("")
+        for head, items in self._part("sections", language):
+            lines.append(f"{head}:")
+            for item in items:
+                lines.append(_fill(f"- {item}"))
+            lines.append("")
         return "\n".join(lines).rstrip()
 
     def summary(self, language: str | None = None) -> str:
         """The reading of the model, then one line per check."""
         if not self.results and not self.notes:
-            return self.reading_text()
+            return self.reading_text(language)
         if not self.results:
+            from . import _config
+            from ._i18n import label, report_text
+
+            lang = _config.check_language(language or _config.language)
+            word = label("Note", lang)
             notes = "\n".join(
-                textwrap.fill(f"Note: {n}", width=WIDTH, subsequent_indent="      ") for n in self.notes
+                textwrap.fill(f"{word}: {report_text(n, lang)}", width=WIDTH, subsequent_indent="      ")
+                for n in self.notes
             )
-            return self.reading_text() + "\n\n" + "-" * WIDTH + "\n" + notes
-        return self.reading_text() + "\n\n" + "-" * WIDTH + "\n" + super().summary(language)
+            return self.reading_text(language) + "\n\n" + "-" * WIDTH + "\n" + notes
+        return self.reading_text(language) + "\n\n" + "-" * WIDTH + "\n" + super().summary(language)
 
     def coefficients_frame(self):
         """The coefficients as a pandas DataFrame, one row per predictor."""
@@ -169,23 +233,32 @@ class ModelReport(Report):
             "reading": self.reading,
             "fit": list(self.fit),
             "coefficients": [c.to_dict() for c in self.coefficients],
+            "sections": [{"heading": h, "items": list(items)} for h, items in self.sections],
             "checks": [r.to_dict() for r in self.results],
             "notes": list(self.notes),
         }
 
     def to_markdown(self, level: str | None = None, language: str | None = None) -> str:
-        parts = [f"### {_md_escape(self.model)}", ""]
-        if self.about:
-            parts += [_md_escape(self.about), ""]
+        heads = {k: v.rstrip(":") for k, v in self._heads(language).items()}
+        about = self._part("about", language)
+        reading = self._part("reading", language)
+        fit = self._part("fit", language)
+        parts = [f"### {_md_escape(self._part('model', language))}", ""]
+        if about:
+            parts += [_md_escape(about), ""]
         if self.coefficients:
-            parts += ["**What the coefficients say**", ""]
-            parts += [f"- {_md_escape(c.sentence)}" for c in self.coefficients]
+            parts += [f"**{heads['coefs']}**", ""]
+            parts += [f"- {_md_escape(s)}" for s in self._sentences(language)]
             parts.append("")
-        if self.reading:
-            parts += [f"*How to read them: {_md_escape(self.reading)}*", ""]
-        if self.fit:
-            parts += ["**How well it fits**", ""]
-            parts += [f"- {_md_escape(f)}" for f in self.fit]
+        if reading:
+            parts += [f"*{heads['read']}: {_md_escape(reading)}*", ""]
+        if fit:
+            parts += [f"**{heads['fit']}**", ""]
+            parts += [f"- {_md_escape(f)}" for f in fit]
+            parts.append("")
+        for head, items in self._part("sections", language):
+            parts += [f"**{_md_escape(head)}**", ""]
+            parts += [f"- {_md_escape(x)}" for x in items]
             parts.append("")
         if self.results or self.notes:
             parts.append(super().to_markdown(level, language))
@@ -203,5 +276,8 @@ class ModelReport(Report):
             head += f"<p><em>How to read them: {escape(self.reading)}</em></p>"
         if fit:
             head += f"<p><strong>How well it fits</strong></p><ul>{fit}</ul>"
+        for sec, items in self.sections:
+            lis = "".join(f"<li>{escape(x)}</li>" for x in items)
+            head += f"<p><strong>{escape(sec)}</strong></p><ul>{lis}</ul>"
         checks = super()._repr_html_() if (self.results or self.notes) else ""
         return f"<div>{head}{checks}</div>"
