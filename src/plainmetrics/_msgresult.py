@@ -32,6 +32,12 @@ class MsgResult(Result):
     """
 
     msgs: dict[str, Msg] = field(default_factory=dict)
+    #: A mark that replaces [ok]/[!!]/[??], for findings that are not checks (for example "[->]" for an effect).
+    mark_text: str = ""
+
+    @property
+    def mark(self) -> str:
+        return self.mark_text or super().mark
 
     def text(self, field: str, language: str | None = None) -> str:  # noqa: A002 - same name as the parent
         language = _config.check_language(language or _config.language)
@@ -63,6 +69,7 @@ def make_result(
     statistic_name: str = "statistic",
     outcome: str = "",
     details: dict[str, Any] | None = None,
+    mark_text: str = "",
 ) -> MsgResult:
     """Build a :class:`MsgResult`; the string fields are filled with the English text."""
     msgs = {"name": name, "checks": checks, "verdict": verdict, "meaning": meaning, "next_step": next_step}
@@ -81,4 +88,5 @@ def make_result(
         key=key,
         outcome=outcome,
         msgs=msgs,
+        mark_text=mark_text,
     )

@@ -115,13 +115,13 @@ Each filter is one call and returns a table you can plot:
 ```python
 gdp = pd.read_csv(base + "macro_lgdp.csv")["lgdp"]
 
-hp = pm.hp_filter(gdp, freq="quarterly")       # lambda 1600
-print(hp)                                       # what it keeps, what it removes, when to use it
+hp = pm.hp_filter(gdp, freq="quarterly")  # lambda 1600
+print(hp)  # what it keeps, what it removes, when to use it
 hp.plot()
 
 print(pm.hamilton_filter(gdp, freq="quarterly"))  # Hamilton (2018) regression filter
-print(pm.bk_filter(gdp))                        # Baxter-King band pass (6 to 32 quarters)
-print(pm.stl(np.log(air), period=12))           # season, trend and remainder
+print(pm.bk_filter(gdp))  # Baxter-King band pass (6 to 32 quarters)
+print(pm.stl(np.log(air), period=12))  # season, trend and remainder
 print(pm.kalman(pd.read_csv(base + "nile.csv")["flow"]))  # local level model
 ```
 
@@ -133,8 +133,12 @@ for c in ("emp", "wage", "capital", "output"):
     emp["l" + c] = np.log(emp[c])
 
 ab = pm.arellano_bond(
-    emp, "lemp", {"lwage": [0, 1], "lcapital": [0], "loutput": [0, 1]},
-    entity="firm", time="year", y_lags=2,
+    emp,
+    "lemp",
+    {"lwage": [0, 1], "lcapital": [0], "loutput": [0, 1]},
+    entity="firm",
+    time="year",
+    y_lags=2,
 )
 print(pm.explain(ab))
 ```

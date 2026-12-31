@@ -60,6 +60,8 @@ python_version = "3.10"
 ignore_missing_imports = true
 warn_unused_ignores = true
 warn_redundant_casts = true
+# Type-check the bodies of functions without annotations too (stricter than mypy's default).
+check_untyped_defs = true
 files = ["src/plainmetrics"]
 
 [tool.coverage.run]

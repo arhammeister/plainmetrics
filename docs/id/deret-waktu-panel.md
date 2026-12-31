@@ -51,7 +51,7 @@ from statsmodels.tsa.ardl import ARDL
 
 ardl = ARDL(data["y"], 2, data[["x"]], 2).fit()
 print(pm.explain(ardl))  # efek jangka pendek, jangka panjang, kecepatan penyesuaian
-pm.bounds_test(ardl)     # Pesaran-Shin-Smith
+pm.bounds_test(ardl)  # Pesaran-Shin-Smith
 ```
 
 Uji bounds berlaku baik prediktornya stabil (I(0)) maupun mengembara (I(1)).
@@ -91,8 +91,9 @@ model tidak bisa membedakannya; 50 atau lebih tergolong lemah.
 ```python
 from linearmodels.system import SUR
 
-sur = SUR.from_formula({"permintaan": "q ~ 1 + harga + pendapatan",
-                        "penawaran": "q ~ 1 + harga + harga_petani"}, data).fit()
+sur = SUR.from_formula(
+    {"permintaan": "q ~ 1 + harga + pendapatan", "penawaran": "q ~ 1 + harga + harga_petani"}, data
+).fit()
 print(pm.explain(sur))
 pm.equation_independence(sur)  # uji LM Breusch-Pagan
 ```
@@ -103,8 +104,9 @@ Model `IVLIML` dari linearmodels juga dibaca, dengan nilai kappa-nya.
 ## Panel dinamis: GMM Arellano-Bond
 
 ```python
-ab = pm.arellano_bond(df, "ln_tenaga_kerja", {"ln_upah": [0, 1], "ln_modal": [0]},
-                      entity="perusahaan", time="tahun", y_lags=2)
+ab = pm.arellano_bond(
+    df, "ln_tenaga_kerja", {"ln_upah": [0, 1], "ln_modal": [0]}, entity="perusahaan", time="tahun", y_lags=2
+)
 print(pm.explain(ab))
 ```
 
@@ -120,18 +122,18 @@ Wooldridge: `pm.fd_serial_correlation(model)`.
 ## Filter: tren, siklus dan musim
 
 ```python
-pm.hp_filter(pdb, freq="quarterly")        # Hodrick-Prescott, lambda 1600
+pm.hp_filter(pdb, freq="quarterly")  # Hodrick-Prescott, lambda 1600
 pm.hamilton_filter(pdb, freq="quarterly")  # filter regresi Hamilton (2018)
-pm.bk_filter(pdb)                          # Baxter-King
-pm.cf_filter(pdb)                          # Christiano-Fitzgerald
-pm.butterworth(pdb)                        # Butterworth
-pm.beveridge_nelson(pdb)                   # Beveridge-Nelson
-pm.stl(penjualan, period=12)               # musim, tren, sisa
+pm.bk_filter(pdb)  # Baxter-King
+pm.cf_filter(pdb)  # Christiano-Fitzgerald
+pm.butterworth(pdb)  # Butterworth
+pm.beveridge_nelson(pdb)  # Beveridge-Nelson
+pm.stl(penjualan, period=12)  # musim, tren, sisa
 pm.classical_decompose(penjualan, period=12)
 pm.moving_average(penjualan, window=12)
 pm.exp_smoothing(penjualan, trend="add", seasonal="add", period=12)  # Holt-Winters
 pm.ets(penjualan, error="add", trend="add")
-pm.kalman(debit_sungai)                    # model level lokal (Kalman)
+pm.kalman(debit_sungai)  # model level lokal (Kalman)
 ```
 
 Setiap filter mengatakan apa yang dipertahankan, apa yang dibuang, kapan
@@ -140,8 +142,8 @@ dipakai, dan apa yang perlu diwaspadai. `.plot()` menggambar hasilnya.
 ## Efisiensi: DEA dan SFA
 
 ```python
-pm.dea(input, output, rts="vrs")   # skor efisiensi, unit pembanding, target
-f = pm.sfa(np.log(y), np.log(X))   # frontier stokastik (half-normal atau exponential)
+pm.dea(input, output, rts="vrs")  # skor efisiensi, unit pembanding, target
+f = pm.sfa(np.log(y), np.log(X))  # frontier stokastik (half-normal atau exponential)
 print(pm.explain(f))
 ```
 

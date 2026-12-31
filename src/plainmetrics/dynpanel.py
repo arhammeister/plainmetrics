@@ -103,6 +103,11 @@ def _lag_name(var: str, lag: int) -> str:
     return var if lag == 0 else f"{var}.L{lag}"
 
 
+def _total(parts) -> np.ndarray:
+    """Sum of equally shaped arrays (one per unit), always as an array."""
+    return np.asarray(np.stack([np.asarray(p, dtype=float) for p in parts]).sum(axis=0))
+
+
 def arellano_bond(
     data: pd.DataFrame,
     y: str,
@@ -271,9 +276,9 @@ def arellano_bond(
                 H[a, a + 1] = H[a + 1, a] = -1.0
         return H
 
-    zx = sum(z.T @ x for z, x in zip(Zs, Xs, strict=True))
-    zy = sum(z.T @ yv for z, yv in zip(Zs, Ys, strict=True))
-    a1 = np.linalg.pinv(sum(z.T @ h_matrix(t) @ z for z, t in zip(Zs, Ts, strict=True)))
+    zx = _total(z.T @ x for z, x in zip(Zs, Xs, strict=True))
+    zy = _total(z.T @ yv for z, yv in zip(Zs, Ys, strict=True))
+    a1 = np.linalg.pinv(_total(z.T @ h_matrix(t) @ z for z, t in zip(Zs, Ts, strict=True)))
 
     def gmm(A):
         m = zx.T @ A @ zx
@@ -282,7 +287,7 @@ def arellano_bond(
 
     b1, m1_inv = gmm(a1)
     e1 = [yv - x @ b1 for x, yv in zip(Xs, Ys, strict=True)]
-    s1 = sum(np.outer(z.T @ e, z.T @ e) for z, e in zip(Zs, e1, strict=True))
+    s1 = _total(np.outer(z.T @ e, z.T @ e) for z, e in zip(Zs, e1, strict=True))
     # One-step robust variance.
     v1 = m1_inv @ zx.T @ a1 @ s1 @ a1 @ zx @ m1_inv
     if two_step:
@@ -292,11 +297,11 @@ def arellano_bond(
         # Windmeijer (2005) finite-sample correction.
         D_cols = []
         for j in range(k):
-            dS = -sum(
+            dS = -_total(
                 np.outer(z.T @ (x[:, j]), z.T @ e) + np.outer(z.T @ e, z.T @ (x[:, j]))
                 for z, x, e in zip(Zs, Xs, e1, strict=True)
             )
-            D_cols.append(m2_inv @ zx.T @ a2 @ dS @ a2 @ sum(z.T @ e for z, e in zip(Zs, e2, strict=True)))
+            D_cols.append(m2_inv @ zx.T @ a2 @ dS @ a2 @ _total(z.T @ e for z, e in zip(Zs, e2, strict=True)))
         Dmat = -np.column_stack(D_cols)
         vcov = m2_inv + Dmat @ m2_inv + m2_inv @ Dmat.T + Dmat @ v1 @ Dmat.T
         resid, A_used, vb = e2, a2, vcov
@@ -309,7 +314,7 @@ def arellano_bond(
         pvals = pd.Series(2 * stats.norm.sf(np.abs(b / se)), index=names)
     # Hansen J (plm's "Sargan test"): (sum Z'e)' W (sum Z'e) with the model's residuals e and the
     # robust weight W = (sum Z'e1 e1'Z)^-1 built from the one-step residuals e1, as plm::sargan() does.
-    ze = sum(z.T @ e for z, e in zip(Zs, resid, strict=True))
+    ze = _total(z.T @ e for z, e in zip(Zs, resid, strict=True))
     sargan = float(ze @ np.linalg.pinv(s1) @ ze)
     sargan_df = L - k
     sargan_p = float(stats.chi2.sf(sargan, sargan_df)) if sargan_df > 0 else float("nan")
@@ -321,7 +326,7 @@ def arellano_bond(
         params=params,
         bse=bse,
         pvalues=pvals,
-        nobs=int(sum(x.shape[0] for x in Xs)),
+        nobs=int(_total(x.shape[0] for x in Xs)),
         n_units=len(units),
         n_instruments=L,
         two_step=two_step,

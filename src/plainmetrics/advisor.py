@@ -3326,6 +3326,8 @@ def _collect(obj, alpha: float, time_series: bool, model) -> tuple[list[Result],
             results.append(item)
         elif isinstance(item, Report):
             results += item.results
+            # Mediation and moderation reports carry their main findings separately from the checks.
+            results += list(getattr(item, "findings", []))
             notes += item.notes
         elif _is_inference_data(item):
             rep = bayes_diagnose(item)
@@ -3390,6 +3392,7 @@ def advise(
     time_series: bool = False,
     goal: str = "explain",
     alpha: float = 0.05,
+    context=None,
 ) -> DecisionReport:
     """Weigh all the check results together and say what to do, family by family.
 
@@ -3426,6 +3429,10 @@ def advise(
         about predictions. Overlapping predictors, for example, harm the first
         but not the second.
     alpha : float, default 0.05
+    context : Context, optional
+        Your field and variable roles (see :func:`plainmetrics.context`). The advice then judges effect
+        sizes against your field, treats overlap among control variables as harmless, and suggests the
+        analyses your design calls for (for example testing a named mediator).
 
     Returns
     -------
@@ -3448,6 +3455,14 @@ def advise(
     if model is not None and not _is_model(model):
         raise TypeError("model= must be a fitted model, for example smf.ols('y ~ x', data=df).fit().")
     results, notes, found = _collect(obj, alpha, time_series, model)
+    if context is not None:
+        from .context import Context
+
+        if not isinstance(context, Context):
+            raise TypeError("context= must come from pm.context(...).")
+        if found is not None:
+            have = {r.key for r in results}
+            results += [r for r in context.findings_for_model(found) if r.key not in have]
     groups: dict[str, list[Result]] = {}
     for r in results:
         fam = family_of(r)
@@ -3486,6 +3501,10 @@ def advise(
             decisions += d
         else:
             decisions.append(d)
+    if context is not None:
+        from ._advice_more import adapt_to_context
+
+        adapt_to_context(decisions, context)
     if "panel" in groups and any(r.key == "hausman" for r in groups["panel"]):
         notes = [x for x in notes if "pm.hausman(fixed, random)" not in x]
     if not results:

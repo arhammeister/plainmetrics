@@ -13,6 +13,9 @@ nav:
       - Time series, dynamic panels, systems, filters and efficiency: how-to/time-series-panels.md
       - Decide what to do when checks disagree: how-to/advise.md
       - Check questionnaire scales (reliability): how-to/reliability.md
+      - Test mediation and moderation: how-to/mediation-moderation.md
+      - Give your study's context: how-to/context.md
+      - Dummy variables and sample size: how-to/dummies-power.md
       - Explain a whole model: explain.md
       - Bayesian models: bayes.md
       - Output, languages and write-ups: output-options.md
@@ -21,6 +24,9 @@ nav:
       - Time series, dynamic panels, systems, filters and efficiency: reference/time-series-panels.md
       - Decision advisor: reference/advise.md
       - Scale reliability: reference/reliability.md
+      - Mediation and moderation (PROCESS models): reference/process.md
+      - Study context: reference/context.md
+      - Dummies, Chow test and power: reference/dummies-power.md
       - Regression checks (diagnose): tests/diagnose.md
       - Heteroskedasticity: tests/heteroskedasticity.md
       - Autocorrelation: tests/autocorrelation.md
@@ -38,9 +44,15 @@ nav:
       - Reading a result: reading-results.md
       - How the advisor weighs mixed results: explanation/advisor.md
       - Why there are so many reliability numbers: explanation/reliability.md
+      - Mediation and moderation in plain words: explanation/mediation-moderation.md
+      - Why context changes the meaning of a number: explanation/context.md
+      - Dummy variables and power in plain words: explanation/dummies-power.md
   - Bahasa Indonesia:
       - Survival, desain kausal, spasial dan gravitasi: id/survival-desain-spasial.md
       - Deret waktu, panel dinamis, sistem, filter dan efisiensi: id/deret-waktu-panel.md
       - Penasihat keputusan: id/penasihat-keputusan.md
       - Reliabilitas skala: id/reliabilitas.md
+      - Mediasi dan moderasi: id/mediasi-moderasi.md
+      - Konteks penelitian: id/konteks-penelitian.md
+      - Dummy dan daya uji: id/dummy-dan-daya-uji.md
   - Contributing: contributing.md

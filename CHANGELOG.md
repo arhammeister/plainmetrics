@@ -23,6 +23,35 @@ follow [Semantic Versioning](https://semver.org/).
 - `pm.datasets`: two small real datasets that work offline, `holzinger()` (Holzinger & Swineford,
   1939) and `political_democracy()` (Bollen, 1989).
 - Docs: how-to, reference and explanation pages for reliability, and a page in Bahasa Indonesia.
+- Mediation, moderation and conditional process analysis (the regression models of Hayes' PROCESS),
+  explained in plain English and Bahasa Indonesia: `pm.mediation` (simple, parallel and serial),
+  `pm.moderation` (one moderator, two moderators, three-way), `pm.moderated_mediation` (first stage,
+  second stage, both stages, with or without the direct path, and two moderators), `pm.mediated_moderation`
+  and `pm.process(model=...)` for PROCESS models 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 21, 58 and 59. Percentile or
+  bias-corrected bootstrap intervals (seeded), the Sobel test as a second check, contrasts between indirect
+  effects, standardized indirect effects, the index of moderated mediation, conditional indirect and direct
+  effects, simple slopes, Johnson-Neyman regions with a plot, R-squared change and f2 for interactions,
+  mean-centering, robust standard errors, covariates, the type of mediation (Zhao et al., 2010), the
+  regression checks of every equation, a results paragraph, and a plain note on what data cannot show.
+  Checked against R `lm` and lavaan.
+- Context-aware advice: `pm.context(field, theme, outcome=..., predictors=..., mediators=...,
+  moderators=..., controls=...)` describes your study (eight fields, named in English or Indonesian).
+  `pm.explain(model, context=ctx)` then judges each predictor's partial correlation and f2 against your
+  field's benchmarks (Cohen; Gignac & Szodorai; Kraft; Bosco et al.), adds field notes (economic and
+  clinical significance, common method bias, grouped students) and warns about role mix-ups: a mediator
+  entered as a predictor, a moderator without a product term, controls read as effects, an outcome that
+  differs from your plan. `pm.advise(model, context=ctx)` adds a "Next analyses for your study" decision
+  with code and treats overlap among control variables as needing no action.
+- Dummy variables: `pm.make_dummies(df, column, reference=...)` builds 0/1 columns with a chosen reference
+  group, `pm.seasonal_dummies()` builds quarter, month or weekday dummies, `pm.dummy_trap()` catches a full set
+  of dummies next to a constant, and `pm.chow_test()` tests for a structural break (checked against R
+  strucchange).
+- Power analysis and sample size: `pm.power_ttest` (two-sample, one-sample, paired, unequal groups),
+  `pm.power_anova`, `pm.power_regression` (whole model or a tested subset), `pm.power_correlation` and
+  `pm.power_chisq` solve for n, power or the smallest detectable effect, checked against R pwr and G*Power.
+- `pm.advise()` weighs mediation and moderation findings: Sobel and bootstrap disagreeing, an indirect effect
+  that is not supported, conditional indirect effects without a significant index, and an interaction that
+  is not significant.
 - Survival analysis: `pm.kaplan_meier()` (curves, medians with confidence intervals, survival at chosen
   times, log, log-log or plain intervals), `pm.logrank()` (log-rank and Peto-Peto), `pm.cox()` (hazard
   ratios, likelihood ratio test, Harrell's concordance, Efron or Breslow ties, strata) and

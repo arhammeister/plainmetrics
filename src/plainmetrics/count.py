@@ -18,9 +18,9 @@ def _poisson_parts(model):
     cls = type(inner).__name__
     family = getattr(inner, "family", None)
     ok = cls == "Poisson" or (cls == "GLM" and family is not None and type(family).__name__ == "Poisson")
-    if not ok:
+    if not ok or inner is None:
         raise TypeError(_POISSON_HINT)
-    y = np.asarray(inner.endog, dtype=float).ravel()
+    y = np.asarray(inner.endog, dtype=np.float64).ravel()
     if np.any(y < 0) or np.any(np.abs(y - np.round(y)) > 1e-9):
         raise ValueError("A count model needs y to be whole numbers 0, 1, 2, ...")
     mu = np.asarray(model.predict(), dtype=float).ravel()

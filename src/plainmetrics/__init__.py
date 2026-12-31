@@ -18,9 +18,11 @@ from .autocorrelation import breusch_godfrey, durbin_watson, ljung_box
 from .binary import classification, hosmer_lemeshow, link_test, separation
 from .causality import granger
 from .cointegration import engle_granger, johansen
+from .context import Context, context
 from .count import excess_zeros, overdispersion
 from .diagnose import diagnose
 from .did import did, event_study
+from .dummies import chow_test, dummy_trap, make_dummies, seasonal_dummies
 from .dynpanel import DynamicPanelResults, ab_ar_test, arellano_bond, instrument_count, overid_test
 from .efficiency import DEAResult, SFAResults, dea, inefficiency_test, sfa, skewness_check
 from .filters import (
@@ -57,6 +59,16 @@ from .normality import (
 )
 from .panel import hausman, poolability
 from .plots import plot
+from .power import power_anova, power_chisq, power_correlation, power_regression, power_ttest
+from .process import (
+    Effect,
+    ProcessReport,
+    mediated_moderation,
+    mediation,
+    moderated_mediation,
+    moderation,
+    process,
+)
 from .scales import (
     ReliabilityReport,
     ave,
@@ -90,6 +102,24 @@ from .tsmodels import (
 __version__ = "0.3.0"
 
 __all__ = [
+    "make_dummies",
+    "seasonal_dummies",
+    "dummy_trap",
+    "chow_test",
+    "power_ttest",
+    "power_anova",
+    "power_regression",
+    "power_correlation",
+    "power_chisq",
+    "context",
+    "Context",
+    "process",
+    "mediation",
+    "moderation",
+    "moderated_mediation",
+    "mediated_moderation",
+    "ProcessReport",
+    "Effect",
     "datasets",
     "reliability",
     "ReliabilityReport",

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import re
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -139,7 +140,7 @@ def model_kind(model) -> str:
     if extra is not None:
         return extra
     rcls = type(model).__name__
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
     cls = type(inner).__name__
     if rcls.startswith("Regularized") or rcls.startswith("L1"):
         return "regularized"
@@ -197,7 +198,7 @@ def _params_p_ci(model, alpha):
             "This model has a table of coefficients (one column per outcome), which explain() "
             "does not read yet. The checks in plainmetrics still work on it where they apply."
         )
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
     names = getattr(inner, "exog_names", None)
     params = _series(params, index=names if names is not None and len(names) == np.size(params) else None)
     try:
@@ -217,7 +218,7 @@ def _params_p_ci(model, alpha):
 
 
 def _y_name(model) -> str:
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
     name = getattr(inner, "endog_names", None)
     if name is None:
         dep = getattr(inner, "dependent", None)
@@ -287,7 +288,8 @@ def _linear_sentence(name, b, low, high, p, alpha, y, others, y_log, *, prefix="
     effect = None
     effect_name = ""
     if y_log:
-        y_word = _LOG_RE.match(y).group(1)
+        matched = _LOG_RE.match(y)
+        y_word = matched.group(1) if matched else y
         pct = _pct(b)
         effect, effect_name = pct, "percent change in y"
         direction = "higher" if pct >= 0 else "lower"
@@ -520,7 +522,7 @@ def _coefficients(model, kind, alpha):
     others = len(names) > 1
     y_log = bool(_LOG_RE.match(y))
     coefs = []
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
 
     def get(series, n):
         v = series.get(n, np.nan)
@@ -675,7 +677,7 @@ def _coefficients(model, kind, alpha):
 
 def _binary_names(model) -> set[str]:
     """Names of predictors that only take the values 0 and 1 (dummies)."""
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
     names = getattr(inner, "exog_names", None)
     exog = getattr(inner, "exog", None)
     if names is None or exog is None:
@@ -731,7 +733,7 @@ def _checks(model, kind, alpha, time_series):
     results: list[Result] = []
     notes: list[str] = []
     n_pred = 0
-    inner = getattr(model, "model", None)
+    inner: Any = getattr(model, "model", None)
     exog_names = getattr(inner, "exog_names", None)
     if exog_names is not None:
         n_pred = len([n for n in exog_names if n not in _CONST_NAMES])
@@ -795,6 +797,7 @@ def explain(
     hdi_prob: float = 0.94,
     rope=None,
     var_names=None,
+    context=None,
 ) -> ModelReport:
     """Explain a fitted regression in plain English and run the checks that suit it.
 
@@ -823,6 +826,10 @@ def explain(
         Set False to get only the reading of the model, without checks.
     hdi_prob, rope, var_names
         Used only for Bayesian models; see :func:`plainmetrics.bayes.explain`.
+    context : Context, optional
+        Your field and variable roles (see :func:`plainmetrics.context`). Adds effect sizes judged
+        against your field's benchmarks and warnings about role mix-ups, such as a mediator entered as an
+        ordinary predictor.
 
     Returns
     -------
@@ -899,6 +906,12 @@ def explain(
             + ", so its p-values and confidence "
             "intervals allow for uneven spread of the errors.",
         )
+    if context is not None:
+        from .context import Context
+
+        if not isinstance(context, Context):
+            raise TypeError("context= must come from pm.context(...).")
+        results = context.findings_for_model(model) + results
     nobs = getattr(model, "nobs", None)
     n_text = f"n = {int(nobs)}" if nobs is not None else ""
     title = "Checks for this model" + (f" ({n_text})" if n_text else "")
