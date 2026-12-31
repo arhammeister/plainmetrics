@@ -115,6 +115,41 @@ follow [Semantic Versioning](https://semver.org/).
   assumptions, survival shape, difference-in-differences design, balance, spatial dependence and PPML shape.
 - Docs: a tutorial, how-to, reference and explanation pages for these models, and a page in Bahasa
   Indonesia. The R code behind every reference number is in `tests/reference/survival_designs.R`.
+- Time series models read by `pm.explain()`: ARIMA and SARIMA (each AR, MA and seasonal term in words,
+  forecasts with intervals), VAR (Granger causality for every pair, impulse responses, forecast error
+  variance decomposition, lag length by AIC, BIC and HQIC), VECM (long-run links and adjustment speeds),
+  ARDL and UECM (long-run effects with intervals, speed of adjustment), GARCH, GJR, TARCH and EGARCH
+  from the `arch` package (persistence, half-life, long-run volatility, volatility forecasts) and Markov
+  switching (regime means, spreads, expected durations). Fits on plain NumPy arrays work too.
+- New time series checks: `pm.stability()` (roots, with seasonal factors measured per season),
+  `pm.portmanteau()`, `pm.var_normality()`, `pm.var_granger()`, `pm.coint_rank()` (Johansen trace test
+  with a restricted constant), `pm.bounds_test()` (Pesaran-Shin-Smith, cases 1 to 5), `pm.arch_lm()`,
+  `pm.mcleod_li()`, `pm.sign_bias()` (Engle-Ng), `pm.garch_persistence()` and `pm.regime_clarity()`.
+  `pm.ljung_box()` gains `model_df=` for the degrees of freedom an ARMA model used.
+- Systems and panels: `pm.explain()` reads SUR and 3SLS from linearmodels with
+  `pm.equation_independence()` (Breusch-Pagan LM test), LIML fits (with kappa), and first-difference
+  panels with `pm.fd_serial_correlation()` (Wooldridge's test). `pm.arellano_bond()` fits
+  Arellano-Bond difference GMM, one- or two-step with Windmeijer standard errors and period dummies,
+  with `pm.ab_ar_test()`, `pm.overid_test()` (Sargan or Hansen) and `pm.instrument_count()`.
+- Filters, each with what it keeps, what it removes, when to use it and a plot: `pm.hp_filter()`
+  (two- or one-sided), `pm.hamilton_filter()`, `pm.bk_filter()`, `pm.cf_filter()`, `pm.butterworth()`,
+  `pm.beveridge_nelson()`, `pm.stl()`, `pm.classical_decompose()`, `pm.moving_average()`,
+  `pm.exp_smoothing()` (simple, Holt, Holt-Winters, damped), `pm.ets()` and `pm.kalman()` (local level,
+  local linear trend, seasons and cycles). `pm.explain()` also reads statsmodels unobserved components
+  and exponential smoothing fits.
+- Efficiency and curves: `pm.dea()` (CRS, VRS, NIRS, NDRS; input or output; slacks, peers, targets,
+  scale efficiency), `pm.sfa()` (half-normal or exponential, production or cost frontier, Battese-Coelli
+  and JLMS efficiency) with `pm.inefficiency_test()` and `pm.skewness_check()`, and `pm.nls()`
+  (nonlinear least squares from a Python function, never from a text formula) with a runs test.
+- `pm.advise()` weighs eleven more families: model stability, cointegration rank, leftover time series
+  patterns, volatility, ARDL long-run link, regime clarity, links between equations, first-difference
+  panels, Arellano-Bond instruments, frontier gap and curve shape.
+- All of these were checked against R (`arima`, `urca`, `fGarch`, `systemfit`, `plm`, `stl`, `decompose`,
+  `StructTS`, `lpSolve`, `nls`, and the filter formulas written out in R) or published examples; the R code is in
+  `tests/reference/time_series.R`, `systems.R`, `filters.R`, `efficiency.R` and `dynamic_panel.R`.
+- New optional extra `garch` (`pip install plainmetrics[garch]`) installs `arch`.
+- Docs: a tutorial, how-to, reference and explanation pages for these models, and a page in Bahasa
+  Indonesia.
 
 **Every common normality test** (each matches R to at least nine digits;
 script in `tests/reference/normality_more.R`)

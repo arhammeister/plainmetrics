@@ -130,15 +130,23 @@ def model_kind(model) -> str:
     "panel_re", "panel_pooled", "panel_other", "iv", "bayes", "cox", or "other";
     or, for categorical and limited outcomes, "ordered", "multinomial",
     "conditional_logit", "tobit", "truncated", "heckman", "beta",
-    "fractional", "zero_inflated", "hurdle", "gee" or "re_binary".
+    "fractional", "zero_inflated", "hurdle", "gee" or "re_binary"; or, for
+    time series, systems, frontiers and curves (also added in 0.4.0),
+    "arima", "var", "vecm", "ardl", "uecm", "garch", "markov", "sur", "3sls",
+    "unobserved_components", "exp_smoothing", "ets", "nls", "sfa" and
+    "dynamic_panel".
     """
     if _is_bayesian(model):
         return "bayes"
     from ._limited import limited_kind
+    from ._registry import extra_kind
 
     limited = limited_kind(model)
     if limited is not None:
         return limited
+    extra = extra_kind(model)
+    if extra is not None:
+        return extra
     rcls = type(model).__name__
     inner: Any = getattr(model, "model", None)
     cls = type(inner).__name__
@@ -423,6 +431,14 @@ def _fit_lines(model, kind, alpha):
             if kind == "iv":
                 line += " In IV models R-squared has no clear meaning and can even be negative, so judge the model by the IV checks instead."
             out.append(line)
+        kappa = getattr(model, "kappa", None) if kind == "iv" else None
+        if kappa is not None and np.isfinite(kappa):
+            # Added in 0.4.0: LIML (and Fuller) fits report kappa.
+            out.append(
+                f"This is a k-class (LIML-type) fit with kappa = {_num(kappa)}. kappa = 1 is 2SLS; LIML picks kappa "
+                "from the data, which keeps the estimate close to unbiased even when the instruments are weak "
+                "(Stock, Wright and Yogo, 2002)."
+            )
         f = getattr(model, "fvalue", None)
         fp = getattr(model, "f_pvalue", None)
         if f is not None and fp is not None and np.isfinite(fp):
@@ -848,6 +864,12 @@ def explain(
         from .survival import explain_cox
 
         return explain_cox(model, alpha=alpha, checks=checks)
+
+    from ._registry import explain_extra
+
+    extra = explain_extra(model, alpha=alpha, checks=checks)
+    if extra is not None:
+        return extra
     if not hasattr(model, "params"):
         raise TypeError(
             "explain() needs a fitted model, for example smf.ols('y ~ x', data=df).fit(). "

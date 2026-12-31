@@ -8,7 +8,7 @@ the verdict, what it means and what to do next.
 >>> print(pm.adf(df["price"]))           # doctest: +SKIP
 """
 
-from . import bayes, datasets, nonparametric
+from . import bayes, datasets, dynpanel, efficiency, filters, nonparametric, systems, tsmodels
 from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._model_report import Coefficient, ModelReport
@@ -58,6 +58,23 @@ from .crosstab import (
 from .diagnose import diagnose
 from .did import did, event_study
 from .dummies import chow_test, dummy_trap, make_dummies, seasonal_dummies
+from .dynpanel import DynamicPanelResults, ab_ar_test, arellano_bond, instrument_count, overid_test
+from .efficiency import DEAResult, SFAResults, dea, inefficiency_test, sfa, skewness_check
+from .filters import (
+    FilterResult,
+    beveridge_nelson,
+    bk_filter,
+    butterworth,
+    cf_filter,
+    classical_decompose,
+    ets,
+    exp_smoothing,
+    hamilton_filter,
+    hp_filter,
+    kalman,
+    moving_average,
+    stl,
+)
 from .gravity import ppml
 from .groupplots import plot_groups, plot_interaction, plot_posthoc
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
@@ -77,6 +94,7 @@ from .matching import match
 from .models import explain, model_kind
 from .multicollinearity import vif
 from .mvnormality import henze_zirkler, mardia, multivariate_normality, royston
+from .nls import NLSResults, nls
 from .nonparametric import (
     anderson_ksamp,
     ansari_bradley,
@@ -162,6 +180,20 @@ from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
 from .survival import cox, kaplan_meier, logrank, proportional_hazards, survival_regression
+from .systems import equation_independence, fd_serial_correlation
+from .tsmodels import (
+    arch_lm,
+    bounds_test,
+    coint_rank,
+    garch_persistence,
+    mcleod_li,
+    portmanteau,
+    regime_clarity,
+    sign_bias,
+    stability,
+    var_granger,
+    var_normality,
+)
 from .ttests import independent_ttest, one_sample_ttest, paired_ttest, ttest
 from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 
@@ -195,6 +227,55 @@ __all__ = [
     "rho_a",
     "ave",
     "htmt",
+    # Added in 0.4.0: dynamic panel GMM
+    "dynpanel",
+    "DynamicPanelResults",
+    "arellano_bond",
+    "ab_ar_test",
+    "overid_test",
+    "instrument_count",
+    # Added in 0.4.0: efficiency analysis and nonlinear least squares
+    "efficiency",
+    "DEAResult",
+    "SFAResults",
+    "dea",
+    "sfa",
+    "inefficiency_test",
+    "skewness_check",
+    "NLSResults",
+    "nls",
+    # Added in 0.4.0: time series filters
+    "filters",
+    "FilterResult",
+    "beveridge_nelson",
+    "bk_filter",
+    "butterworth",
+    "cf_filter",
+    "classical_decompose",
+    "ets",
+    "exp_smoothing",
+    "hamilton_filter",
+    "hp_filter",
+    "kalman",
+    "moving_average",
+    "stl",
+    # Added in 0.4.0: systems of equations and first-difference panels
+    "systems",
+    "equation_independence",
+    "fd_serial_correlation",
+    # Added in 0.4.0: time series models
+    "tsmodels",
+    "arch_lm",
+    "bounds_test",
+    "coint_rank",
+    "garch_persistence",
+    "mcleod_li",
+    "portmanteau",
+    "regime_clarity",
+    "sign_bias",
+    "stability",
+    "var_granger",
+    "var_normality",
     # Added in 0.4.0: survival, research designs, spatial and gravity models
     "kaplan_meier",
     "logrank",

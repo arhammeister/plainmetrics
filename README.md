@@ -141,6 +141,14 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | A share or proportion | `beta_regression(...)`, `fractional(...)` | beta and fractional regression, precision and RESET tests (new in 0.4.0) |
 | Counts with many zeros | `zero_inflated(...)`, `hurdle(...)`, `vuong(a, b)` | zero-inflated and hurdle models, Vuong test (new in 0.4.0) |
 | The same people measured again and again | `gee(formula, df, group)`, `re_logit(...)`, `re_probit(...)`, `fe_logit(...)` | GEE with QIC, random and fixed effects panel logit and probit (new in 0.4.0) |
+| What does my ARIMA, VAR, VECM, ARDL, GARCH or Markov switching model say? | `explain(model)` | forecasts, Granger causality, impulse responses, long-run effects, volatility half-life, regimes (new in 0.4.0) |
+| Is my time series model stable? Are patterns left? | `stability(model)`, `portmanteau(var)`, `mcleod_li(garch)`, `sign_bias(garch)` | roots, Lütkepohl portmanteau, McLeod-Li, Engle-Ng sign bias (new in 0.4.0) |
+| Is there a long-run link? How many? | `bounds_test(ardl)`, `coint_rank(vecm)` | Pesaran-Shin-Smith bounds test, Johansen trace test (new in 0.4.0) |
+| Panel with a lagged outcome | `arellano_bond(df, y, exog, entity, time)` | difference GMM, AR(2), Sargan/Hansen, instrument count (new in 0.4.0) |
+| Groups of equations; first differences | `explain(sur)`, `equation_independence(sur)`, `fd_serial_correlation(fd)` | SUR, 3SLS, LIML, Breusch-Pagan LM, Wooldridge test (new in 0.4.0) |
+| Trend, cycle and season | `hp_filter`, `hamilton_filter`, `bk_filter`, `cf_filter`, `butterworth`, `beveridge_nelson`, `stl`, `classical_decompose`, `moving_average`, `exp_smoothing`, `ets`, `kalman` | twelve filters, each says what it keeps and when to use it (new in 0.4.0) |
+| Who is efficient? | `dea(inputs, outputs)`, `sfa(y, X)` | DEA (CRS, VRS), stochastic frontier (new in 0.4.0) |
+| Fit my own curve | `nls(func, x, y, start)` | nonlinear least squares, runs test (new in 0.4.0) |
 
 ## When the checks disagree
 
