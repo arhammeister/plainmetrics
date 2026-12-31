@@ -313,3 +313,16 @@ print(fit.write_up(language="id"))  # the same in Bahasa Indonesia
 pm.set_options(language="id")
 print(fit)  # the whole reading in Bahasa Indonesia
 ```
+
+## Model fit, Q-squared by blindfolding and BCa intervals (added in 0.5.0)
+
+```python
+print(fit.fit_indices())  # SRMR and d_ULS of the saturated and estimated model (below 0.08 is good)
+print(fit.blindfolding())  # Stone-Geisser Q-squared, omission distance 7
+print(fit.bca())  # BCa intervals for paths, total and indirect effects
+fit.q2, fit.bca_paths, fit.bca_indirect  # the tables
+```
+
+SRMR matches R cSEM, Q-squared matches R semPLS `qSquared`, and the BCa limits follow R `boot::boot.ci`.
+PLSpredict (`fit.plspredict()`, Q2_predict) remains the newer out-of-sample check that Hair et al. (2022)
+recommend; report Q-squared next to it if your supervisor asks for it.
