@@ -8,7 +8,7 @@ the verdict, what it means and what to do next.
 >>> print(pm.adf(df["price"]))           # doctest: +SKIP
 """
 
-from . import bayes
+from . import bayes, datasets
 from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._model_report import Coefficient, ModelReport
@@ -29,9 +29,12 @@ from .collinearity import (
 )
 from .count import excess_zeros, overdispersion
 from .diagnose import diagnose
+from .did import did, event_study
+from .gravity import ppml
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
+from .matching import match
 from .models import explain, model_kind
 from .multicollinearity import vif
 from .mvnormality import henze_zirkler, mardia, multivariate_normality, royston
@@ -55,13 +58,47 @@ from .normality_more import (
 )
 from .panel import hausman, poolability
 from .plots import plot
+from .scales import (
+    ReliabilityReport,
+    ave,
+    composite_reliability,
+    cronbach_alpha,
+    htmt,
+    omega,
+    reliability,
+    rho_a,
+)
+from .spatial import morans_i, spatial_diagnostics, spatial_regression
 from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
+from .survival import cox, kaplan_meier, logrank, proportional_hazards, survival_regression
 
 __version__ = "0.3.0"
 
 __all__ = [
+    "datasets",
+    "reliability",
+    "ReliabilityReport",
+    "cronbach_alpha",
+    "omega",
+    "composite_reliability",
+    "rho_a",
+    "ave",
+    "htmt",
+    # Added in 0.4.0: survival, research designs, spatial and gravity models
+    "kaplan_meier",
+    "logrank",
+    "cox",
+    "proportional_hazards",
+    "survival_regression",
+    "did",
+    "event_study",
+    "match",
+    "morans_i",
+    "spatial_diagnostics",
+    "spatial_regression",
+    "ppml",
     "advise",
     "Decision",
     "DecisionReport",

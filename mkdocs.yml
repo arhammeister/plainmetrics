@@ -6,14 +6,19 @@ theme:
 nav:
   - Home: index.md
   - Getting started (tutorial): getting-started.md
+  - 'Tutorial: survival, causal designs, spatial and gravity': tutorials/survival-and-designs.md
   - How-to recipes:
+      - Survival, causal designs, spatial and gravity: how-to/survival-designs.md
       - Decide what to do when checks disagree: how-to/advise.md
+      - Check questionnaire scales (reliability): how-to/reliability.md
       - Check normality and collinearity fully: how-to/normality-and-collinearity.md
       - Explain a whole model: explain.md
       - Bayesian models: bayes.md
       - Output, languages and write-ups: output-options.md
   - Reference:
+      - Survival, causal designs, spatial and gravity: reference/survival-designs.md
       - Decision advisor: reference/advise.md
+      - Scale reliability: reference/reliability.md
       - Regression checks (diagnose): tests/diagnose.md
       - Heteroskedasticity: tests/heteroskedasticity.md
       - Autocorrelation: tests/autocorrelation.md
@@ -27,10 +32,14 @@ nav:
       - Panel data (Hausman): tests/hausman.md
       - More tests (Shapiro-Wilk, Goldfeld-Quandt, Ljung-Box, Granger, IV): tests/more-tests.md
   - Explanation:
+      - Survival, causal designs, spatial and gravity: explanation/survival-designs.md
       - Reading a result: reading-results.md
       - How the advisor weighs mixed results: explanation/advisor.md
+      - Why there are so many reliability numbers: explanation/reliability.md
       - Why there are so many normality and collinearity tests: explanation/normality-and-collinearity.md
   - Bahasa Indonesia:
+      - Survival, desain kausal, spasial dan gravitasi: id/survival-desain-spasial.md
       - Penasihat keputusan: id/penasihat-keputusan.md
+      - Reliabilitas skala: id/reliabilitas.md
       - Normalitas dan kolinearitas: id/normalitas-dan-kolinearitas.md
   - Contributing: contributing.md

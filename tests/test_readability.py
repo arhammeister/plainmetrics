@@ -76,6 +76,37 @@ def test_decision_advice_reads_at_grade_8():
     assert np.mean(grades) <= 8.0, f"average grade {np.mean(grades):.1f}"
 
 
+def test_survival_design_spatial_texts_read_at_grade_8():
+    """Explanations from the 0.4.0 estimators (survival, designs, spatial, PPML)."""
+    from pathlib import Path
+
+    data = Path(__file__).parent / "data"
+    t = pd.read_csv(data / "survival_trial.csv")
+    p = pd.read_csv(data / "did_panel.csv")
+    lal = pd.read_csv(data / "lalonde.csv")
+    col = pd.read_csv(data / "columbus.csv")
+    w = np.loadtxt(data / "columbus_neighbours.csv", delimiter=",")
+    g = pd.read_csv(data / "gravity.csv")
+    reports = [
+        pm.kaplan_meier(t, "time", "status", "arm"),
+        pm.cox("age + sex + arm", t, "time", "status"),
+        pm.survival_regression("age + sex", t, "time", "status"),
+        pm.did(p, "y", "treated", "post", unit="unit", time="year"),
+        pm.event_study(p, "y", "unit", "year", "start"),
+        pm.match(lal, "treat", ["age", "educ", "re74"], outcome="re78"),
+        pm.spatial_diagnostics(smf.ols("CRIME ~ INC", col).fit(), w),
+        pm.spatial_regression("CRIME ~ INC + HOVAL", col, w),
+        pm.ppml("trade ~ np.log(distance) + rta", g, fixed_effects=["exp_year", "imp_year"]),
+    ]
+    for r in reports:
+        texts = []
+        for res in r.results:
+            texts += [res.checks, res.verdict, res.meaning]
+        texts += [c.sentence for c in getattr(r, "coefficients", [])]
+        grade = np.mean([_fk_grade(x) for x in texts if x])
+        assert grade <= 8.0, f"{getattr(r, 'model', r.title)}: average grade {grade:.1f}"
+
+
 def test_normality_and_collinearity_checks_read_at_grade_8(rng):
     """The tests added in 0.4.0, in all their outcomes."""
     import statsmodels.api as sm

@@ -119,6 +119,13 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Do fixed effects matter, or would pooled OLS do? | `poolability(fixed)` | F test for fixed effects |
 | Is it bell-shaped, by every common test? | `normality_tests(x)`, `anderson_darling`, `lilliefors`, `dagostino`, `shapiro_francia` | six normality tests with one overall verdict |
 | Did my Bayesian sampler work? Does the model fit? | `bayes.diagnose(idata)` | R-hat, ESS, divergences, E-BFMI, tree depth, posterior predictive check, PSIS-LOO |
+| How long until the event? Do groups differ? | `kaplan_meier(df, time, event, group)`, `logrank(...)` | Kaplan-Meier, log-rank, Peto-Peto (new in 0.4.0) |
+| What raises the risk of the event, and does its effect hold over time? | `cox(formula, df, time, event)`, `proportional_hazards(model)` | Cox model, hazard ratios, Grambsch-Therneau test (new in 0.4.0) |
+| How much does each factor stretch the time to the event? | `survival_regression(formula, df, time, event, dist=)` | Weibull, exponential, log-normal, log-logistic (new in 0.4.0) |
+| Did the policy work? Were the trends parallel before? | `did(df, y, treated, post, unit, time)`, `event_study(...)` | difference-in-differences, event study, pre-trend test (new in 0.4.0) |
+| Compare like with like | `match(df, treatment, covariates, outcome)` | propensity score matching or weighting, balance (new in 0.4.0) |
+| Are nearby places alike? Which spatial model? | `morans_i(x, w)`, `spatial_diagnostics(model, w)`, `spatial_regression(...)` | Moran's I, LM tests, spatial lag and error models (new in 0.4.0) |
+| Trade between countries, with zeros | `ppml(formula, df, fixed_effects)` | PPML gravity model, RESET (new in 0.4.0) |
 | Is it bell-shaped, by every test there is? Which way is it off? | `normality_tests(x, include="all")`, `kolmogorov_smirnov`, `cramer_von_mises`, `pearson_chi_square`, `skewness_test`, `kurtosis_test`, `bonett_seier`, `ryan_joiner` | 12 normality tests, each matching R (new in 0.4.0) |
 | Are several variables bell-shaped together (before SEM, MANOVA, factor analysis)? | `multivariate_normality(df)`, `mardia`, `henze_zirkler`, `royston` | Mardia, Henze-Zirkler, Royston (new in 0.4.0) |
 | Which predictors overlap, how much, and where? | `collinearity(model)`, `tolerance`, `condition_index`, `farrar_glauber`, `klein`, `gvif`, `collinearity_indicators` | tolerance, Belsley condition indices and variance proportions, Farrar-Glauber, Klein, GVIF, Theil (new in 0.4.0) |

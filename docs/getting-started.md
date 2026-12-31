@@ -55,6 +55,17 @@ print(advice)  # every decision in full, with sources
 
 See [How to decide what to do when checks disagree](how-to/advise.md).
 
+## Check questionnaire scales
+
+For survey data, check that each scale's items hang together before you average them:
+
+```python
+rep = pm.reliability(df, {"satisfaction": ["s1", "s2", "s3"], "loyalty": ["l1", "l2", "l3"]})
+print(rep.table())  # alpha, omega, rho_A, rho_C and AVE per scale
+```
+
+See [How to check that your questionnaire scales are reliable](how-to/reliability.md).
+
 ## Run one test
 
 Each test is also its own function:
