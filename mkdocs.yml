@@ -8,11 +8,13 @@ nav:
   - Getting started (tutorial): getting-started.md
   - How-to recipes:
       - Decide what to do when checks disagree: how-to/advise.md
+      - Check questionnaire scales (reliability): how-to/reliability.md
       - Explain a whole model: explain.md
       - Bayesian models: bayes.md
       - Output, languages and write-ups: output-options.md
   - Reference:
       - Decision advisor: reference/advise.md
+      - Scale reliability: reference/reliability.md
       - Regression checks (diagnose): tests/diagnose.md
       - Heteroskedasticity: tests/heteroskedasticity.md
       - Autocorrelation: tests/autocorrelation.md
@@ -27,6 +29,8 @@ nav:
   - Explanation:
       - Reading a result: reading-results.md
       - How the advisor weighs mixed results: explanation/advisor.md
+      - Why there are so many reliability numbers: explanation/reliability.md
   - Bahasa Indonesia:
       - Penasihat keputusan: id/penasihat-keputusan.md
+      - Reliabilitas skala: id/reliabilitas.md
   - Contributing: contributing.md

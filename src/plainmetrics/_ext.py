@@ -17,15 +17,13 @@ import numpy as np
 from . import _glossary, _i18n
 from ._advice_core import Msg
 from ._model_report import Coefficient, ModelReport
+from ._msgresult import make_result as _make_msg_result
 from ._result import Result, format_number, p_phrase
 
 M = Msg
 
-_GENERIC = {
-    "verdict": "{verdict_id}",
-    "meaning": "{meaning_id}",
-    "next_step": "{next_id}",
-}
+#: Indonesian test names for the checks added in 0.4.0, keyed by the English name.
+_NAMES_ID: dict[str, str] = {}
 
 
 def note(en: str, id_: str) -> str:
@@ -88,9 +86,8 @@ def register_test(
     rule_en: str | None = None,
     rule_id: str | None = None,
 ) -> None:
-    """Register the Indonesian name and the "how to read it" text for a new test."""
-    entry = {"checks": "{checks_id}", "problem": _GENERIC, "ok": _GENERIC, "unclear": _GENERIC}
-    _i18n.CATALOG.setdefault("id", {})[key] = entry
+    """Register the Indonesian name and the "how to read it" text (student level) for a new test."""
+    _NAMES_ID[test_en] = test_id
     _i18n.TEST_NAMES.setdefault("id", {})[test_en] = test_id
     if start_en:
         _glossary.STARTING_ASSUMPTION.setdefault(test_en, start_en)
@@ -118,30 +115,25 @@ def make_result(
     details: dict[str, Any] | None = None,
     guide: dict[str, str] | None = None,
 ) -> Result:
-    """Build a Result whose four texts exist in English and Indonesian."""
+    """Build a bilingual result (a :class:`~plainmetrics._msgresult.MsgResult`)."""
     outcome = "unclear" if problem is None else ("problem" if problem else "ok")
-    return Result(
-        test=test,
-        checks=checks.render("en"),
+    res = _make_msg_result(
+        key=key,
+        name=M(test, _NAMES_ID.get(test, test)),
+        checks=checks,
+        verdict=verdict,
+        meaning=meaning,
+        next_step=next_step,
         statistic=finite(statistic) if statistic is not None else None,
         p_value=finite(p_value) if p_value is not None else None,
         alpha=alpha,
         problem=problem,
-        verdict=verdict.render("en"),
-        meaning=meaning.render("en"),
-        next_step=next_step.render("en"),
-        guide=guide,
-        details=dict(details or {}),
         statistic_name=statistic_name,
-        key=key,
         outcome=outcome,
-        params={
-            "checks_id": checks.render("id"),
-            "verdict_id": verdict.render("id"),
-            "meaning_id": meaning.render("id"),
-            "next_id": next_step.render("id"),
-        },
+        details=details,
     )
+    res.guide = guide
+    return res
 
 
 def coef(
