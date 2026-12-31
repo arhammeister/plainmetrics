@@ -7,7 +7,8 @@ a pick and its sources, or ``None`` when nothing needs a decision. :func:`regist
 
 from __future__ import annotations
 
-from ._advice_core import CITE, ISSUES, SOURCES, Decision, Msg, Option, join
+from ._advice_core import CITE, ISSUES, SOURCES, Decision, Msg, join
+from ._advice_core import option as _opt
 from ._result import Result
 
 M = Msg
@@ -153,18 +154,6 @@ KEY_FAMILY = {
 }
 
 ORDER = list(_ISSUES)
-
-
-def _opt(letter, label, when, gains, costs, code="", writeup=None) -> Option:
-    return Option(
-        letter=letter,
-        label_msg=M(*label),
-        when_msg=M(*when),
-        gains_msg=M(*gains),
-        costs_msg=M(*costs),
-        code=code,
-        writeup_msg=M(*writeup) if writeup else None,
-    )
 
 
 def _get(results: list[Result], key: str) -> list[Result]:

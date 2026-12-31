@@ -366,6 +366,36 @@ class Option:
         }
 
 
+def option(
+    letter: str,
+    label: Msg | tuple,
+    when: Msg | tuple,
+    gains: Msg | tuple,
+    costs: Msg | tuple,
+    code: str = "",
+    writeup: Msg | tuple | None = None,
+    remedy: str = "",
+) -> Option:
+    """Build an :class:`Option`; each text is a :class:`Msg` or an ``(en, id)`` tuple.
+
+    Shared by every advice module so the options are built one way.
+    """
+
+    def m(x: Msg | tuple) -> Msg:
+        return x if isinstance(x, Msg) else Msg(*x)
+
+    return Option(
+        letter=letter,
+        label_msg=m(label),
+        when_msg=m(when),
+        gains_msg=m(gains),
+        costs_msg=m(costs),
+        code=code,
+        writeup_msg=m(writeup) if writeup else None,
+        remedy=remedy,
+    )
+
+
 @dataclass
 class Decision:
     """A weighed reading of one family of checks, with options and a pick.
