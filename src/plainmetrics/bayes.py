@@ -111,7 +111,7 @@ def _posterior_arrays(obj, var_names=None):
             items.append((name, arr))
             continue
         extra = arr.shape[2:]
-        coords = None
+        coords: list[Any] | None = None
         if da is not None:
             dims = list(da.dims)[2:]
             try:
