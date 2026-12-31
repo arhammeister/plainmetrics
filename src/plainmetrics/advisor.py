@@ -3221,6 +3221,11 @@ _HANDLERS = {
     "bayes_fit": _bayes_fit,
 }
 
+# Families added in 0.4.0 (reliability, mediation, moderation, context) live in their own module.
+from ._advice_more import register as _register_more  # noqa: E402
+
+_register_more(_KEY_FAMILY, ORDER, _HANDLERS)
+
 
 # ---------------------------------------------------------------------------------------------------
 # Collecting results
@@ -3465,8 +3470,10 @@ def advise(
                 clear.append(fam)
             continue
         d = _HANDLERS[fam](groups[fam], ctx)
-        if d is None:
+        if d is None or d == []:
             clear.append(fam)
+        elif isinstance(d, list):
+            decisions += d
         else:
             decisions.append(d)
     if "panel" in groups and any(r.key == "hausman" for r in groups["panel"]):

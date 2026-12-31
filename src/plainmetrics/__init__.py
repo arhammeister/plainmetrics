@@ -8,7 +8,7 @@ the verdict, what it means and what to do next.
 >>> print(pm.adf(df["price"]))           # doctest: +SKIP
 """
 
-from . import bayes
+from . import bayes, datasets
 from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._model_report import Coefficient, ModelReport
@@ -36,6 +36,16 @@ from .normality import (
 )
 from .panel import hausman, poolability
 from .plots import plot
+from .scales import (
+    ReliabilityReport,
+    ave,
+    composite_reliability,
+    cronbach_alpha,
+    htmt,
+    omega,
+    reliability,
+    rho_a,
+)
 from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
@@ -43,6 +53,15 @@ from .suggest import Advice, suggest
 __version__ = "0.3.0"
 
 __all__ = [
+    "datasets",
+    "reliability",
+    "ReliabilityReport",
+    "cronbach_alpha",
+    "omega",
+    "composite_reliability",
+    "rho_a",
+    "ave",
+    "htmt",
     "advise",
     "Decision",
     "DecisionReport",
