@@ -16,7 +16,18 @@ from ._result import Report, Result
 from .advisor import advise
 from .autocorrelation import breusch_godfrey, durbin_watson, ljung_box
 from .binary import classification, hosmer_lemeshow, link_test, separation
+from .categorical import brant, conditional_logit, iia, multinomial, ordered
 from .causality import granger
+from .censored import (
+    heckman,
+    heckman_identification,
+    selection_test,
+    tobit,
+    tobit_heteroskedasticity,
+    tobit_normality,
+    tobit_reset,
+    truncated,
+)
 from .cointegration import engle_granger, johansen
 from .collinearity import (
     collinearity,
@@ -36,6 +47,16 @@ from .gravity import ppml
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
+from .longitudinal import (
+    fe_logit,
+    gee,
+    gee_clusters,
+    qic,
+    random_effect_test,
+    re_logit,
+    re_probit,
+    working_correlation,
+)
 from .matching import match
 from .models import explain, model_kind
 from .multicollinearity import vif
@@ -70,6 +91,7 @@ from .process import (
     moderation,
     process,
 )
+from .proportions import beta_regression, fractional, fractional_reset, precision_test
 from .scales import (
     ReliabilityReport,
     ave,
@@ -85,6 +107,7 @@ from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
 from .survival import cox, kaplan_meier, logrank, proportional_hazards, survival_regression
+from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 
 __version__ = "0.3.0"
 
@@ -129,6 +152,36 @@ __all__ = [
     "spatial_diagnostics",
     "spatial_regression",
     "ppml",
+    # Added in 0.4.0: categorical and limited outcome models
+    "ordered",
+    "multinomial",
+    "conditional_logit",
+    "brant",
+    "iia",
+    "tobit",
+    "truncated",
+    "heckman",
+    "tobit_normality",
+    "tobit_heteroskedasticity",
+    "tobit_reset",
+    "selection_test",
+    "heckman_identification",
+    "beta_regression",
+    "fractional",
+    "precision_test",
+    "fractional_reset",
+    "zero_inflated",
+    "hurdle",
+    "vuong",
+    "zero_overdispersion",
+    "gee",
+    "qic",
+    "working_correlation",
+    "gee_clusters",
+    "re_logit",
+    "re_probit",
+    "fe_logit",
+    "random_effect_test",
     "advise",
     "Decision",
     "DecisionReport",
