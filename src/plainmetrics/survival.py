@@ -43,7 +43,15 @@ def _time_event(data, time, event, func, positive=False):
     e = data[event]
     if e.dtype == bool:
         e = e.astype(int)
+    raw = e
     e = pd.to_numeric(e, errors="coerce")
+    words = raw[e.isna() & raw.notna()]
+    if len(words):
+        raise ValueError(
+            f"{func}(): '{event}' must be numbers: 1 when the event happened and 0 when the case was censored; it "
+            f"has text such as {list(pd.unique(words))[:3]}. Recode it, for example df['{event}'] = "
+            f"(df['{event}'] == 'yes').astype(int)."
+        )
     bad = sorted(set(pd.unique(e.dropna())) - {0, 1})
     if bad:
         raise ValueError(
@@ -316,6 +324,8 @@ def kaplan_meier(
         need_columns(data, [group], "kaplan_meier")
     frame = pd.DataFrame({"t": t, "e": e, "g": g}).dropna()
     dropped = len(data) - len(frame)
+    if frame.empty:
+        raise ValueError("kaplan_meier(): no rows are left after dropping missing times, events or groups.")
     z = stats.norm.ppf(1 - alpha / 2)
     tabs: list[pd.DataFrame] = []
     meds: list[dict[str, Any]] = []
@@ -984,6 +994,8 @@ def cox(
     if strata:
         need_columns(data, [strata], "cox")
     df = df.dropna(subset=cols)
+    if df["_pm_event"].sum() == 0:
+        raise ValueError("cox(): there are no events (every case is censored), so there is nothing to model.")
     kw: dict[str, Any] = {"status": df["_pm_event"].to_numpy(float), "ties": ties}
     if strata:
         kw["strata"] = df[strata].to_numpy()

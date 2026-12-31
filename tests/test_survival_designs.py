@@ -134,6 +134,13 @@ def test_survival_input_errors(trial):
         pm.kaplan_meier(trial.values, "time", "status")
     with pytest.raises(ValueError, match="conf_type"):
         pm.kaplan_meier(trial, "time", "status", conf_type="arcsin")
+    with pytest.raises(ValueError, match="has text such as"):
+        pm.kaplan_meier(trial.assign(status=trial.status.map({1: "yes", 0: "no"})), "time", "status")
+    with pytest.raises(ValueError, match="no rows are left"):
+        pm.kaplan_meier(trial.assign(time=np.nan), "time", "status")
+    with pytest.raises(ValueError, match="no events"):
+        pm.cox("age", trial.assign(status=0), "time", "status")
+    assert pm.kaplan_meier(trial.assign(status=trial.status.astype(bool)), "time", "status").results
     with pytest.raises(ValueError, match="only one group"):
         pm.logrank(trial.assign(g=1), "time", "status", "g")
 
