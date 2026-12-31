@@ -503,3 +503,19 @@ def test_student_level_reads_new_tests(var2):
     assert "berangkat dari anggapan" in text_id
     st = pm.stability(var2).explain(level="student")
     assert "rule of thumb" in st
+
+
+def test_readers_accept_models_fitted_on_arrays():
+    """ARIMA, SARIMAX and VAR fitted on plain arrays get the same reading as on named data."""
+    from statsmodels.tsa.api import VAR
+    from statsmodels.tsa.arima.model import ARIMA
+
+    air = pd.read_csv(DATA / "airpassengers.csv").iloc[:, -1].to_numpy(dtype=float)
+    m = ARIMA(np.log(air), order=(0, 1, 1), seasonal_order=(0, 1, 1, 12)).fit()
+    rep = pm.explain(m)
+    assert {r.key for r in rep.results} >= {"ljung_box", "ts_stability"}
+    assert rep.coefficients
+    mg = pd.read_csv(DATA / "macro_growth.csv").select_dtypes("number").to_numpy()[:, :2]
+    v = pm.explain(VAR(mg).fit(2))
+    assert len(v.coefficients) == 2 * 2 * 2  # two equations, two lags of two series (intercepts not listed)
+    assert "portmanteau" in {r.key for r in v.results}

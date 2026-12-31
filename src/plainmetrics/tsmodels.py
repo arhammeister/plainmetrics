@@ -513,7 +513,7 @@ def _poly_roots(params, prefix: str, step: int, sign: float) -> np.ndarray:
 
 def _arma_roots(model) -> tuple[np.ndarray, np.ndarray]:
     """AR and MA roots, with each seasonal factor measured in seasons (so (1 - 0.5B^12) has root 2, not 1.06)."""
-    params = model.params
+    params = _named(model, model.params)
     s = int(getattr(model.model, "seasonal_order", (0, 0, 0, 0))[3] or 1)
     ar = np.concatenate([_poly_roots(params, "ar.L", 1, -1.0), _poly_roots(params, "ar.S.L", s, -1.0)])
     ma = np.concatenate([_poly_roots(params, "ma.L", 1, 1.0), _poly_roots(params, "ma.S.L", s, 1.0)])
@@ -1497,6 +1497,26 @@ def _named(model, values) -> pd.Series:
     return pd.Series(np.asarray(values, dtype=float).ravel(), index=list(names))
 
 
+def _ci_named(uecm, values) -> pd.Series:
+    """Long-run (UECM) values named like the level terms, also when the model was fitted on arrays."""
+    if isinstance(values, pd.Series):
+        return values
+    names = [n[:-3] if n.endswith(".L1") else n for n in uecm.model.exog_names if not n.startswith("D.")]
+    values = np.asarray(values, dtype=float).ravel()
+    if len(names) != values.size:
+        raise ValueError("the long-run terms could not be matched to their names")
+    return pd.Series(values, index=names)
+
+
+def _frame(model, values) -> pd.DataFrame:
+    """VAR coefficients (or p-values, standard errors) as a table named like the model's terms."""
+    if isinstance(values, pd.DataFrame):
+        return values
+    return pd.DataFrame(
+        np.asarray(values, dtype=float), index=list(model.exog_names), columns=list(model.names)
+    )
+
+
 def _ci(model, alpha):
     try:
         ci = model.conf_int(alpha=alpha)
@@ -1556,8 +1576,7 @@ def explain_arima(model, alpha: float = 0.05, checks: bool = True) -> ModelRepor
     p, d, q = (int(v) for v in order)
     P, D, Q, s = (int(v) for v in sorder)
     y = str(getattr(inner, "endog_names", "y") or "y")
-    params = model.params
-    pvals = model.pvalues
+    params, pvals = _named(model, model.params), _named(model, model.pvalues)
     low, high = _ci(model, alpha)
     on = ("the series", "deret ini")
     if d or D:
@@ -1842,7 +1861,7 @@ def explain_var(model, alpha: float = 0.05, checks: bool = True, horizon: int = 
     skipped: list[str] = []
     names = [str(n) for n in model.names]
     k, p = len(names), int(model.k_ar)
-    params, pvals, se = model.params, model.pvalues, model.stderr
+    params, pvals, se = (_frame(model, v) for v in (model.params, model.pvalues, model.stderr))
     z = stats.norm.ppf(1 - alpha / 2)
     coefs = []
     for eq in names:
@@ -2244,7 +2263,7 @@ def explain_ardl(model, alpha: float = 0.05, checks: bool = True, case: int | No
     y = str(inner.endog_names or "y")
     if y.startswith("D."):
         y = y[2:]
-    params, pvals = model.params, model.pvalues
+    params, pvals = _named(model, model.params), _named(model, model.pvalues)
     low, high = _ci(model, alpha)
     coefs = []
     for name in params.index:
@@ -2321,9 +2340,7 @@ def explain_ardl(model, alpha: float = 0.05, checks: bool = True, case: int | No
             uecm = None
     if uecm is not None:
         try:
-            ci_p = uecm.ci_params
-            ci_pv = uecm.ci_pvalues
-            ci_se = uecm.ci_bse
+            ci_p, ci_pv, ci_se = (_ci_named(uecm, v) for v in (uecm.ci_params, uecm.ci_pvalues, uecm.ci_bse))
             items = []
             zc = stats.norm.ppf(1 - alpha / 2)
             for nm in ci_p.index:
@@ -2359,7 +2376,7 @@ def explain_ardl(model, alpha: float = 0.05, checks: bool = True, case: int | No
                         p=pp(pv_lr),
                     )
                 )
-            speed = float(uecm.params.get(f"{y}.L1", float("nan")))
+            speed = float(_named(uecm, uecm.params).get(f"{y}.L1", float("nan")))
             if np.isfinite(speed):
                 items.append(
                     M(

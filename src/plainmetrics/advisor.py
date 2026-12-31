@@ -19,6 +19,7 @@ import pandas as pd
 
 from ._advice_core import Decision, DecisionReport, Msg, Option, and_list, join
 from ._advice_designs import register as _register_designs
+from ._advice_ts import register as _register_ts
 from ._compat import check_alpha
 from ._result import Report, Result, format_number, p_phrase
 
@@ -3228,6 +3229,8 @@ from ._advice_more import register as _register_more  # noqa: E402
 _register_more(_KEY_FAMILY, ORDER, _HANDLERS)
 # Families added in 0.4.0: survival, research designs, spatial and PPML.
 _register_designs(_KEY_FAMILY, ORDER, _HANDLERS)
+# Families added in 0.4.0: time series, systems, dynamic panels, frontiers and curve fitting.
+_register_ts(_KEY_FAMILY, ORDER, _HANDLERS)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -3236,7 +3239,11 @@ _register_designs(_KEY_FAMILY, ORDER, _HANDLERS)
 
 
 def _is_model(obj) -> bool:
-    return hasattr(obj, "params") and hasattr(obj, "model")
+    if hasattr(obj, "params") and hasattr(obj, "model"):
+        return True
+    from ._registry import extra_kind
+
+    return extra_kind(obj) is not None
 
 
 def _results_for_model(model, alpha: float, time_series: bool) -> tuple[list[Result], list[str]]:
