@@ -18,6 +18,7 @@ from .autocorrelation import breusch_godfrey, durbin_watson, ljung_box
 from .binary import classification, hosmer_lemeshow, link_test, separation
 from .causality import granger
 from .cointegration import engle_granger, johansen
+from .context import Context, context
 from .count import excess_zeros, overdispersion
 from .diagnose import diagnose
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
@@ -62,6 +63,8 @@ from .suggest import Advice, suggest
 __version__ = "0.3.0"
 
 __all__ = [
+    "context",
+    "Context",
     "process",
     "mediation",
     "moderation",

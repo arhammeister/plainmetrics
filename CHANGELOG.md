@@ -34,6 +34,14 @@ follow [Semantic Versioning](https://semver.org/).
   mean-centering, robust standard errors, covariates, the type of mediation (Zhao et al., 2010), the
   regression checks of every equation, a results paragraph, and a plain note on what data cannot show.
   Checked against R `lm` and lavaan.
+- Context-aware advice: `pm.context(field, theme, outcome=..., predictors=..., mediators=...,
+  moderators=..., controls=...)` describes your study (eight fields, named in English or Indonesian).
+  `pm.explain(model, context=ctx)` then judges each predictor's partial correlation and f2 against your
+  field's benchmarks (Cohen; Gignac & Szodorai; Kraft; Bosco et al.), adds field notes (economic and
+  clinical significance, common method bias, grouped students) and warns about role mix-ups: a mediator
+  entered as a predictor, a moderator without a product term, controls read as effects, an outcome that
+  differs from your plan. `pm.advise(model, context=ctx)` adds a "Next analyses for your study" decision
+  with code and treats overlap among control variables as needing no action.
 - `pm.advise()` weighs mediation and moderation findings: Sobel and bootstrap disagreeing, an indirect effect
   that is not supported, conditional indirect effects without a significant index, and an interaction that
   is not significant.

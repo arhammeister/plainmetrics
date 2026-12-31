@@ -778,6 +778,7 @@ def explain(
     hdi_prob: float = 0.94,
     rope=None,
     var_names=None,
+    context=None,
 ) -> ModelReport:
     """Explain a fitted regression in plain English and run the checks that suit it.
 
@@ -806,6 +807,10 @@ def explain(
         Set False to get only the reading of the model, without checks.
     hdi_prob, rope, var_names
         Used only for Bayesian models; see :func:`plainmetrics.bayes.explain`.
+    context : Context, optional
+        Your field and variable roles (see :func:`plainmetrics.context`). Adds effect sizes judged
+        against your field's benchmarks and warnings about role mix-ups, such as a mediator entered as an
+        ordinary predictor.
 
     Returns
     -------
@@ -868,6 +873,12 @@ def explain(
             + ", so its p-values and confidence "
             "intervals allow for uneven spread of the errors.",
         )
+    if context is not None:
+        from .context import Context
+
+        if not isinstance(context, Context):
+            raise TypeError("context= must come from pm.context(...).")
+        results = context.findings_for_model(model) + results
     nobs = getattr(model, "nobs", None)
     n_text = f"n = {int(nobs)}" if nobs is not None else ""
     title = "Checks for this model" + (f" ({n_text})" if n_text else "")
