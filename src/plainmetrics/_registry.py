@@ -12,7 +12,7 @@ from importlib import import_module
 
 #: Modules searched in order. A kind listed in ``_KEEP_OLD_KIND`` keeps the
 #: name model_kind() gave it before 0.4.0, so existing code is not broken.
-_MODULES = ("tsmodels", "systems", "filters", "nls", "efficiency")
+_MODULES = ("tsmodels", "systems", "filters", "nls", "efficiency", "dynpanel")
 _KEEP_OLD_KIND: dict[str, str] = {"panel_fd": "panel_other"}
 
 

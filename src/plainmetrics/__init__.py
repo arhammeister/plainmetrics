@@ -8,7 +8,7 @@ the verdict, what it means and what to do next.
 >>> print(pm.adf(df["price"]))           # doctest: +SKIP
 """
 
-from . import bayes, datasets, efficiency, filters, systems, tsmodels
+from . import bayes, datasets, dynpanel, efficiency, filters, systems, tsmodels
 from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._model_report import Coefficient, ModelReport
@@ -20,6 +20,7 @@ from .causality import granger
 from .cointegration import engle_granger, johansen
 from .count import excess_zeros, overdispersion
 from .diagnose import diagnose
+from .dynpanel import DynamicPanelResults, ab_ar_test, arellano_bond, instrument_count, overid_test
 from .efficiency import DEAResult, SFAResults, dea, inefficiency_test, sfa, skewness_check
 from .filters import (
     FilterResult,
@@ -93,6 +94,13 @@ __all__ = [
     "rho_a",
     "ave",
     "htmt",
+    # Added in 0.4.0: dynamic panel GMM
+    "dynpanel",
+    "DynamicPanelResults",
+    "arellano_bond",
+    "ab_ar_test",
+    "overid_test",
+    "instrument_count",
     # Added in 0.4.0: efficiency analysis and nonlinear least squares
     "efficiency",
     "DEAResult",
