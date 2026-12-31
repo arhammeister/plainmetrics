@@ -16,7 +16,7 @@ import plainmetrics as pm
 print(pm.diagnose(model))
 ```
 
-- New here? Start with [Getting started](getting-started.md).
+- New here? The [5-minute quick start](tutorials/quick-start.md) needs no coding; then [Getting started](getting-started.md).
 - Want to know what each part of the output means? See
   [Reading a result](reading-results.md).
 - Checks disagree and you are not sure what to do? See

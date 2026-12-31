@@ -72,6 +72,7 @@ from .diagnose import diagnose
 from .did import did, event_study
 from .dummies import chow_test, dummy_trap, make_dummies, seasonal_dummies
 from .dynpanel import DynamicPanelResults, ab_ar_test, arellano_bond, instrument_count, overid_test
+from .easy import Analysis, DataCheck, DataProblem, analyze, check_data, language, load, start
 from .efa import (
     EFAResult,
     MAPResult,
@@ -235,6 +236,15 @@ from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 __version__ = "0.4.0"
 
 __all__ = [
+    # Added in 0.4.0: the easiest way in (load a file, analyse it in one call)
+    "start",
+    "load",
+    "check_data",
+    "analyze",
+    "language",
+    "Analysis",
+    "DataCheck",
+    "DataProblem",
     # Added in 0.4.0: research-question method picker
     "which_method",
     # Added in 0.4.0: PLS-SEM, CFA/SEM, multilevel models, factor, component, cluster and conjoint analysis

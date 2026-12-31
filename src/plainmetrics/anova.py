@@ -20,6 +20,7 @@ from . import _effects as fx
 from . import _linmodel as lm
 from ._compat import check_alpha
 from ._groupdata import check_conf, describe, samples_from
+from ._hints import did_you_mean
 from ._result import Report, Result
 from ._twolang import EffectSize, M, TestResult, make, num, pp, size_word
 
@@ -385,7 +386,9 @@ def _check_cols(df, cols):
         raise TypeError("Pass the data as a pandas DataFrame with one row per observation.")
     for c in cols:
         if c not in df.columns:
-            raise KeyError(f"Column {c!r} is not in the data. Columns: {list(df.columns)}.")
+            raise KeyError(
+                f"Column {c!r} is not in the data.{did_you_mean(c, df.columns)} Columns: {list(df.columns)}."
+            )
 
 
 def _as_list(x) -> list[str]:

@@ -14,6 +14,7 @@ import pandas as pd
 from scipy import stats
 
 from ._advice_core import and_list
+from ._hints import did_you_mean
 from ._msgresult import M, MsgResult, make_result
 from ._result import format_number
 
@@ -63,7 +64,7 @@ def make_dummies(
     if not isinstance(data, pd.DataFrame):
         raise TypeError("data must be a pandas DataFrame.")
     if column not in data.columns:
-        raise KeyError(f"Column {column!r} is not in the data.")
+        raise KeyError(f"Column {column!r} is not in the data.{did_you_mean(column, data.columns)}")
     values = data[column]
     if values.isna().any():
         raise ValueError(

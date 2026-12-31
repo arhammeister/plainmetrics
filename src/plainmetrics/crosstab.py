@@ -20,6 +20,7 @@ from scipy import stats
 from . import _effects as fx
 from ._compat import check_alpha
 from ._groupdata import check_alternative, check_conf
+from ._hints import did_you_mean
 from ._twolang import EffectSize, M, TestResult, make, num, pp, size_word
 
 
@@ -32,7 +33,9 @@ def _table(table=None, data=None, x: str | None = None, y: str | None = None) ->
             raise ValueError("With a DataFrame of observations, name the two columns: x='...', y='...'.")
         for c in (x, y):
             if c not in data.columns:
-                raise KeyError(f"Column {c!r} is not in the data. Columns: {list(data.columns)}.")
+                raise KeyError(
+                    f"Column {c!r} is not in the data.{did_you_mean(c, data.columns)} Columns: {list(data.columns)}."
+                )
         tab = pd.crosstab(data[x], data[y])
     elif isinstance(table, pd.DataFrame):
         tab = table.copy()

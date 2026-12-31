@@ -15,6 +15,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ._hints import did_you_mean
+
 ALTERNATIVES = ("two-sided", "less", "greater")
 
 
@@ -66,7 +68,9 @@ def samples_from(
             )
         for col in (y, group):
             if col not in df.columns:
-                raise KeyError(f"Column {col!r} is not in the data. Columns: {list(df.columns)}.")
+                raise KeyError(
+                    f"Column {col!r} is not in the data.{did_you_mean(col, df.columns)} Columns: {list(df.columns)}."
+                )
         sub = df[[y, group]].dropna()
         names, out = [], []
         levels = sub[group].cat.categories if hasattr(sub[group], "cat") else pd.unique(sub[group])
@@ -149,7 +153,10 @@ def blocks_from(
             raise ValueError("For long data, name y=, within= (the condition) and subject= (the block).")
         for col in (y, within, subject):
             if col not in data.columns:
-                raise KeyError(f"Column {col!r} is not in the data. Columns: {list(data.columns)}.")
+                raise KeyError(
+                    f"Column {col!r} is not in the data.{did_you_mean(col, data.columns)} "
+                    f"Columns: {list(data.columns)}."
+                )
         dup = data.duplicated([subject, within])
         if dup.any():
             raise ValueError(

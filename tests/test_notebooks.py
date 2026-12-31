@@ -33,7 +33,12 @@ def _code_cells(path):
 
 def test_notebooks_exist():
     names = {p.name for p in NOTEBOOKS}
-    assert {"panduan_skripsi_id.ipynb", "thesis_guide_en.ipynb"} <= names
+    assert {
+        "panduan_skripsi_id.ipynb",
+        "thesis_guide_en.ipynb",
+        "quick_start_en.ipynb",
+        "mulai_cepat_id.ipynb",
+    } <= names
 
 
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=lambda p: p.name)

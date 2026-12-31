@@ -278,8 +278,13 @@ def _term_label(name: str):
     return ("plain", name)
 
 
+def _exp(b):
+    """exp(b) that gives infinity instead of an OverflowError (perfect prediction makes b huge)."""
+    return math.inf if b >= 709.0 else math.exp(b)
+
+
 def _pct(b):
-    return 100.0 * (math.exp(b) - 1.0)
+    return 100.0 * (_exp(b) - 1.0)
 
 
 # ---------------------------------------------------------------------------
@@ -362,11 +367,11 @@ def _ratio_sentence(name, b, low, high, p, alpha, scale_word, ratio_name, others
     level = int(round((1 - alpha) * 100))
     hold = ", holding the other predictors fixed" if others else ""
     kind = _term_label(name)
-    r = math.exp(b)
+    r = _exp(b)
     pct = _pct(b)
     more = "higher" if r >= 1 else "lower"
     ev, clear = _evidence(p, alpha)
-    ci = _ci_text(low, high, level, math.exp)
+    ci = _ci_text(low, high, level, _exp)
     if kind[0] == "cat":
         lead = f"{name}: {kind[1]} = {kind[2]}, compared with the reference group, multiplies {scale_word} by"
     elif kind[0] == "inter":
