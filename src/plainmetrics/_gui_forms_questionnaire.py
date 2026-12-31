@@ -43,12 +43,8 @@ def _plan_code(values: dict[str, Any]) -> str:
         extra += f", scale_points={int(values['scale_points'])}"
     if values.get("reverse"):
         extra += ", reverse=True"
-    return (
-        f"plan = pm.questionnaire({values['technique']!r}, {values['constructs']!r}{extra})\n"
-        "print(plan)\n"
-        'plan.save_word("questionnaire.docx")\n'
-        'plan.save_sheet("questionnaire.xlsx")'
-    )
+    call = f"pm.questionnaire({values['technique']!r}, {values['constructs']!r}{extra})"
+    return f'print({call})\n{call}.save_word("questionnaire.docx")\n{call}.save_sheet("questionnaire.xlsx")'
 
 
 register(
@@ -134,7 +130,7 @@ register(
         ),
         fields=(),
         run=_read,
-        code=lambda values: "reading = pm.read_questionnaire(data)\nprint(reading)\ndata = reading.scores()",
+        code=lambda values: "print(pm.read_questionnaire(data))\ndata = pm.read_questionnaire(data).scores()",
         order=6,
         keywords=("kuesioner", "google forms", "jawaban", "answers", "survey", "survei"),
     )

@@ -96,6 +96,8 @@ VALUES: dict[str, tuple[Any, dict[str, Any]]] = {
     "core.power_anova": (None, {"f": 0.25, "power": 0.8, "groups": 3}),
     "core.power_regression": (None, {"f2": 0.15, "power": 0.8, "predictors": 3}),
     "core.power_correlation": (None, {"r": 0.3, "power": 0.8}),
+    "management.questionnaire": (None, {"technique": "pls_sem", "constructs": "trust, price, loyalty"}),
+    "management.read_questionnaire": (survey, {}),
     "management.reliability": (
         survey,
         {
