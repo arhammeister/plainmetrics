@@ -6,7 +6,72 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+The New Year release. plainmetrics now reads your study's context, covers every common mediation and
+moderation model, measures scale reliability, and adds group tests, nonparametric tests, normality and
+collinearity tests, categorical and limited outcomes, survival and policy-evaluation designs, time series,
+dynamic panels, systems, filters and efficiency analysis. Every number is checked against R or a textbook
+example, and every result explains itself in English and Bahasa Indonesia. Nothing from 0.1 to 0.3 was
+removed: existing calls give the same answers.
+
 ### Added
+
+**Context-aware advice**
+
+- Context-aware advice: `pm.context(field, theme, outcome=..., predictors=..., mediators=...,
+  moderators=..., controls=...)` describes your study (eight fields, named in English or Indonesian).
+  `pm.explain(model, context=ctx)` then judges each predictor's partial correlation and f2 against your
+  field's benchmarks (Cohen; Gignac & Szodorai; Kraft; Bosco et al.), adds field notes (economic and
+  clinical significance, common method bias, grouped students) and warns about role mix-ups: a mediator
+  entered as a predictor, a moderator without a product term, controls read as effects, an outcome that
+  differs from your plan. `pm.advise(model, context=ctx)` adds a "Next analyses for your study" decision
+  with code and treats overlap among control variables as needing no action.
+
+**Scale reliability**
+
+- Scale reliability for questionnaire scales, in one call: `pm.reliability(df, scales)` gives
+  Cronbach's alpha (raw and standardized, Feldt confidence interval, alpha if item deleted,
+  corrected item-total correlations), McDonald's omega, composite reliability rho_C, rho_A
+  (Dijkstra & Henseler), AVE and item loadings for every scale, plus HTMT and HTMT2 between scales.
+  `report.table()`, `report.items()` and `report.htmt()` give the tables. Single measures:
+  `pm.cronbach_alpha`, `pm.omega`, `pm.composite_reliability`, `pm.rho_a`, `pm.ave`, `pm.htmt`.
+  Reverse-coding with `reverse=` and `scale_range=`, and a warning that names items running against
+  the rest of their scale. Checked against R psych, lavaan and semTools.
+- Reusable number functions in `plainmetrics.scales` (`alpha_value`, `rho_a_value`, `rho_c_value`,
+  `ave_value`, `omega_value`, `htmt_value`, `one_factor_loadings`) for PLS-SEM and your own code.
+- `pm.advise()` weighs reliability results: what to do when alpha and omega disagree, when every
+  measure is low, when it is above 0.95, when AVE is below 0.50, and when HTMT flags two scales.
+- `pm.datasets`: two small real datasets that work offline, `holzinger()` (Holzinger & Swineford,
+  1939) and `political_democracy()` (Bollen, 1989).
+- Docs: how-to, reference and explanation pages for reliability, and a page in Bahasa Indonesia.
+
+**Mediation, moderation and conditional process analysis**
+
+- Mediation, moderation and conditional process analysis (the regression models of Hayes' PROCESS),
+  explained in plain English and Bahasa Indonesia: `pm.mediation` (simple, parallel and serial),
+  `pm.moderation` (one moderator, two moderators, three-way), `pm.moderated_mediation` (first stage,
+  second stage, both stages, with or without the direct path, and two moderators), `pm.mediated_moderation`
+  and `pm.process(model=...)` for PROCESS models 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 21, 58 and 59. Percentile or
+  bias-corrected bootstrap intervals (seeded), the Sobel test as a second check, contrasts between indirect
+  effects, standardized indirect effects, the index of moderated mediation, conditional indirect and direct
+  effects, simple slopes, Johnson-Neyman regions with a plot, R-squared change and f2 for interactions,
+  mean-centering, robust standard errors, covariates, the type of mediation (Zhao et al., 2010), the
+  regression checks of every equation, a results paragraph, and a plain note on what data cannot show.
+  Checked against R `lm` and lavaan.
+- `pm.advise()` weighs mediation and moderation findings: Sobel and bootstrap disagreeing, an indirect effect
+  that is not supported, conditional indirect effects without a significant index, and an interaction that
+  is not significant.
+
+**Dummy variables and power analysis**
+
+- Dummy variables: `pm.make_dummies(df, column, reference=...)` builds 0/1 columns with a chosen reference
+  group, `pm.seasonal_dummies()` builds quarter, month or weekday dummies, `pm.dummy_trap()` catches a full set
+  of dummies next to a constant, and `pm.chow_test()` tests for a structural break (checked against R
+  strucchange).
+- Power analysis and sample size: `pm.power_ttest` (two-sample, one-sample, paired, unequal groups),
+  `pm.power_anova`, `pm.power_regression` (whole model or a tested subset), `pm.power_correlation` and
+  `pm.power_chisq` solve for n, power or the smallest detectable effect, checked against R pwr and G*Power.
 
 **Group comparisons, nonparametric tests and post-hoc tests** (all checked against R)
 
@@ -39,117 +104,6 @@ follow [Semantic Versioning](https://semver.org/).
   result is not significant, it points to `power_ttest()` or `power_anova()` for the sample size needed.
 - Docs: a tutorial, how-to recipes, a reference with the R function behind each number, an explanation page
   and a Bahasa Indonesia page.
-
-- Scale reliability for questionnaire scales, in one call: `pm.reliability(df, scales)` gives
-  Cronbach's alpha (raw and standardized, Feldt confidence interval, alpha if item deleted,
-  corrected item-total correlations), McDonald's omega, composite reliability rho_C, rho_A
-  (Dijkstra & Henseler), AVE and item loadings for every scale, plus HTMT and HTMT2 between scales.
-  `report.table()`, `report.items()` and `report.htmt()` give the tables. Single measures:
-  `pm.cronbach_alpha`, `pm.omega`, `pm.composite_reliability`, `pm.rho_a`, `pm.ave`, `pm.htmt`.
-  Reverse-coding with `reverse=` and `scale_range=`, and a warning that names items running against
-  the rest of their scale. Checked against R psych, lavaan and semTools.
-- Reusable number functions in `plainmetrics.scales` (`alpha_value`, `rho_a_value`, `rho_c_value`,
-  `ave_value`, `omega_value`, `htmt_value`, `one_factor_loadings`) for PLS-SEM and your own code.
-- `pm.advise()` weighs reliability results: what to do when alpha and omega disagree, when every
-  measure is low, when it is above 0.95, when AVE is below 0.50, and when HTMT flags two scales.
-- `pm.datasets`: two small real datasets that work offline, `holzinger()` (Holzinger & Swineford,
-  1939) and `political_democracy()` (Bollen, 1989).
-- Docs: how-to, reference and explanation pages for reliability, and a page in Bahasa Indonesia.
-- Mediation, moderation and conditional process analysis (the regression models of Hayes' PROCESS),
-  explained in plain English and Bahasa Indonesia: `pm.mediation` (simple, parallel and serial),
-  `pm.moderation` (one moderator, two moderators, three-way), `pm.moderated_mediation` (first stage,
-  second stage, both stages, with or without the direct path, and two moderators), `pm.mediated_moderation`
-  and `pm.process(model=...)` for PROCESS models 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 21, 58 and 59. Percentile or
-  bias-corrected bootstrap intervals (seeded), the Sobel test as a second check, contrasts between indirect
-  effects, standardized indirect effects, the index of moderated mediation, conditional indirect and direct
-  effects, simple slopes, Johnson-Neyman regions with a plot, R-squared change and f2 for interactions,
-  mean-centering, robust standard errors, covariates, the type of mediation (Zhao et al., 2010), the
-  regression checks of every equation, a results paragraph, and a plain note on what data cannot show.
-  Checked against R `lm` and lavaan.
-- Context-aware advice: `pm.context(field, theme, outcome=..., predictors=..., mediators=...,
-  moderators=..., controls=...)` describes your study (eight fields, named in English or Indonesian).
-  `pm.explain(model, context=ctx)` then judges each predictor's partial correlation and f2 against your
-  field's benchmarks (Cohen; Gignac & Szodorai; Kraft; Bosco et al.), adds field notes (economic and
-  clinical significance, common method bias, grouped students) and warns about role mix-ups: a mediator
-  entered as a predictor, a moderator without a product term, controls read as effects, an outcome that
-  differs from your plan. `pm.advise(model, context=ctx)` adds a "Next analyses for your study" decision
-  with code and treats overlap among control variables as needing no action.
-- Dummy variables: `pm.make_dummies(df, column, reference=...)` builds 0/1 columns with a chosen reference
-  group, `pm.seasonal_dummies()` builds quarter, month or weekday dummies, `pm.dummy_trap()` catches a full set
-  of dummies next to a constant, and `pm.chow_test()` tests for a structural break (checked against R
-  strucchange).
-- Power analysis and sample size: `pm.power_ttest` (two-sample, one-sample, paired, unequal groups),
-  `pm.power_anova`, `pm.power_regression` (whole model or a tested subset), `pm.power_correlation` and
-  `pm.power_chisq` solve for n, power or the smallest detectable effect, checked against R pwr and G*Power.
-- `pm.advise()` weighs mediation and moderation findings: Sobel and bootstrap disagreeing, an indirect effect
-  that is not supported, conditional indirect effects without a significant index, and an interaction that
-  is not significant.
-- Survival analysis: `pm.kaplan_meier()` (curves, medians with confidence intervals, survival at chosen
-  times, log, log-log or plain intervals), `pm.logrank()` (log-rank and Peto-Peto), `pm.cox()` (hazard
-  ratios, likelihood ratio test, Harrell's concordance, Efron or Breslow ties, strata) and
-  `pm.proportional_hazards()` (Grambsch-Therneau test per term and global, km, rank, identity or log
-  time). `pm.explain()` reads statsmodels `PHReg` fits. `pm.survival_regression()` fits Weibull,
-  exponential, log-normal and log-logistic models, read as time ratios (and hazard ratios for Weibull),
-  and compares the four shapes by AIC. Checks: events and censoring, events per predictor. Checked against
-  R survival (`survfit`, `survdiff`, `coxph`, `cox.zph`, `concordance`, `survreg`).
-- Difference-in-differences: `pm.did()` (2x2 or two-way fixed effects, covariates, clustered standard
-  errors with fixest's small-sample correction, the 2x2 table of means) with a parallel pre-trend test,
-  a staggered-timing check and a cluster-count check; `pm.event_study()` (effects period by period, binned
-  end points, joint F test of the leads). Checked against R `lm` + `sandwich`.
-- Propensity score matching and weighting: `pm.match()` (1:k nearest neighbour with or without
-  replacement and caliper, or inverse probability weights for the ATT or ATE), balance table with
-  standardised mean differences and variance ratios before and after, overlap and extreme-weight checks,
-  effective sample size, and the effect with pair-clustered or robust standard errors. Checked against
-  R MatchIt.
-- Spatial models: `pm.morans_i()` (randomisation or normality, one or two-sided), `pm.spatial_diagnostics()`
-  (Moran's I of OLS residuals and the LM-error, LM-lag, robust and SARMA tests) and
-  `pm.spatial_regression()` (maximum likelihood spatial lag and spatial error models, likelihood ratio test,
-  direct, indirect and total effects, LM test on the lag model's residuals). Weights from any n x n array,
-  DataFrame or libpysal `W`. Checked against R spdep and spatialreg.
-- `pm.ppml()`: Poisson pseudo-maximum likelihood for gravity models, with any number of fixed effects
-  (repeated fixed-effect columns and all-zero groups dropped, as fixest does), clustered or robust standard
-  errors, elasticities and percentage changes, and the RESET test for PPML. Checked against R `glm` +
-  `sandwich`.
-- Every new report has `.plot()` (survival curves, hazard drift over time, event study, love plot),
-  `.tables`, `.estimates` and Bahasa Indonesia text. `pm.advise()` weighs six new families: Cox
-  assumptions, survival shape, difference-in-differences design, balance, spatial dependence and PPML shape.
-- Docs: a tutorial, how-to, reference and explanation pages for these models, and a page in Bahasa
-  Indonesia. The R code behind every reference number is in `tests/reference/survival_designs.R`.
-- Time series models read by `pm.explain()`: ARIMA and SARIMA (each AR, MA and seasonal term in words,
-  forecasts with intervals), VAR (Granger causality for every pair, impulse responses, forecast error
-  variance decomposition, lag length by AIC, BIC and HQIC), VECM (long-run links and adjustment speeds),
-  ARDL and UECM (long-run effects with intervals, speed of adjustment), GARCH, GJR, TARCH and EGARCH
-  from the `arch` package (persistence, half-life, long-run volatility, volatility forecasts) and Markov
-  switching (regime means, spreads, expected durations). Fits on plain NumPy arrays work too.
-- New time series checks: `pm.stability()` (roots, with seasonal factors measured per season),
-  `pm.portmanteau()`, `pm.var_normality()`, `pm.var_granger()`, `pm.coint_rank()` (Johansen trace test
-  with a restricted constant), `pm.bounds_test()` (Pesaran-Shin-Smith, cases 1 to 5), `pm.arch_lm()`,
-  `pm.mcleod_li()`, `pm.sign_bias()` (Engle-Ng), `pm.garch_persistence()` and `pm.regime_clarity()`.
-  `pm.ljung_box()` gains `model_df=` for the degrees of freedom an ARMA model used.
-- Systems and panels: `pm.explain()` reads SUR and 3SLS from linearmodels with
-  `pm.equation_independence()` (Breusch-Pagan LM test), LIML fits (with kappa), and first-difference
-  panels with `pm.fd_serial_correlation()` (Wooldridge's test). `pm.arellano_bond()` fits
-  Arellano-Bond difference GMM, one- or two-step with Windmeijer standard errors and period dummies,
-  with `pm.ab_ar_test()`, `pm.overid_test()` (Sargan or Hansen) and `pm.instrument_count()`.
-- Filters, each with what it keeps, what it removes, when to use it and a plot: `pm.hp_filter()`
-  (two- or one-sided), `pm.hamilton_filter()`, `pm.bk_filter()`, `pm.cf_filter()`, `pm.butterworth()`,
-  `pm.beveridge_nelson()`, `pm.stl()`, `pm.classical_decompose()`, `pm.moving_average()`,
-  `pm.exp_smoothing()` (simple, Holt, Holt-Winters, damped), `pm.ets()` and `pm.kalman()` (local level,
-  local linear trend, seasons and cycles). `pm.explain()` also reads statsmodels unobserved components
-  and exponential smoothing fits.
-- Efficiency and curves: `pm.dea()` (CRS, VRS, NIRS, NDRS; input or output; slacks, peers, targets,
-  scale efficiency), `pm.sfa()` (half-normal or exponential, production or cost frontier, Battese-Coelli
-  and JLMS efficiency) with `pm.inefficiency_test()` and `pm.skewness_check()`, and `pm.nls()`
-  (nonlinear least squares from a Python function, never from a text formula) with a runs test.
-- `pm.advise()` weighs eleven more families: model stability, cointegration rank, leftover time series
-  patterns, volatility, ARDL long-run link, regime clarity, links between equations, first-difference
-  panels, Arellano-Bond instruments, frontier gap and curve shape.
-- All of these were checked against R (`arima`, `urca`, `fGarch`, `systemfit`, `plm`, `stl`, `decompose`,
-  `StructTS`, `lpSolve`, `nls`, and the filter formulas written out in R) or published examples; the R code is in
-  `tests/reference/time_series.R`, `systems.R`, `filters.R`, `efficiency.R` and `dynamic_panel.R`.
-- New optional extra `garch` (`pip install plainmetrics[garch]`) installs `arch`.
-- Docs: a tutorial, how-to, reference and explanation pages for these models, and a page in Bahasa
-  Indonesia.
 
 **Every common normality test** (each matches R to at least nine digits;
 script in `tests/reference/normality_more.R`)
@@ -189,19 +143,6 @@ and Belsley's diagnostics as `perturb::colldiag`; script in
 - `collinearity(m)`: one call that runs them all, with an overall verdict
   that counts only the size checks as serious.
 
-**Quality**
-
-- All new results in Bahasa Indonesia, docs in four parts (reference,
-  how-to, explanation, and a Bahasa Indonesia page), and a readability test
-  for the new explanations.
-- The three new modules are fully typed and pass `mypy --strict`; CI
-  enforces this through a per-module mypy override.
-
-### Not yet included
-
-- Doornik-Hansen (univariate and multivariate) and Watson's U-squared: no
-  second reference was available to check them against, so they wait for a
-  later daily version.
 **Categorical and limited outcome models** (each one call, each read by
 `explain()` and weighed by `advise()`, in English and Bahasa Indonesia, and
 each checked in the tests against the R package named here)
@@ -241,17 +182,129 @@ each checked in the tests against the R package named here)
 - Docs: a tutorial, how-to recipes, a reference page, an explanation of which
   model fits which outcome, and a Bahasa Indonesia page.
 
+**Survival, difference-in-differences, matching, spatial models and gravity**
+
+- Survival analysis: `pm.kaplan_meier()` (curves, medians with confidence intervals, survival at chosen
+  times, log, log-log or plain intervals), `pm.logrank()` (log-rank and Peto-Peto), `pm.cox()` (hazard
+  ratios, likelihood ratio test, Harrell's concordance, Efron or Breslow ties, strata) and
+  `pm.proportional_hazards()` (Grambsch-Therneau test per term and global, km, rank, identity or log
+  time). `pm.explain()` reads statsmodels `PHReg` fits. `pm.survival_regression()` fits Weibull,
+  exponential, log-normal and log-logistic models, read as time ratios (and hazard ratios for Weibull),
+  and compares the four shapes by AIC. Checks: events and censoring, events per predictor. Checked against
+  R survival (`survfit`, `survdiff`, `coxph`, `cox.zph`, `concordance`, `survreg`).
+- Difference-in-differences: `pm.did()` (2x2 or two-way fixed effects, covariates, clustered standard
+  errors with fixest's small-sample correction, the 2x2 table of means) with a parallel pre-trend test,
+  a staggered-timing check and a cluster-count check; `pm.event_study()` (effects period by period, binned
+  end points, joint F test of the leads). Checked against R `lm` + `sandwich`.
+- Propensity score matching and weighting: `pm.match()` (1:k nearest neighbour with or without
+  replacement and caliper, or inverse probability weights for the ATT or ATE), balance table with
+  standardised mean differences and variance ratios before and after, overlap and extreme-weight checks,
+  effective sample size, and the effect with pair-clustered or robust standard errors. Checked against
+  R MatchIt.
+- Spatial models: `pm.morans_i()` (randomisation or normality, one or two-sided), `pm.spatial_diagnostics()`
+  (Moran's I of OLS residuals and the LM-error, LM-lag, robust and SARMA tests) and
+  `pm.spatial_regression()` (maximum likelihood spatial lag and spatial error models, likelihood ratio test,
+  direct, indirect and total effects, LM test on the lag model's residuals). Weights from any n x n array,
+  DataFrame or libpysal `W`. Checked against R spdep and spatialreg.
+- `pm.ppml()`: Poisson pseudo-maximum likelihood for gravity models, with any number of fixed effects
+  (repeated fixed-effect columns and all-zero groups dropped, as fixest does), clustered or robust standard
+  errors, elasticities and percentage changes, and the RESET test for PPML. Checked against R `glm` +
+  `sandwich`.
+- Every new report has `.plot()` (survival curves, hazard drift over time, event study, love plot),
+  `.tables`, `.estimates` and Bahasa Indonesia text. `pm.advise()` weighs six new families: Cox
+  assumptions, survival shape, difference-in-differences design, balance, spatial dependence and PPML shape.
+- Docs: a tutorial, how-to, reference and explanation pages for these models, and a page in Bahasa
+  Indonesia. The R code behind every reference number is in `tests/reference/survival_designs.R`.
+
+**Time series, dynamic panels, systems, filters and efficiency**
+
+- Time series models read by `pm.explain()`: ARIMA and SARIMA (each AR, MA and seasonal term in words,
+  forecasts with intervals), VAR (Granger causality for every pair, impulse responses, forecast error
+  variance decomposition, lag length by AIC, BIC and HQIC), VECM (long-run links and adjustment speeds),
+  ARDL and UECM (long-run effects with intervals, speed of adjustment), GARCH, GJR, TARCH and EGARCH
+  from the `arch` package (persistence, half-life, long-run volatility, volatility forecasts) and Markov
+  switching (regime means, spreads, expected durations). Fits on plain NumPy arrays work too.
+- New time series checks: `pm.stability()` (roots, with seasonal factors measured per season),
+  `pm.portmanteau()`, `pm.var_normality()`, `pm.var_granger()`, `pm.coint_rank()` (Johansen trace test
+  with a restricted constant), `pm.bounds_test()` (Pesaran-Shin-Smith, cases 1 to 5), `pm.arch_lm()`,
+  `pm.mcleod_li()`, `pm.sign_bias()` (Engle-Ng), `pm.garch_persistence()` and `pm.regime_clarity()`.
+  `pm.ljung_box()` gains `model_df=` for the degrees of freedom an ARMA model used.
+- Systems and panels: `pm.explain()` reads SUR and 3SLS from linearmodels with
+  `pm.equation_independence()` (Breusch-Pagan LM test), LIML fits (with kappa), and first-difference
+  panels with `pm.fd_serial_correlation()` (Wooldridge's test). `pm.arellano_bond()` fits
+  Arellano-Bond difference GMM, one- or two-step with Windmeijer standard errors and period dummies,
+  with `pm.ab_ar_test()`, `pm.overid_test()` (Sargan or Hansen) and `pm.instrument_count()`.
+- Filters, each with what it keeps, what it removes, when to use it and a plot: `pm.hp_filter()`
+  (two- or one-sided), `pm.hamilton_filter()`, `pm.bk_filter()`, `pm.cf_filter()`, `pm.butterworth()`,
+  `pm.beveridge_nelson()`, `pm.stl()`, `pm.classical_decompose()`, `pm.moving_average()`,
+  `pm.exp_smoothing()` (simple, Holt, Holt-Winters, damped), `pm.ets()` and `pm.kalman()` (local level,
+  local linear trend, seasons and cycles). `pm.explain()` also reads statsmodels unobserved components
+  and exponential smoothing fits.
+- Efficiency and curves: `pm.dea()` (CRS, VRS, NIRS, NDRS; input or output; slacks, peers, targets,
+  scale efficiency), `pm.sfa()` (half-normal or exponential, production or cost frontier, Battese-Coelli
+  and JLMS efficiency) with `pm.inefficiency_test()` and `pm.skewness_check()`, and `pm.nls()`
+  (nonlinear least squares from a Python function, never from a text formula) with a runs test.
+- `pm.advise()` weighs eleven more families: model stability, cointegration rank, leftover time series
+  patterns, volatility, ARDL long-run link, regime clarity, links between equations, first-difference
+  panels, Arellano-Bond instruments, frontier gap and curve shape.
+- All of these were checked against R (`arima`, `urca`, `fGarch`, `systemfit`, `plm`, `stl`, `decompose`,
+  `StructTS`, `lpSolve`, `nls`, and the filter formulas written out in R) or published examples; the R code is in
+  `tests/reference/time_series.R`, `systems.R`, `filters.R`, `efficiency.R` and `dynamic_panel.R`.
+- New optional extra `garch` (`pip install plainmetrics[garch]`) installs `arch`.
+- Docs: a tutorial, how-to, reference and explanation pages for these models, and a page in Bahasa
+  Indonesia.
+
+**Quality**
+
+- All new results in Bahasa Indonesia, docs in four parts (reference,
+  how-to, explanation, and a Bahasa Indonesia page), and a readability test
+  for the new explanations.
+- The three new modules are fully typed and pass `mypy --strict`; CI
+  enforces this through a per-module mypy override.
+
 ### Changed
 
 - `explain()` on a multinomial logit now gives a full reading instead of
   stopping with "table of coefficients"; other models with a table of
   coefficients still stop with that message.
 - `ordered()` warns when text categories are put in alphabetical order.
+- `pm.cramer_von_mises()` is now one entry point for every version of the test: one series or a model runs
+  the bell-shape check as before; `dist=`, `params=` or a second sample run the goodness-of-fit and
+  two-sample tests.
+- Harrell's concordance (`pm.cox()`) now treats risk scores that differ only by rounding as ties, so the
+  answer is the same on every operating system.
+- The minimum SciPy version is now 1.11, the first version with Dunnett's test (`scipy.stats.dunnett`).
 
-### Not yet
+### Security and quality audit of 0.1 to 0.3
 
+- The whole package was checked against the project's principles: as simple as possible, secure from day
+  one, quality above the usual standard. No `eval`, `exec`, `pickle`, `subprocess` or network calls exist in
+  the package; `nls()` takes a Python function, never a text formula.
+- Stricter type checking (`check_untyped_defs`) now covers all older code. It found and fixed ten loose
+  spots, including a text match in `explain()` for log outcomes that could fail, optional model attributes
+  in `models.py` and `count.py`, and the coordinate typing in `bayes.py`.
+- CI now runs `pip-audit` on the core dependencies in strict mode, and pins the versions of ruff and mypy so
+  results do not change between runs. GitHub Actions stay pinned by commit with least-privilege permissions.
+
+### Not yet included
+
+- Doornik-Hansen (univariate and multivariate) and Watson's U-squared: no
+  second reference was available to check them against, so they wait for a
+  later daily version.
 - Mixed (random parameters) logit, nested logit, partial proportional odds and
   plots for these models move to later versions.
+- Mediation and moderation: a binary or count outcome, PROCESS models other than the 13 listed, serial
+  mediation with more than four mediators, and power analysis for mediation.
+- Power analysis for proportions and for multilevel designs.
+- `pm.rho_a()` on its own uses weights from one scale; inside a full PLS-SEM model it uses the model's weights.
+- Regression discontinuity, synthetic control, GAM, spatial Durbin and SARAR models, the wild cluster
+  bootstrap and Callaway-Sant'Anna staggered difference-in-differences.
+- Blundell-Bond system GMM, threshold regression, truncated-normal SFA, X-13 seasonal adjustment, a particle
+  filter, an exact R match for Holt-Winters and a multivariate ARCH test for VAR.
+- Skillings-Mack, aligned rank transform ANOVA, Durbin and Durbin-Conover, Moses, Steel, Dunnett's C,
+  Waller-Duncan, REGWF, Peritz, Shaffer, exact all-pairs tests, Cucconi, Lepage, Epps-Singleton,
+  Chatterjee's xi, Yuen's trimmed-means test, compact letter displays and a confidence interval for omega
+  squared.
 
 ## [0.3.0] - 2026-12-31
 

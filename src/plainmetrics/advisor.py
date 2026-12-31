@@ -17,7 +17,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ._advice_core import Decision, DecisionReport, Msg, Option, and_list, join
+from ._advice_core import Decision, DecisionReport, Msg, and_list, join
+from ._advice_core import option as _opt
 from ._advice_designs import register as _register_designs
 from ._advice_ts import register as _register_ts
 from ._compat import check_alpha
@@ -184,19 +185,6 @@ class _Ctx:
             terms = [t for t in terms if t not in drop]
         rhs = " + ".join(terms) + (f" + {add}" if add else "")
         return f"{left} ~ {rhs}"
-
-
-def _opt(letter, label, when, gains, costs, code="", writeup=None, remedy="") -> Option:
-    return Option(
-        remedy=remedy,
-        letter=letter,
-        label_msg=M(*label) if isinstance(label, tuple) else label,
-        when_msg=M(*when) if isinstance(when, tuple) else when,
-        gains_msg=M(*gains) if isinstance(gains, tuple) else gains,
-        costs_msg=M(*costs) if isinstance(costs, tuple) else costs,
-        code=code,
-        writeup_msg=(M(*writeup) if isinstance(writeup, tuple) else writeup),
-    )
 
 
 def _status(results: list[Result]) -> str | None:

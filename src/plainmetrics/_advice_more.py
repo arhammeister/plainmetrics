@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from ._advice_core import CITE, ISSUES, SOURCES, Decision, Msg, Option, and_list
+from ._advice_core import option as _opt
 from ._result import Result, format_number
 
 M = Msg
@@ -70,22 +71,6 @@ KEY_FAMILY = {
     "htmt": "discriminant_validity",
 }
 FAMILY_ORDER = ["reliability", "discriminant_validity"]
-
-
-def _opt(letter, label, when, gains, costs, code="", writeup=None, remedy="") -> Option:
-    def m(x):
-        return M(*x) if isinstance(x, tuple) else x
-
-    return Option(
-        letter=letter,
-        label_msg=m(label),
-        when_msg=m(when),
-        gains_msg=m(gains),
-        costs_msg=m(costs),
-        code=code,
-        writeup_msg=None if writeup is None else m(writeup),
-        remedy=remedy,
-    )
 
 
 # ---------------------------------------------------------------------------------------------------

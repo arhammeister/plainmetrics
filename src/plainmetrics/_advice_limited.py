@@ -12,7 +12,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from ._advice_core import CITE, ISSUES, SOURCES, Decision, Msg, Option, join
+from ._advice_core import CITE, ISSUES, SOURCES, Decision, Msg, join
+from ._advice_core import option as _opt
 from ._result import Result, format_number
 
 M = Msg
@@ -169,18 +170,6 @@ def register(key_family: dict[str, str], order: list[str], handlers: dict[str, A
     for key, (full, short) in _SOURCES.items():
         SOURCES.setdefault(key, full)
         CITE.setdefault(key, short)
-
-
-def _opt(letter, label, when, gains, costs, code="", writeup=None) -> Option:
-    return Option(
-        letter=letter,
-        label_msg=M(*label),
-        when_msg=M(*when),
-        gains_msg=M(*gains),
-        costs_msg=M(*costs),
-        code=code,
-        writeup_msg=M(*writeup) if writeup else None,
-    )
 
 
 def _status(results: list[Result]) -> str | None:

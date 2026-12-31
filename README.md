@@ -119,6 +119,11 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Do fixed effects matter, or would pooled OLS do? | `poolability(fixed)` | F test for fixed effects |
 | Is it bell-shaped, by every common test? | `normality_tests(x)`, `anderson_darling`, `lilliefors`, `dagostino`, `shapiro_francia` | six normality tests with one overall verdict |
 | Did my Bayesian sampler work? Does the model fit? | `bayes.diagnose(idata)` | R-hat, ESS, divergences, E-BFMI, tree depth, posterior predictive check, PSIS-LOO |
+| Do my questionnaire items hang together? Are my scales distinct? | `reliability(df, scales)`, `cronbach_alpha`, `omega`, `rho_a`, `composite_reliability`, `ave`, `htmt` | Cronbach's alpha (with Feldt interval, alpha if item deleted), McDonald's omega, rho_A, rho_C, AVE, loadings, HTMT and HTMT2 (new in 0.4.0) |
+| Does X work through M? Does its effect depend on W? | `mediation(df, x, m, y)`, `moderation(df, x, w, y)`, `moderated_mediation(...)`, `mediated_moderation(...)`, `process(..., model=)` | PROCESS models 1-8, 14, 15, 21, 58, 59: bootstrap indirect effects, Sobel, index of moderated mediation, simple slopes, Johnson-Neyman (new in 0.4.0) |
+| Judge results by my field's standards and my variables' roles | `context(field, theme, outcome=, predictors=, mediators=, moderators=, controls=)`, then `explain(model, context=)`, `advise(model, context=)` | field effect-size benchmarks, role checks, next analyses (new in 0.4.0) |
+| Groups as dummies, seasons, the dummy trap, a structural break | `make_dummies(df, col, reference=)`, `seasonal_dummies(dates)`, `dummy_trap(model)`, `chow_test(df, formula, split=)` | dummy variables, Chow test (new in 0.4.0) |
+| How many respondents do I need? How much power do I have? | `power_regression`, `power_ttest`, `power_anova`, `power_correlation`, `power_chisq` | sample size, power or smallest detectable effect, as R pwr and G*Power (new in 0.4.0) |
 | How long until the event? Do groups differ? | `kaplan_meier(df, time, event, group)`, `logrank(...)` | Kaplan-Meier, log-rank, Peto-Peto (new in 0.4.0) |
 | What raises the risk of the event, and does its effect hold over time? | `cox(formula, df, time, event)`, `proportional_hazards(model)` | Cox model, hazard ratios, Grambsch-Therneau test (new in 0.4.0) |
 | How much does each factor stretch the time to the event? | `survival_regression(formula, df, time, event, dist=)` | Weibull, exponential, log-normal, log-logistic (new in 0.4.0) |
@@ -149,6 +154,35 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Trend, cycle and season | `hp_filter`, `hamilton_filter`, `bk_filter`, `cf_filter`, `butterworth`, `beveridge_nelson`, `stl`, `classical_decompose`, `moving_average`, `exp_smoothing`, `ets`, `kalman` | twelve filters, each says what it keeps and when to use it (new in 0.4.0) |
 | Who is efficient? | `dea(inputs, outputs)`, `sfa(y, X)` | DEA (CRS, VRS), stochastic frontier (new in 0.4.0) |
 | Fit my own curve | `nls(func, x, y, start)` | nonlinear least squares, runs test (new in 0.4.0) |
+
+## Tell it about your study
+
+New in 0.4.0: `pm.context()` describes your field, theme and the role of each
+variable, and `pm.explain()` then judges effect sizes against your field's
+benchmarks and warns about role mix-ups. Here it is on the Holzinger and
+Swineford (1939) school test scores that ship with plainmetrics:
+
+```python
+hs = pm.datasets.holzinger()
+hs["speed"] = hs[["x7", "x8", "x9"]].mean(axis=1)
+hs["verbal"] = hs[["x4", "x5", "x6"]].mean(axis=1)
+hs["visual"] = hs[["x1", "x2", "x3"]].mean(axis=1)
+model = smf.ols("speed ~ verbal + visual + ageyr", data=hs).fit()
+ctx = pm.context(
+    "education", "mental ability tests", outcome="speed", predictors=["verbal", "visual"], controls=["ageyr"]
+)
+print(pm.explain(model, context=ctx))
+```
+
+```text
+[->] Effect sizes in education: verbal: partial r = 0.208 (small), f2 = 0.045;
+     visual: partial r = 0.210 (small), f2 = 0.046.
+[ok] Control variables: ageyr are controls: they are in the model to make the
+     effects of your predictors fairer, and their own coefficients are not the
+     effects you study.
+```
+
+Field names work in Bahasa Indonesia too, for example `pm.context("pendidikan", ...)`.
 
 ## When the checks disagree
 
