@@ -69,6 +69,30 @@ def friedman_long(seed: int = 7) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def experts4() -> pd.DataFrame:
+    """Eight made-up experts rating four items on a 1-4 relevance scale."""
+    return pd.DataFrame(
+        {
+            "i1": [4, 4, 3, 4, 4, 3, 4, 4],
+            "i2": [3, 4, 4, 3, 4, 4, 3, 4],
+            "i3": [2, 1, 3, 2, 2, 1, 2, 3],
+            "i4": [4, 3, 4, 4, 2, 4, 4, 3],
+        }
+    )
+
+
+def experts3() -> pd.DataFrame:
+    """Ten made-up experts rating four items 1 = not necessary, 2 = useful, 3 = essential."""
+    return pd.DataFrame(
+        {
+            "i1": [3, 3, 3, 3, 3, 3, 3, 3, 3, 2],
+            "i2": [3, 2, 3, 2, 3, 1, 3, 2, 3, 3],
+            "i3": [1, 2, 1, 2, 2, 1, 2, 1, 3, 2],
+            "i4": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+        }
+    )
+
+
 #: form key -> (data maker or None, values)
 VALUES: dict[str, tuple[Any, dict[str, Any]]] = {
     "core.analyze": (survey, {"y": "y", "x": ["x", "m"]}),
@@ -105,6 +129,10 @@ VALUES: dict[str, tuple[Any, dict[str, Any]]] = {
             "highest": 5,
         },
     ),
+    "management.content_validity": (experts4, {"ratings": ["i1", "i2", "i3", "i4"]}),
+    "management.lawshe_cvr": (experts3, {"ratings": ["i1", "i2", "i3", "i4"]}),
+    "management.aikens_v": (experts4, {"ratings": ["i1", "i2", "i3", "i4"], "low": 1, "high": 4}),
+    "management.criterion_validity": (survey, {"measure": ["t1", "t2", "t3"], "criterion": "y"}),
     "management.cronbach_alpha": (survey, {"items": ["t1", "t2", "t3"]}),
     "management.efa": (survey, {"data": ["t1", "t2", "t3", "p1", "p2", "p3"], "n_factors": 2}),
     "management.kmo": (survey, {"data": ["t1", "t2", "t3", "p1", "p2", "p3"]}),

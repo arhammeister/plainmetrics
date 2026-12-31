@@ -124,7 +124,10 @@ def test_wrong_form_descriptions_are_refused():
         registry.register_module(registry.Module("bad key", text("x", "x"), text("x", "x")))
 
 
-def test_register_a_new_module_and_form():
+def test_register_a_new_module_and_form(monkeypatch):
+    # work on copies, so the test module and form do not leak into other tests
+    monkeypatch.setattr(registry, "_MODULES", dict(registry._MODULES))
+    monkeypatch.setattr(registry, "_FORMS", dict(registry._FORMS))
     registry.register_module(registry.Module("testing_only", text("Test", "Uji"), text("t", "t"), order=999))
     form = registry.register(
         call_form(

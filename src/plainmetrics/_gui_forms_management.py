@@ -9,6 +9,7 @@ import pandas as pd
 from ._gui_parts import (
     ALPHA,
     GROUPS,
+    ITEMS,
     NUMBER,
     PREDICTORS,
     choice,
@@ -95,14 +96,14 @@ register(
         summary=text(
             "Do the items of one scale agree with each other?", "Apakah item satu skala saling konsisten?"
         ),
-        fields=[columns("items", "Items of the scale", "Item skala", NUMBER, send_as="frame")],
+        fields=[columns("items", "Items of the scale", "Item skala", ITEMS, send_as="frame")],
         data_arg=None,
         order=11,
         keywords=("cronbach", "alpha", "reliabilitas"),
     )
 )
 
-_ITEMS = columns("data", "Questionnaire items", "Item kuesioner", NUMBER, send_as="frame")
+_ITEMS = columns("data", "Questionnaire items", "Item kuesioner", ITEMS, send_as="frame")
 
 register(
     call_form(
@@ -468,6 +469,102 @@ register(
         fields=[column("outcome", "Outcome", "Hasil", NUMBER), column("groups", "Group", "Kelompok")],
         order=71,
         keywords=("icc", "intraclass"),
+    )
+)
+
+# --- validity (functions from part b, 0.5.0) ---------------------------------------------------------
+
+_EXPERT_ITEMS = columns(
+    "ratings",
+    "Items (one row per expert)",
+    "Item (satu baris per pakar)",
+    (*ITEMS, "constant"),  # every expert may give an item the same rating
+    send_as="frame",
+)
+
+register(
+    call_form(
+        key="management.content_validity",
+        module=M,
+        function="content_validity",
+        title=text("Content validity index (I-CVI, S-CVI)", "Indeks validitas isi (I-CVI, S-CVI)"),
+        summary=text(
+            "Experts rate each item's relevance (1-4): which items to keep?",
+            "Pakar menilai relevansi tiap item (1-4): item mana yang dipertahankan?",
+        ),
+        fields=[
+            _EXPERT_ITEMS,
+            integer("scale", "Rating scale points", "Jumlah titik skala penilaian", 4, minimum=3),
+        ],
+        data_arg=None,
+        order=12,
+        keywords=("cvi", "content validity", "validitas isi", "expert", "pakar"),
+    )
+)
+
+register(
+    call_form(
+        key="management.lawshe_cvr",
+        module=M,
+        function="lawshe_cvr",
+        title=text("Lawshe's content validity ratio (CVR)", "Rasio validitas isi Lawshe (CVR)"),
+        summary=text(
+            "Experts rate items 1 = not necessary, 2 = useful, 3 = essential.",
+            "Pakar menilai item 1 = tidak perlu, 2 = berguna, 3 = esensial.",
+        ),
+        fields=[_EXPERT_ITEMS, ALPHA],
+        data_arg=None,
+        order=13,
+        keywords=("cvr", "lawshe", "validitas isi"),
+    )
+)
+
+register(
+    call_form(
+        key="management.aikens_v",
+        module=M,
+        function="aikens_v",
+        title=text("Aiken's V (expert agreement per item)", "V Aiken (kesepakatan pakar per item)"),
+        summary=text(
+            "How strongly do experts endorse each item?", "Seberapa kuat pakar mendukung tiap item?"
+        ),
+        fields=[
+            _EXPERT_ITEMS,
+            integer("low", "Lowest rating", "Nilai terendah", 1),
+            integer("high", "Highest rating", "Nilai tertinggi", 5),
+        ],
+        data_arg=None,
+        order=14,
+        keywords=("aiken", "validitas isi", "expert", "pakar"),
+    )
+)
+
+register(
+    call_form(
+        key="management.criterion_validity",
+        module=M,
+        function="criterion_validity",
+        title=text("Criterion validity", "Validitas kriteria"),
+        summary=text(
+            "Does the scale go with an outside criterion it should predict?",
+            "Apakah skala sejalan dengan kriteria luar yang seharusnya diprediksi?",
+        ),
+        fields=[
+            columns("measure", "Scale items or score", "Item atau skor skala", NUMBER),
+            column("criterion", "Criterion", "Kriteria", NUMBER),
+            choice(
+                "kind",
+                "When was the criterion measured?",
+                "Kapan kriteria diukur?",
+                [
+                    ("concurrent", "At the same time (concurrent)", "Bersamaan (konkuren)"),
+                    ("predictive", "Later (predictive)", "Sesudahnya (prediktif)"),
+                ],
+            ),
+            ALPHA,
+        ],
+        order=15,
+        keywords=("criterion", "kriteria", "predictive", "concurrent"),
     )
 )
 

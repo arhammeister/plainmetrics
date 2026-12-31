@@ -13,6 +13,8 @@ GROUPS = ("yes_no", "text")
 YES_NO = ("yes_no",)
 PREDICTORS = ("number", "yes_no", "text")
 OUTCOME = ("number", "yes_no")
+#: Questionnaire or rating items: numbers, also when an item only got two different answers.
+ITEMS = ("number", "yes_no")
 
 
 def column(
