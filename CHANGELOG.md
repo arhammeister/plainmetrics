@@ -6,6 +6,24 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Research-question method picker: `pm.which_method(outcome, goal=, data_type=, groups=, repeated=,
+  predictors=, mediator=, moderator=, latent=, clustered=, design=, outcomes=, n=, y=, x=, context=)`
+  turns a student's research question into a method. It returns a `Decision` like `pm.advise()`: options
+  A, B, C with when each fits, what it gains and costs, a suggested option with the reason and textbook
+  sources, the checks to run before trusting the result, and runnable code with the student's own column
+  names. It covers every family in plainmetrics: regression for numbers, ratings, yes/no, categories,
+  counts, shares and survival times; several outcomes (SUR); mediation and moderation (PROCESS);
+  questionnaire constructs; clustered and panel data; time series; spatial data; causal designs (DiD,
+  event study, matching, cutoff, one treated unit, instruments, experiments); group comparisons (through
+  `pm.which_test`); efficiency (DEA, SFA); reliability; and sample size. Methods that are planned but not
+  in plainmetrics yet (PLS-SEM, CB-SEM and CFA, multilevel models, automatic-bandwidth RDD, synthetic
+  control, Callaway-Sant'Anna, SARAR and Durbin) are named with their planned version and never pointed at
+  missing code. `pm.which_method(ask=True)` asks the questions one at a time for Colab and Jupyter. English
+  and Bahasa Indonesia; answers are checked strictly and nothing typed is run as code. Docs: how-to,
+  reference, explanation and an Indonesian page.
+
 ## [0.4.0] - 2027-01-01
 
 The New Year release. plainmetrics now reads your study's context, covers every common mediation and

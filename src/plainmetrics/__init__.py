@@ -91,6 +91,7 @@ from .longitudinal import (
     working_correlation,
 )
 from .matching import match
+from .method_picker import which_method
 from .models import explain, model_kind
 from .multicollinearity import vif
 from .mvnormality import henze_zirkler, mardia, multivariate_normality, royston
@@ -200,6 +201,8 @@ from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 __version__ = "0.4.0"
 
 __all__ = [
+    # Added in 0.4.0: research-question method picker
+    "which_method",
     "make_dummies",
     "seasonal_dummies",
     "dummy_trap",
