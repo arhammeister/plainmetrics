@@ -31,8 +31,8 @@ from scipy import stats
 
 from . import _config
 from ._advice_core import Msg, and_list
-from ._msgresult import M, MsgResult, make_result
-from ._result import WIDTH, Report, Result, _md_escape, format_number, format_p, p_phrase
+from ._msgresult import M
+from ._result import WIDTH, Report, Result, _md_escape, format_number, format_p
 
 __all__ = [
     "process",
@@ -1510,6 +1510,3 @@ def mediated_moderation(data, x: str, w: str, m, y: str, *, covariates=None, **k
 
     mediated_moderation_findings(rep, spec)
     return rep
-
-
-del MsgResult, make_result, p_phrase

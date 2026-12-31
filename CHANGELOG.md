@@ -42,6 +42,13 @@ follow [Semantic Versioning](https://semver.org/).
   entered as a predictor, a moderator without a product term, controls read as effects, an outcome that
   differs from your plan. `pm.advise(model, context=ctx)` adds a "Next analyses for your study" decision
   with code and treats overlap among control variables as needing no action.
+- Dummy variables: `pm.make_dummies(df, column, reference=...)` builds 0/1 columns with a chosen reference
+  group, `pm.seasonal_dummies()` builds quarter, month or weekday dummies, `pm.dummy_trap()` catches a full set
+  of dummies next to a constant, and `pm.chow_test()` tests for a structural break (checked against R
+  strucchange).
+- Power analysis and sample size: `pm.power_ttest` (two-sample, one-sample, paired, unequal groups),
+  `pm.power_anova`, `pm.power_regression` (whole model or a tested subset), `pm.power_correlation` and
+  `pm.power_chisq` solve for n, power or the smallest detectable effect, checked against R pwr and G*Power.
 - `pm.advise()` weighs mediation and moderation findings: Sobel and bootstrap disagreeing, an indirect effect
   that is not supported, conditional indirect effects without a significant index, and an interaction that
   is not significant.
