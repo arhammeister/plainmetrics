@@ -102,6 +102,11 @@ follow [Semantic Versioning](https://semver.org/).
   intervals and share simulation.
 - `pm.conjoint_design()`: full factorial or D-efficient fractional designs; checks, advice and plots.
 
+### Changed
+
+- `pm.which_method()` now offers PLS-SEM, CFA and CB-SEM, and multilevel models with code to run (they were
+  listed as planned for 0.5.0), and suggests a path diagram for construct models.
+
 ### Fixed
 
 - The chi-square difference test of `fit.compare()` treats a tiny negative difference (optimizer rounding)
@@ -118,6 +123,24 @@ example, and every result explains itself in English and Bahasa Indonesia. Nothi
 removed: existing calls give the same answers.
 
 ### Added
+
+**Choosing a method**
+
+- Research-question method picker: `pm.which_method(outcome, goal=, data_type=, groups=, repeated=,
+  predictors=, mediator=, moderator=, latent=, clustered=, design=, outcomes=, n=, y=, x=, context=)`
+  turns a student's research question into a method. It returns a `Decision` like `pm.advise()`: options
+  A, B, C with when each fits, what it gains and costs, a suggested option with the reason and textbook
+  sources, the checks to run before trusting the result, and runnable code with the student's own column
+  names. It covers every family in plainmetrics: regression for numbers, ratings, yes/no, categories,
+  counts, shares and survival times; several outcomes (SUR); mediation and moderation (PROCESS);
+  questionnaire constructs; clustered and panel data; time series; spatial data; causal designs (DiD,
+  event study, matching, cutoff, one treated unit, instruments, experiments); group comparisons (through
+  `pm.which_test`); efficiency (DEA, SFA); reliability; and sample size. Methods that are planned but not
+  in plainmetrics yet (PLS-SEM, CB-SEM and CFA, multilevel models, automatic-bandwidth RDD, synthetic
+  control, Callaway-Sant'Anna, SARAR and Durbin) are named with their planned version and never pointed at
+  missing code. `pm.which_method(ask=True)` asks the questions one at a time for Colab and Jupyter. English
+  and Bahasa Indonesia; answers are checked strictly and nothing typed is run as code. Docs: how-to,
+  reference, explanation and an Indonesian page.
 
 **Context-aware advice**
 
@@ -376,6 +399,8 @@ each checked in the tests against the R package named here)
 - Harrell's concordance (`pm.cox()`) now treats risk scores that differ only by rounding as ties, so the
   answer is the same on every operating system.
 - The minimum SciPy version is now 1.11, the first version with Dunnett's test (`scipy.stats.dunnett`).
+- The two student notebooks now install plainmetrics 0.4.0 (they installed 0.1.0), so the method picker
+  and every new feature work in Colab.
 
 ### Security and quality audit of 0.1 to 0.3
 
