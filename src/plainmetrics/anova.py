@@ -206,9 +206,10 @@ def anova_oneway(
         )
         next_step = M(
             "Report the group averages and eta squared with its interval. Do not run post-hoc tests to hunt "
-            "for a difference. A power analysis shows the sample a real difference would need.",
+            "for a difference. pm.power_anova(f=..., groups=k, power=0.8) shows the sample a real difference would need.",
             "Laporkan rata-rata kelompok dan eta kuadrat beserta selangnya. Jangan menjalankan uji post-hoc "
-            "untuk mencari-cari perbedaan. Analisis daya menunjukkan ukuran sampel yang diperlukan.",
+            "untuk mencari-cari perbedaan. pm.power_anova(f=..., groups=k, power=0.8) menunjukkan ukuran sampel yang "
+            "diperlukan.",
         )
     table = pd.DataFrame(
         {

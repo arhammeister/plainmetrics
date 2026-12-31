@@ -867,3 +867,192 @@ KEY_FAMILY.update(
 )
 FAMILY_ORDER += ["mediation", "moderation"]
 HANDLERS.update({"mediation": _mediation, "moderation": _moderation})
+
+
+# ---------------------------------------------------------------------------------------------------
+# The study context
+# ---------------------------------------------------------------------------------------------------
+
+
+def _context(results: list[Result], ctx: Any) -> Decision | None:
+    keys = {r.key: r for r in results}
+    options: list[Option] = []
+    picks: list[Msg] = []
+    letters = iter("ABCDE")
+    if "context_mediator_in_model" in keys:
+        r = keys["context_mediator_in_model"]
+        options.append(
+            _opt(
+                next(letters),
+                ("Test the indirect effect", "Uji pengaruh tidak langsung"),
+                (
+                    "a mediator sits in the regression as an ordinary predictor.",
+                    "mediator masuk ke regresi sebagai prediktor biasa.",
+                ),
+                (
+                    "Answers the 'how' question your study asks, with a bootstrap test.",
+                    "Menjawab pertanyaan 'bagaimana' dalam penelitian Anda, dengan uji bootstrap.",
+                ),
+                ("One more analysis to report.", "Satu analisis lagi untuk dilaporkan."),
+                code=r.text("next_step", "en").split("with ", 1)[-1].rstrip("."),
+            )
+        )
+        picks.append(
+            M(
+                "A mediator is in the model, but its path is not tested.",
+                "Ada mediator dalam model, tetapi jalurnya belum diuji.",
+            )
+        )
+    if "context_moderator_without_interaction" in keys:
+        r = keys["context_moderator_without_interaction"]
+        options.append(
+            _opt(
+                next(letters),
+                ("Test the moderation", "Uji moderasi"),
+                (
+                    "a moderator is in the model without a product term.",
+                    "moderator ada di model tanpa suku perkalian.",
+                ),
+                (
+                    "Answers the 'when' or 'for whom' question.",
+                    "Menjawab pertanyaan 'kapan' atau 'untuk siapa'.",
+                ),
+                ("One more analysis to report.", "Satu analisis lagi untuk dilaporkan."),
+                code=r.text("next_step", "en").split("with ", 1)[-1].rstrip("."),
+            )
+        )
+        picks.append(M("A moderator has no interaction term yet.", "Moderator belum punya suku interaksi."))
+    if "context_survey" in keys:
+        options.append(
+            _opt(
+                next(letters),
+                ("Check scale reliability", "Periksa reliabilitas skala"),
+                (
+                    "your variables are averages of questionnaire items.",
+                    "variabel Anda adalah rata-rata item kuesioner.",
+                ),
+                (
+                    "Shows your scores are dependable before you interpret effects.",
+                    "Menunjukkan skor Anda dapat diandalkan sebelum pengaruh ditafsirkan.",
+                ),
+                ("Needs the item-level data.", "Membutuhkan data per item."),
+                code="pm.reliability(df, scales)",
+            )
+        )
+    if "context_nested" in keys:
+        options.append(
+            _opt(
+                next(letters),
+                ("Use cluster-robust standard errors", "Gunakan galat baku cluster-robust"),
+                (
+                    "rows are grouped in classes, schools or regions.",
+                    "baris berkelompok dalam kelas, sekolah atau wilayah.",
+                ),
+                (
+                    "Honest p-values for grouped data (Cameron & Miller, 2015).",
+                    "p-value yang jujur untuk data berkelompok (Cameron & Miller, 2015).",
+                ),
+                (
+                    "Needs a group identifier and enough groups (about 30 or more).",
+                    "Membutuhkan penanda kelompok dan kelompok yang cukup (sekitar 30 atau lebih).",
+                ),
+                code="model = smf.ols(formula, data=df).fit(cov_type='cluster', cov_kwds={'groups': df['school']})",
+            )
+        )
+    if not options:
+        return None
+    size = next((r for r in results if r.key == "context_effect_size"), None)
+    situation = M(
+        "Given the roles you named, these analyses fit your design.",
+        "Dengan peran yang Anda sebutkan, analisis berikut cocok dengan desain Anda.",
+    )
+    if size is not None:
+        situation = situation + M(
+            "Effect sizes: {fen}",
+            "Ukuran pengaruh: {id_}",
+            fen=size.text("verdict", "en"),
+            id_=size.text("verdict", "id"),
+        )
+    why = (
+        picks[0]
+        if picks
+        else M(
+            "It is the first check your design calls for.",
+            "Ini pemeriksaan pertama yang dibutuhkan desain Anda.",
+        )
+    )
+    return Decision(
+        issue="context",
+        status="choice",
+        results=list(results),
+        options=options,
+        recommended=options[0].letter,
+        situation_msg=situation,
+        why_msg=why,
+        next_msg=M(
+            "Run the suggested analysis and report it with the model.",
+            "Jalankan analisis yang disarankan dan laporkan bersama model.",
+        ),
+        sources=["podsakoff", "cameron_miller"] if "context_nested" in keys else ["podsakoff"],
+    )
+
+
+def adapt_to_context(decisions: list[Decision], context: Any) -> None:
+    """Change decisions that depend on variable roles (called by ``advise(..., context=...)``)."""
+    for d in decisions:
+        if d.issue != "multicollinearity":
+            continue
+        high = [str(v) for v in d.details.get("high_vif", [])]
+        controls = [v for v in high if context.role_of(v) == "control"]
+        if not high or not controls:
+            continue
+        if len(controls) == len(high):
+            keep = next((o for o in d.options if o.label_msg.render("en").startswith("Keep")), None)
+            d.status = "watch"
+            if keep is not None:
+                d.recommended = keep.letter
+            d.why_msg = M(
+                "Every overlapping predictor is a control ({c}). Overlap among controls makes their own estimates "
+                "unstable but does not harm the effects you study, so no action is needed (Allison, 2012).",
+                "Semua prediktor yang tumpang tindih adalah variabel kontrol ({c}). Tumpang tindih antarkontrol membuat "
+                "estimasinya sendiri tidak stabil tetapi tidak merusak pengaruh yang Anda teliti, jadi tidak perlu "
+                "tindakan (Allison, 2012).",
+                c=and_list(controls),
+            )
+        else:
+            d.links.append(
+                M(
+                    "{c} are controls; their overlap matters less, because you do not interpret them (Allison, 2012).",
+                    "{c} adalah variabel kontrol; tumpang tindihnya kurang penting karena tidak Anda tafsirkan (Allison, 2012).",
+                    c=and_list(controls),
+                )
+            )
+        if "allison" not in d.sources:
+            d.sources.append("allison")
+
+
+NEW_SOURCES.update(
+    {
+        "allison": "Allison, P. (2012). When can you safely ignore multicollinearity? Statistical Horizons.",
+        "podsakoff": (
+            "Podsakoff, P. M., MacKenzie, S. B., Lee, J.-Y., & Podsakoff, N. P. (2003). Common method biases in "
+            "behavioral research: A critical review of the literature and recommended remedies. Journal of Applied "
+            "Psychology, 88(5), 879-903."
+        ),
+    }
+)
+NEW_CITE.update({"allison": "Allison, 2012", "podsakoff": "Podsakoff et al., 2003"})
+NEW_ISSUES.update({"context": ("Next analyses for your study", "Analisis berikutnya untuk penelitian Anda")})
+KEY_FAMILY.update(
+    {
+        "context_effect_size": "context",
+        "context_mediator_in_model": "context",
+        "context_moderator_without_interaction": "context",
+        "context_controls": "context",
+        "context_survey": "context",
+        "context_nested": "context",
+        "context_outcome": "context",
+    }
+)
+FAMILY_ORDER.insert(0, "context")
+HANDLERS["context"] = _context

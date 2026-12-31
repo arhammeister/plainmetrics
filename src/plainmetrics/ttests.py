@@ -62,10 +62,11 @@ def _next(sig: bool, check_call: str) -> M:
         )
     return M(
         "Report the difference with its confidence interval. If a difference of practical size is still "
-        "inside the interval, the study may be too small; a power analysis shows the sample you would need. "
+        "inside the interval, the study may be too small; pm.power_ttest(d=..., power=0.8) shows the sample you would need. "
         "Check the assumptions with {call}.",
         "Laporkan selisih beserta selang kepercayaannya. Jika selisih yang berarti secara praktis masih ada "
-        "di dalam selang, studi mungkin terlalu kecil. Periksa asumsi dengan {call}.",
+        "di dalam selang, studi mungkin terlalu kecil; pm.power_ttest(d=..., power=0.8) menunjukkan ukuran sampel yang "
+        "diperlukan. Periksa asumsi dengan {call}.",
         call=check_call,
     )
 
