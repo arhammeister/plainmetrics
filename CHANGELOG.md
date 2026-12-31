@@ -69,6 +69,57 @@ follow [Semantic Versioning](https://semver.org/).
 - Docs: a tutorial, how-to, reference and explanation pages for these models, and a page in Bahasa
   Indonesia. The R code behind every reference number is in `tests/reference/survival_designs.R`.
 
+**Categorical and limited outcome models** (each one call, each read by
+`explain()` and weighed by `advise()`, in English and Bahasa Indonesia, and
+each checked in the tests against the R package named here)
+
+- `ordered()`: ordered logit and probit (R `MASS::polr`), with `brant()`, the
+  Brant test of parallel lines, overall and per predictor (R `brant`). Odds
+  ratios, cut points and average effects on the top and bottom categories.
+- `multinomial()`: multinomial logit with a chosen base option (R
+  `nnet::multinom`), with `iia()`, the Hausman-McFadden test (R
+  `mlogit::hmftest`). Relative risk ratios and average effects on each option.
+- `conditional_logit()` and `fe_logit()`: conditional (fixed effects) logit for
+  matched sets, choice sets and panels (R `survival::clogit`).
+- `tobit()` with lower, upper or both limits (R `AER::tobit`), and its
+  conditional moment tests `tobit_normality()`, `tobit_heteroskedasticity()`
+  and `tobit_reset()` (R `micsr::cmtest`). Effects on the hidden outcome, the
+  observed outcome and the chance of being inside the limits.
+- `truncated()`: truncated normal regression (R `truncreg`).
+- `heckman()`: Heckman selection by maximum likelihood or two steps (R
+  `sampleSelection`), with `selection_test()` and `heckman_identification()`
+  (exclusion restriction and Mills ratio collinearity).
+- `beta_regression()` with an optional precision formula (R `betareg`) and
+  `precision_test()`; `fractional()` logit or probit with robust standard
+  errors (R `glm` quasibinomial with `sandwich` HC0) and `fractional_reset()`.
+- `zero_inflated()` and `hurdle()` Poisson and negative binomial models (R
+  `pscl`), with `vuong()` (raw, AIC and BIC corrected) and
+  `zero_overdispersion()`.
+- `gee()` with independence, exchangeable or AR(1) working correlation (R
+  `geepack::geeglm`), with `qic()`, `working_correlation()` and
+  `gee_clusters()`.
+- `re_logit()` and `re_probit()`: random intercept panel logit and probit (R
+  `lme4::glmer`), with `random_effect_test()` and the intraclass correlation.
+- `explain()` reads statsmodels `OrderedModel`, `MNLogit`, `ConditionalLogit`,
+  `BetaModel`, zero-inflated models, `GEE` and fractional GLMs you fit
+  yourself, not only the ones made by these functions.
+- `advise()` covers eight new families: ordinal, multinomial, censored,
+  selection, proportion, zeros, GEE and random effects, with cited sources.
+- Docs: a tutorial, how-to recipes, a reference page, an explanation of which
+  model fits which outcome, and a Bahasa Indonesia page.
+
+### Changed
+
+- `explain()` on a multinomial logit now gives a full reading instead of
+  stopping with "table of coefficients"; other models with a table of
+  coefficients still stop with that message.
+- `ordered()` warns when text categories are put in alphabetical order.
+
+### Not yet
+
+- Mixed (random parameters) logit, nested logit, partial proportional odds and
+  plots for these models move to later versions.
+
 ## [0.3.0] - 2026-12-31
 
 This release adds a decision advisor: when checks disagree, it weighs them

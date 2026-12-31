@@ -7,6 +7,7 @@ nav:
   - Home: index.md
   - Getting started (tutorial): getting-started.md
   - 'Tutorial: survival, causal designs, spatial and gravity': tutorials/survival-and-designs.md
+  - 'Tutorial: categorical and limited outcomes': limited-outcomes.md
   - How-to recipes:
       - Survival, causal designs, spatial and gravity: how-to/survival-designs.md
       - Decide what to do when checks disagree: how-to/advise.md
@@ -15,11 +16,13 @@ nav:
       - Explain a whole model: explain.md
       - Bayesian models: bayes.md
       - Output, languages and write-ups: output-options.md
+      - Categorical and limited outcome models: how-to/limited-outcomes.md
   - Reference:
       - Survival, causal designs, spatial and gravity: reference/survival-designs.md
       - Decision advisor: reference/advise.md
       - Scale reliability: reference/reliability.md
       - Mediation and moderation (PROCESS models): reference/process.md
+      - Categorical and limited outcome models: reference/limited-outcomes.md
       - Regression checks (diagnose): tests/diagnose.md
       - Heteroskedasticity: tests/heteroskedasticity.md
       - Autocorrelation: tests/autocorrelation.md
@@ -37,9 +40,11 @@ nav:
       - How the advisor weighs mixed results: explanation/advisor.md
       - Why there are so many reliability numbers: explanation/reliability.md
       - Mediation and moderation in plain words: explanation/mediation-moderation.md
+      - Which model fits your outcome: explanation/limited-outcomes.md
   - Bahasa Indonesia:
       - Survival, desain kausal, spasial dan gravitasi: id/survival-desain-spasial.md
       - Penasihat keputusan: id/penasihat-keputusan.md
       - Reliabilitas skala: id/reliabilitas.md
       - Mediasi dan moderasi: id/mediasi-moderasi.md
+      - Hasil kategori dan terbatas: id/hasil-terbatas.md
   - Contributing: contributing.md
