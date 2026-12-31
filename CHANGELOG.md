@@ -23,6 +23,37 @@ follow [Semantic Versioning](https://semver.org/).
 - `pm.datasets`: two small real datasets that work offline, `holzinger()` (Holzinger & Swineford,
   1939) and `political_democracy()` (Bollen, 1989).
 - Docs: how-to, reference and explanation pages for reliability, and a page in Bahasa Indonesia.
+- Survival analysis: `pm.kaplan_meier()` (curves, medians with confidence intervals, survival at chosen
+  times, log, log-log or plain intervals), `pm.logrank()` (log-rank and Peto-Peto), `pm.cox()` (hazard
+  ratios, likelihood ratio test, Harrell's concordance, Efron or Breslow ties, strata) and
+  `pm.proportional_hazards()` (Grambsch-Therneau test per term and global, km, rank, identity or log
+  time). `pm.explain()` reads statsmodels `PHReg` fits. `pm.survival_regression()` fits Weibull,
+  exponential, log-normal and log-logistic models, read as time ratios (and hazard ratios for Weibull),
+  and compares the four shapes by AIC. Checks: events and censoring, events per predictor. Checked against
+  R survival (`survfit`, `survdiff`, `coxph`, `cox.zph`, `concordance`, `survreg`).
+- Difference-in-differences: `pm.did()` (2x2 or two-way fixed effects, covariates, clustered standard
+  errors with fixest's small-sample correction, the 2x2 table of means) with a parallel pre-trend test,
+  a staggered-timing check and a cluster-count check; `pm.event_study()` (effects period by period, binned
+  end points, joint F test of the leads). Checked against R `lm` + `sandwich`.
+- Propensity score matching and weighting: `pm.match()` (1:k nearest neighbour with or without
+  replacement and caliper, or inverse probability weights for the ATT or ATE), balance table with
+  standardised mean differences and variance ratios before and after, overlap and extreme-weight checks,
+  effective sample size, and the effect with pair-clustered or robust standard errors. Checked against
+  R MatchIt.
+- Spatial models: `pm.morans_i()` (randomisation or normality, one or two-sided), `pm.spatial_diagnostics()`
+  (Moran's I of OLS residuals and the LM-error, LM-lag, robust and SARMA tests) and
+  `pm.spatial_regression()` (maximum likelihood spatial lag and spatial error models, likelihood ratio test,
+  direct, indirect and total effects, LM test on the lag model's residuals). Weights from any n x n array,
+  DataFrame or libpysal `W`. Checked against R spdep and spatialreg.
+- `pm.ppml()`: Poisson pseudo-maximum likelihood for gravity models, with any number of fixed effects
+  (repeated fixed-effect columns and all-zero groups dropped, as fixest does), clustered or robust standard
+  errors, elasticities and percentage changes, and the RESET test for PPML. Checked against R `glm` +
+  `sandwich`.
+- Every new report has `.plot()` (survival curves, hazard drift over time, event study, love plot),
+  `.tables`, `.estimates` and Bahasa Indonesia text. `pm.advise()` weighs six new families: Cox
+  assumptions, survival shape, difference-in-differences design, balance, spatial dependence and PPML shape.
+- Docs: a tutorial, how-to, reference and explanation pages for these models, and a page in Bahasa
+  Indonesia. The R code behind every reference number is in `tests/reference/survival_designs.R`.
 
 ## [0.3.0] - 2026-12-31
 

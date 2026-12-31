@@ -135,6 +135,10 @@ class Result:
         "next_step") in the chosen language, falling back to English."""
         language = _config.check_language(language or _config.language)
         if language != "en":
+            # Results can carry their own translations (added in 0.4.0).
+            own = self.params.get("_text", {}).get(language, {}).get(field)
+            if own:
+                return own
             from ._i18n import translate
 
             out = translate(self, field, language)
@@ -145,6 +149,9 @@ class Result:
     def name(self, language: str | None = None) -> str:
         """The test's name in the chosen language."""
         language = _config.check_language(language or _config.language)
+        own = self.params.get("_name", {}).get(language)
+        if own:
+            return own
         from ._i18n import test_name
 
         return test_name(self.test, language)
