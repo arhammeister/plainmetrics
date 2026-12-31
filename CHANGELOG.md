@@ -6,7 +6,18 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+The New Year release. plainmetrics now reads your study's context, covers every common mediation and
+moderation model, measures scale reliability, and adds group tests, nonparametric tests, normality and
+collinearity tests, categorical and limited outcomes, survival and policy-evaluation designs, time series,
+dynamic panels, systems, filters and efficiency analysis. Every number is checked against R or a textbook
+example, and every result explains itself in English and Bahasa Indonesia. Nothing from 0.1 to 0.3 was
+removed: existing calls give the same answers.
+
 ### Added
+
+**Choosing a method**
 
 - Research-question method picker: `pm.which_method(outcome, goal=, data_type=, groups=, repeated=,
   predictors=, mediator=, moderator=, latent=, clustered=, design=, outcomes=, n=, y=, x=, context=)`
@@ -23,17 +34,6 @@ follow [Semantic Versioning](https://semver.org/).
   missing code. `pm.which_method(ask=True)` asks the questions one at a time for Colab and Jupyter. English
   and Bahasa Indonesia; answers are checked strictly and nothing typed is run as code. Docs: how-to,
   reference, explanation and an Indonesian page.
-
-## [0.4.0] - 2027-01-01
-
-The New Year release. plainmetrics now reads your study's context, covers every common mediation and
-moderation model, measures scale reliability, and adds group tests, nonparametric tests, normality and
-collinearity tests, categorical and limited outcomes, survival and policy-evaluation designs, time series,
-dynamic panels, systems, filters and efficiency analysis. Every number is checked against R or a textbook
-example, and every result explains itself in English and Bahasa Indonesia. Nothing from 0.1 to 0.3 was
-removed: existing calls give the same answers.
-
-### Added
 
 **Context-aware advice**
 
@@ -292,6 +292,8 @@ each checked in the tests against the R package named here)
 - Harrell's concordance (`pm.cox()`) now treats risk scores that differ only by rounding as ties, so the
   answer is the same on every operating system.
 - The minimum SciPy version is now 1.11, the first version with Dunnett's test (`scipy.stats.dunnett`).
+- The two student notebooks now install plainmetrics 0.4.0 (they installed 0.1.0), so the method picker
+  and every new feature work in Colab.
 
 ### Security and quality audit of 0.1 to 0.3
 
