@@ -6,6 +6,7 @@ theme:
 nav:
   - Home: index.md
   - Getting started (tutorial): getting-started.md
+  - Compare groups (tutorial): tutorials/compare-groups.md
   - 'Tutorial: survival, causal designs, spatial and gravity': tutorials/survival-and-designs.md
   - 'Tutorial: categorical and limited outcomes': limited-outcomes.md
   - 'Tutorial: time series, dynamic panels, systems, filters and efficiency': tutorials/time-series-and-panels.md
@@ -13,6 +14,7 @@ nav:
       - Survival, causal designs, spatial and gravity: how-to/survival-designs.md
       - Time series, dynamic panels, systems, filters and efficiency: how-to/time-series-panels.md
       - Decide what to do when checks disagree: how-to/advise.md
+      - Compare groups (t-tests, ANOVA, nonparametric, post-hoc): how-to/group-tests.md
       - Check questionnaire scales (reliability): how-to/reliability.md
       - Test mediation and moderation: how-to/mediation-moderation.md
       - Give your study's context: how-to/context.md
@@ -26,6 +28,7 @@ nav:
       - Survival, causal designs, spatial and gravity: reference/survival-designs.md
       - Time series, dynamic panels, systems, filters and efficiency: reference/time-series-panels.md
       - Decision advisor: reference/advise.md
+      - Group, nonparametric and post-hoc tests: reference/group-tests.md
       - Scale reliability: reference/reliability.md
       - Mediation and moderation (PROCESS models): reference/process.md
       - Study context: reference/context.md
@@ -48,6 +51,7 @@ nav:
       - Time series, dynamic panels, systems, filters and efficiency: explanation/time-series-panels.md
       - Reading a result: reading-results.md
       - How the advisor weighs mixed results: explanation/advisor.md
+      - Choosing a test for group comparisons: explanation/choosing-tests.md
       - Why there are so many reliability numbers: explanation/reliability.md
       - Mediation and moderation in plain words: explanation/mediation-moderation.md
       - Why context changes the meaning of a number: explanation/context.md
@@ -58,6 +62,7 @@ nav:
       - Survival, desain kausal, spasial dan gravitasi: id/survival-desain-spasial.md
       - Deret waktu, panel dinamis, sistem, filter dan efisiensi: id/deret-waktu-panel.md
       - Penasihat keputusan: id/penasihat-keputusan.md
+      - Membandingkan kelompok: id/membandingkan-kelompok.md
       - Reliabilitas skala: id/reliabilitas.md
       - Mediasi dan moderasi: id/mediasi-moderasi.md
       - Konteks penelitian: id/konteks-penelitian.md

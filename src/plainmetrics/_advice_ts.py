@@ -149,7 +149,7 @@ KEY_FAMILY = {
     "instrument_count": "dynamic_panel",
     "sfa_skewness": "frontier",
     "sfa_inefficiency": "frontier",
-    "runs_test": "nls_fit",
+    "nls_runs": "nls_fit",
 }
 
 ORDER = list(_ISSUES)
@@ -941,7 +941,7 @@ def _frontier(results: list[Result], ctx) -> Decision | None:
 
 
 def _nls_fit(results: list[Result], ctx) -> Decision | None:
-    if not _flagged(results, "runs_test"):
+    if not _flagged(results, "nls_runs"):
         return None
     options = [
         _opt(

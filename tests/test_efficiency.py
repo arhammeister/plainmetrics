@@ -219,7 +219,7 @@ def test_nls_matches_r_nls():
     assert res.cov_params().shape == (2, 2)
     rep = pm.explain(res)
     assert pm.model_kind(res) == "nls"
-    assert [r.key for r in rep.results] == ["shapiro_wilk", "runs_test"]
+    assert [r.key for r in rep.results] == ["shapiro_wilk", "nls_runs"]
     assert "rate" in rep.fit[1]
     assert "Kuadrat terkecil nonlinear" in rep.summary(language="id")
     assert "Nonlinear least squares" in str(res)

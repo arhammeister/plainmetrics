@@ -50,7 +50,7 @@ CASES = [
     ([_r("instrument_count", True), _r("gmm_overid", None)], "dynamic_panel", "B"),
     ([_r("sfa_skewness", True), _r("sfa_inefficiency", False)], "frontier", "B"),
     ([_r("sfa_inefficiency", True)], "frontier", "A"),
-    ([_r("runs_test", True)], "nls_fit", "A"),
+    ([_r("nls_runs", True)], "nls_fit", "A"),
 ]
 
 
@@ -85,7 +85,7 @@ def test_each_family_picks(results, family, pick):
         [_r("fd_serial", False)],
         [_r("ab_ar", False, order=2), _r("gmm_overid", False), _r("instrument_count", False)],
         [_r("sfa_skewness", False), _r("sfa_inefficiency", False)],
-        [_r("runs_test", False)],
+        [_r("nls_runs", False)],
     ],
 )
 def test_clear_families_need_no_decision(results):

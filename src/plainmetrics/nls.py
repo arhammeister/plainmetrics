@@ -26,7 +26,7 @@ from ._result import Result
 M = Msg
 
 register_test(
-    "runs_test",
+    "nls_runs",
     "Runs test (does the curve miss a pattern?)",
     "Uji runs (apakah kurva melewatkan pola?)",
     "the residuals above and below the curve are mixed at random",
@@ -338,7 +338,7 @@ def _runs_test(signs: np.ndarray, runs: int, alpha: float) -> Result:
         nxt = M("No change needed for this issue.", "Tidak perlu perubahan untuk masalah ini.")
     return make_result(
         test="Runs test (does the curve miss a pattern?)",
-        key="runs_test",
+        key="nls_runs",
         checks=checks,
         verdict=verdict,
         meaning=meaning,
