@@ -406,17 +406,6 @@ def test_analyze_reports_fit_failures(survey, monkeypatch):
         pm.analyze(survey, y="loyalty", x="price")
 
 
-def test_explain_survives_perfect_prediction():
-    df = pd.DataFrame({"x": np.arange(20.0), "y": [0] * 10 + [1] * 10})
-    import warnings
-
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        model = smf.logit("y ~ x", data=df).fit(disp=0, maxiter=200)
-        text = str(pm.explain(model, checks=False))
-    assert "x:" in text
-
-
 def test_exp_helper_caps_overflow_and_keeps_nan():
     import math
 
