@@ -1,0 +1,211 @@
+respondent,age_group,gender,frequency,member,SQ1,SQ2,SQ3,SQ4,PRI1,PRI2,PRI3,PRI4,SAT1,SAT2,SAT3,SAT4,LOY1,LOY2,LOY3,LOY4
+1,Under 20,Female,1-3 times a month,Yes,5,5,4,5,5,5,5,5,4,5,4,4,4,5,5,5
+2,30-39,Female,Once a week or more,No,2,5,4,4,3,2,1,1,2,3,3,4,3,5,4,5
+3,Under 20,Male,Once a week or more,No,5,5,5,5,5,5,5,3,5,3,5,4,4,3,3,3
+4,30-39,Prefer not to say,Less than once a month,Yes,4,3,4,3,4,4,5,4,5,5,5,5,5,5,5,5
+5,30-39,Prefer not to say,Less than once a month,No,5,4,4,2,5,5,5,4,3,4,2,4,3,3,2,2
+6,30-39,Female,Once a week or more,No,1,2,1,1,4,4,4,4,2,2,4,3,4,3,4,3
+7,30-39,Female,Once a week or more,Yes,3,5,4,5,5,5,5,5,5,5,5,5,5,5,5,5
+8,40-49,Male,Once a week or more,Yes,5,4,5,5,3,5,3,5,5,5,5,5,5,5,5,5
+9,50 or older,Male,Once a week or more,No,5,4,5,4,4,5,5,3,5,5,5,4,5,4,3,1
+10,30-39,Prefer not to say,Less than once a month,Yes,2,3,3,2,4,4,5,3,3,3,5,4,5,4,4,4
+11,50 or older,Female,Once a week or more,No,5,3,5,5,5,5,4,4,3,4,5,5,1,3,3,2
+12,30-39,Male,1-3 times a month,Yes,4,4,3,2,4,4,4,3,5,4,5,4,4,5,4,4
+13,50 or older,Female,Less than once a month,Yes,3,2,2,1,2,2,2,2,2,4,5,3,3,5,4,4
+14,50 or older,Female,1-3 times a month,Yes,5,3,5,5,4,2,5,3,4,4,5,4,5,5,4,5
+15,40-49,Prefer not to say,1-3 times a month,No,4,5,4,5,4,4,4,4,3,3,3,2,1,2,1,2
+16,Under 20,Prefer not to say,1-3 times a month,Yes,3,2,2,2,4,5,5,5,5,5,4,4,5,5,5,4
+17,40-49,Male,1-3 times a month,No,1,3,1,1,3,4,2,5,2,2,3,2,2,3,4,2
+18,50 or older,Male,Less than once a month,No,2,1,4,1,5,5,5,5,5,5,5,5,3,4,3,3
+19,40-49,Prefer not to say,1-3 times a month,Yes,3,5,5,4,4,5,5,5,5,5,4,5,4,4,5,4
+20,40-49,Male,1-3 times a month,No,1,3,1,2,3,3,4,4,2,2,4,1,1,2,1,3
+21,40-49,Prefer not to say,1-3 times a month,Yes,5,5,5,5,5,2,1,2,3,3,2,3,4,4,3,3
+22,30-39,Prefer not to say,1-3 times a month,Yes,4,5,3,5,4,4,4,5,5,5,5,4,3,5,5,5
+23,Under 20,Male,1-3 times a month,No,5,4,2,2,3,4,4,4,2,3,3,4,3,3,1,1
+24,Under 20,Male,Less than once a month,Yes,5,3,4,3,4,5,2,4,2,3,3,3,2,2,4,4
+25,30-39,Male,Less than once a month,Yes,5,5,5,4,5,5,2,3,2,5,3,4,5,4,5,5
+26,30-39,Female,Once a week or more,Yes,2,4,2,3,4,3,5,3,4,5,5,5,5,5,5,5
+27,30-39,Male,Less than once a month,Yes,4,5,5,5,5,4,5,4,5,5,5,5,5,5,5,4
+28,50 or older,Female,Less than once a month,No,3,5,5,5,2,2,3,4,2,4,4,5,4,5,4,3
+29,40-49,Male,Once a week or more,Yes,5,4,5,4,3,4,4,2,2,5,4,4,4,4,4,5
+30,40-49,Prefer not to say,1-3 times a month,Yes,5,5,5,4,5,4,5,5,5,5,5,5,5,5,5,5
+31,Under 20,Female,Less than once a month,Yes,1,3,2,2,5,4,5,5,5,4,5,5,3,5,3,5
+32,20-29,Female,Once a week or more,Yes,2,2,2,2,5,5,5,5,5,5,5,5,5,5,5,5
+33,20-29,Prefer not to say,1-3 times a month,Yes,5,5,5,5,5,4,3,4,5,5,5,5,5,5,4,5
+34,Under 20,Female,1-3 times a month,Yes,4,5,4,4,4,4,3,4,3,5,5,5,4,4,4,2
+35,Under 20,Female,Once a week or more,Yes,4,4,5,4,1,3,1,1,4,2,3,4,5,4,5,4
+36,40-49,Prefer not to say,1-3 times a month,Yes,5,5,5,5,3,4,2,3,2,4,4,3,3,4,3,5
+37,40-49,Male,Once a week or more,No,4,2,1,4,1,2,4,4,3,3,2,2,1,3,1,1
+38,40-49,Prefer not to say,Once a week or more,Yes,5,5,5,4,4,4,5,5,5,3,4,2,3,3,4,3
+39,40-49,Prefer not to say,Once a week or more,No,1,2,2,3,5,5,4,5,4,4,3,3,3,2,3,2
+40,40-49,Prefer not to say,Less than once a month,Yes,4,5,4,4,5,5,5,5,3,4,5,4,4,5,3,4
+41,20-29,Male,Less than once a month,Yes,4,5,4,5,1,3,4,3,4,4,5,5,4,3,2,4
+42,40-49,Male,Once a week or more,No,5,5,5,5,3,4,3,4,1,1,1,2,2,2,2,1
+43,50 or older,Female,Less than once a month,Yes,5,5,5,5,4,3,3,4,5,5,3,5,5,5,5,5
+44,30-39,Prefer not to say,1-3 times a month,No,5,5,5,4,4,3,4,5,2,2,4,3,4,4,3,3
+45,Under 20,Male,1-3 times a month,Yes,5,3,5,5,3,3,3,3,5,5,5,5,3,5,4,5
+46,50 or older,Prefer not to say,Once a week or more,No,4,5,4,4,3,3,3,3,5,4,2,4,5,4,3,4
+47,Under 20,Male,Once a week or more,Yes,3,2,2,3,5,5,5,5,3,4,3,5,5,5,4,5
+48,40-49,Male,Once a week or more,Yes,4,5,5,5,5,4,5,4,3,3,5,4,5,4,5,4
+49,50 or older,Prefer not to say,1-3 times a month,Yes,5,5,5,4,3,3,3,3,5,5,5,4,5,4,5,5
+50,40-49,Male,Once a week or more,No,3,4,3,3,4,5,4,5,4,2,2,5,3,3,2,3
+51,Under 20,Female,1-3 times a month,No,4,5,2,3,4,5,5,4,2,2,1,3,2,2,3,1
+52,50 or older,Female,Once a week or more,No,5,5,5,3,3,1,2,3,4,5,4,4,4,4,2,2
+53,Under 20,Prefer not to say,Once a week or more,Yes,4,3,4,3,5,5,4,5,2,3,3,3,4,3,4,3
+54,30-39,Male,Once a week or more,Yes,4,4,4,4,4,4,5,4,4,4,4,5,4,4,5,4
+55,50 or older,Prefer not to say,1-3 times a month,No,4,5,5,5,4,5,4,4,5,5,4,5,2,1,1,1
+56,50 or older,Prefer not to say,Once a week or more,Yes,1,2,3,3,4,3,3,5,5,5,5,5,3,4,4,3
+57,30-39,Prefer not to say,Less than once a month,No,5,5,4,5,5,5,4,5,4,3,2,1,3,3,3,2
+58,20-29,Prefer not to say,Less than once a month,Yes,5,5,5,5,1,4,4,3,4,5,3,4,5,5,5,4
+59,20-29,Male,1-3 times a month,No,4,4,5,5,4,4,3,5,5,4,5,5,3,4,2,5
+60,20-29,Male,Once a week or more,Yes,3,5,5,5,5,5,4,5,5,5,5,4,5,5,4,5
+61,20-29,Prefer not to say,1-3 times a month,Yes,5,5,5,4,5,5,5,5,5,5,5,5,5,5,5,5
+62,50 or older,Female,Once a week or more,No,3,3,4,3,5,5,5,5,4,4,3,4,3,3,4,3
+63,30-39,Prefer not to say,1-3 times a month,No,2,3,3,5,5,4,5,5,5,5,5,4,2,3,2,5
+64,20-29,Female,Once a week or more,No,4,3,3,3,5,5,5,5,3,5,3,3,1,2,1,1
+65,50 or older,Male,Once a week or more,No,5,4,5,5,3,2,4,2,3,3,3,3,4,3,3,3
+66,20-29,Female,1-3 times a month,Yes,5,5,4,4,3,4,5,4,4,4,5,5,4,4,5,5
+67,Under 20,Prefer not to say,Once a week or more,Yes,5,4,4,5,4,4,4,3,4,5,5,5,5,5,5,5
+68,20-29,Prefer not to say,Once a week or more,Yes,3,2,3,4,3,5,4,4,4,1,2,1,4,3,3,3
+69,50 or older,Female,Once a week or more,No,5,4,5,5,3,3,2,2,2,2,1,3,2,5,4,4
+70,30-39,Prefer not to say,1-3 times a month,Yes,4,3,4,5,5,4,5,5,5,5,3,3,5,4,5,4
+71,50 or older,Prefer not to say,Once a week or more,Yes,3,2,3,4,5,4,5,1,5,5,5,5,5,5,5,5
+72,40-49,Female,Once a week or more,No,2,4,2,5,4,3,4,4,3,5,2,5,2,3,2,5
+73,20-29,Male,Less than once a month,No,2,4,2,1,3,4,5,5,4,3,5,4,5,4,4,5
+74,50 or older,Female,1-3 times a month,Yes,5,5,4,5,5,4,4,3,5,3,3,2,4,5,4,4
+75,20-29,Female,Less than once a month,Yes,5,5,5,5,5,5,5,5,4,3,3,5,4,4,4,5
+76,20-29,Male,Once a week or more,No,5,4,5,2,4,3,4,5,3,5,3,5,4,2,3,4
+77,40-49,Prefer not to say,Less than once a month,No,5,5,5,4,5,5,5,4,5,4,5,4,5,5,4,4
+78,50 or older,Female,1-3 times a month,No,3,2,2,5,5,4,3,5,5,5,5,4,5,5,5,2
+79,Under 20,Female,1-3 times a month,Yes,5,5,5,4,5,5,5,5,5,5,5,4,5,5,5,5
+80,Under 20,Prefer not to say,Less than once a month,Yes,5,5,5,3,5,5,5,5,5,5,5,4,3,5,3,4
+81,40-49,Male,1-3 times a month,Yes,4,3,4,4,5,4,5,4,3,3,3,5,4,4,4,2
+82,30-39,Female,Less than once a month,No,3,3,4,5,5,4,5,2,5,5,4,4,3,4,2,4
+83,40-49,Prefer not to say,Once a week or more,Yes,4,3,4,3,3,1,3,2,3,3,3,1,4,5,3,4
+84,Under 20,Female,Once a week or more,No,4,4,4,4,3,5,5,4,5,5,5,5,2,2,3,4
+85,40-49,Female,Once a week or more,No,5,3,5,3,2,2,3,1,2,2,5,3,3,3,5,4
+86,20-29,Prefer not to say,Once a week or more,No,5,5,5,5,2,2,4,4,2,2,4,1,2,4,3,4
+87,30-39,Prefer not to say,Less than once a month,No,5,4,5,5,3,5,3,3,4,4,4,5,1,4,1,3
+88,Under 20,Female,Once a week or more,Yes,5,5,5,5,3,3,4,3,3,4,2,3,4,4,5,4
+89,30-39,Female,Less than once a month,No,3,2,3,1,5,5,5,5,4,2,3,5,4,3,3,3
+90,50 or older,Male,Once a week or more,Yes,5,4,5,5,4,4,5,5,5,5,5,5,5,5,5,5
+91,30-39,Female,1-3 times a month,Yes,4,5,3,5,4,4,4,5,5,5,4,4,3,1,1,3
+92,Under 20,Female,1-3 times a month,No,5,5,5,5,1,2,3,2,5,5,4,5,3,5,4,4
+93,40-49,Female,Less than once a month,Yes,5,5,5,5,4,4,3,4,5,5,4,5,5,5,5,4
+94,Under 20,Female,1-3 times a month,Yes,2,4,4,5,3,4,4,4,4,5,5,5,4,5,5,5
+95,20-29,Female,1-3 times a month,No,1,1,1,2,2,1,3,3,2,1,2,1,3,1,1,3
+96,40-49,Male,1-3 times a month,No,2,3,3,2,5,5,5,5,4,4,5,2,4,4,4,5
+97,40-49,Male,Once a week or more,Yes,4,1,3,3,4,3,3,4,3,3,2,4,4,4,4,3
+98,50 or older,Prefer not to say,Less than once a month,Yes,5,5,5,4,4,3,5,5,3,2,2,2,5,3,5,3
+99,Under 20,Prefer not to say,Less than once a month,Yes,2,2,4,3,4,4,5,3,3,2,4,4,5,5,5,5
+100,50 or older,Male,1-3 times a month,Yes,3,1,3,3,5,4,5,5,4,2,5,4,4,3,1,2
+101,50 or older,Male,Once a week or more,No,4,3,4,3,5,4,4,5,5,4,3,3,3,4,3,2
+102,40-49,Female,Less than once a month,Yes,3,3,2,2,5,5,5,5,5,5,4,5,3,4,5,5
+103,30-39,Male,Once a week or more,No,4,3,2,5,5,5,5,5,5,4,5,5,3,3,4,4
+104,50 or older,Male,1-3 times a month,Yes,5,5,5,4,5,4,5,5,5,5,4,3,3,4,5,5
+105,50 or older,Female,Once a week or more,No,5,5,5,5,4,2,5,3,4,5,4,5,4,5,4,5
+106,Under 20,Prefer not to say,Once a week or more,Yes,4,5,4,4,5,5,5,5,5,5,5,5,5,5,5,5
+107,50 or older,Prefer not to say,Once a week or more,No,3,2,3,2,5,5,4,5,3,4,2,4,2,2,2,3
+108,20-29,Prefer not to say,1-3 times a month,No,4,2,3,5,3,3,2,4,5,5,5,4,4,3,3,5
+109,30-39,Prefer not to say,Less than once a month,Yes,3,1,2,1,5,5,5,5,3,4,3,5,5,5,5,5
+110,30-39,Male,Once a week or more,No,3,2,4,2,4,4,2,5,5,2,5,2,4,2,4,4
+111,Under 20,Prefer not to say,1-3 times a month,Yes,5,3,4,4,5,5,4,4,3,5,4,3,5,5,5,4
+112,40-49,Prefer not to say,Once a week or more,No,4,3,3,4,3,3,2,3,4,5,2,3,3,5,2,4
+113,50 or older,Female,1-3 times a month,Yes,2,1,1,1,5,5,5,5,5,3,5,3,4,3,4,4
+114,40-49,Female,1-3 times a month,No,4,5,5,5,2,1,2,1,2,3,4,1,2,2,5,3
+115,Under 20,Female,1-3 times a month,Yes,3,4,5,4,5,5,2,4,2,3,3,4,5,5,5,5
+116,20-29,Prefer not to say,1-3 times a month,No,2,3,2,2,4,4,5,4,5,3,4,4,5,4,3,4
+117,50 or older,Male,1-3 times a month,Yes,5,5,5,4,2,3,4,4,3,3,4,3,5,5,5,5
+118,40-49,Prefer not to say,Once a week or more,Yes,4,4,5,4,4,2,3,3,4,5,5,5,3,3,4,2
+119,50 or older,Prefer not to say,Less than once a month,No,4,5,4,3,4,1,2,5,5,3,4,5,3,3,2,3
+120,50 or older,Male,1-3 times a month,No,5,4,5,4,4,4,5,5,3,3,3,3,3,2,4,4
+121,30-39,Female,1-3 times a month,Yes,4,5,5,5,5,5,4,3,2,1,4,1,4,4,5,4
+122,30-39,Prefer not to say,1-3 times a month,No,5,5,4,5,5,5,4,5,5,5,5,5,5,4,4,3
+123,30-39,Male,Once a week or more,No,4,5,5,5,4,3,3,2,3,5,3,3,2,4,4,3
+124,20-29,Male,Once a week or more,Yes,5,4,4,5,2,3,2,4,4,4,4,5,4,4,5,5
+125,50 or older,Male,Once a week or more,Yes,2,1,1,1,5,5,5,4,5,5,5,5,5,5,5,5
+126,40-49,Prefer not to say,1-3 times a month,Yes,4,4,4,4,2,4,3,2,4,4,4,3,5,5,5,4
+127,40-49,Female,1-3 times a month,Yes,5,5,5,4,4,5,3,4,4,4,4,3,4,3,5,5
+128,20-29,Female,Less than once a month,Yes,3,2,3,2,3,5,2,2,2,4,4,4,4,5,3,4
+129,50 or older,Prefer not to say,Once a week or more,No,5,5,5,5,4,4,5,5,5,5,5,4,2,3,2,4
+130,40-49,Male,1-3 times a month,Yes,2,4,2,2,5,5,5,5,3,2,2,3,5,4,4,3
+131,Under 20,Prefer not to say,1-3 times a month,No,2,4,4,4,3,1,3,3,4,3,2,2,4,3,2,2
+132,20-29,Female,Once a week or more,Yes,4,4,2,5,3,4,3,5,4,4,4,5,5,5,5,5
+133,40-49,Male,Once a week or more,Yes,5,5,5,5,3,3,2,4,5,5,3,5,5,4,4,4
+134,40-49,Prefer not to say,Once a week or more,Yes,5,3,3,4,2,2,4,3,4,4,4,5,2,4,4,4
+135,50 or older,Prefer not to say,Once a week or more,No,4,2,2,2,1,3,1,1,4,3,3,4,4,5,5,5
+136,20-29,Male,Once a week or more,Yes,3,3,4,5,3,3,1,2,3,4,3,4,3,4,5,4
+137,20-29,Male,Less than once a month,No,4,4,3,5,3,4,5,3,3,3,3,2,5,5,5,4
+138,30-39,Female,Less than once a month,No,5,3,4,5,5,4,5,5,1,1,2,2,1,1,1,2
+139,50 or older,Male,Less than once a month,No,5,3,4,5,3,3,2,3,4,5,4,4,4,3,2,4
+140,40-49,Prefer not to say,1-3 times a month,No,5,4,5,4,5,5,5,5,5,5,5,4,4,4,5,4
+141,Under 20,Male,1-3 times a month,Yes,4,5,5,5,5,5,4,5,5,4,5,5,5,5,5,5
+142,40-49,Prefer not to say,1-3 times a month,No,5,5,5,5,4,4,4,2,4,5,3,5,4,4,4,4
+143,40-49,Prefer not to say,Once a week or more,Yes,4,5,5,3,5,5,5,5,5,5,5,4,4,4,5,5
+144,50 or older,Prefer not to say,Less than once a month,No,5,5,5,4,2,1,3,2,5,5,5,5,5,5,5,5
+145,50 or older,Prefer not to say,Once a week or more,No,3,5,4,5,5,4,4,4,4,3,3,4,3,2,3,1
+146,40-49,Prefer not to say,Less than once a month,No,4,5,4,5,2,1,2,1,4,5,5,5,3,2,4,2
+147,20-29,Female,1-3 times a month,Yes,2,2,1,2,4,5,5,4,5,3,5,4,4,4,5,5
+148,Under 20,Male,Once a week or more,Yes,4,5,5,5,5,5,5,5,5,5,5,5,4,4,4,3
+149,40-49,Prefer not to say,Less than once a month,Yes,5,4,5,5,4,2,5,5,5,4,5,4,5,5,5,5
+150,Under 20,Prefer not to say,Less than once a month,No,3,3,5,5,1,2,3,3,5,4,5,5,5,2,3,2
+151,40-49,Female,Less than once a month,Yes,5,5,5,5,5,4,5,5,5,4,5,4,5,4,4,5
+152,30-39,Prefer not to say,Once a week or more,No,5,5,5,5,5,5,5,4,5,5,5,5,4,2,4,3
+153,40-49,Prefer not to say,Less than once a month,No,2,3,2,4,3,4,2,4,2,4,3,3,4,4,3,4
+154,Under 20,Male,1-3 times a month,No,5,4,5,5,2,2,2,5,4,4,5,5,2,4,4,4
+155,Under 20,Female,1-3 times a month,No,3,4,5,4,5,4,2,3,1,4,3,3,4,2,2,3
+156,50 or older,Prefer not to say,Once a week or more,No,5,4,4,5,5,5,4,5,3,4,3,3,4,5,4,5
+157,20-29,Male,1-3 times a month,Yes,4,3,4,4,4,5,2,5,4,2,5,5,3,5,5,5
+158,50 or older,Male,1-3 times a month,No,2,5,3,5,4,4,2,2,4,5,4,5,4,2,4,3
+159,Under 20,Female,Once a week or more,Yes,5,4,5,4,5,4,5,5,3,3,5,4,4,2,4,4
+160,20-29,Female,Less than once a month,Yes,1,2,1,1,4,4,3,2,5,5,4,5,5,3,5,2
+161,Under 20,Female,Once a week or more,Yes,3,3,4,1,2,3,3,3,2,4,1,3,3,3,3,4
+162,40-49,Female,1-3 times a month,No,2,3,3,4,4,3,4,5,4,4,4,5,5,5,5,5
+163,Under 20,Male,1-3 times a month,No,5,5,5,5,4,3,3,3,4,3,5,5,3,3,4,2
+164,30-39,Female,Once a week or more,Yes,2,4,3,2,1,3,3,3,3,2,3,1,4,3,4,3
+165,50 or older,Female,Less than once a month,No,5,5,5,5,4,5,4,4,3,4,1,1,3,2,1,2
+166,20-29,Female,1-3 times a month,No,4,4,4,4,3,4,3,3,1,3,3,1,2,3,3,3
+167,30-39,Female,Once a week or more,No,3,1,2,3,2,4,4,4,2,3,2,3,1,1,1,2
+168,50 or older,Female,Once a week or more,Yes,5,5,4,4,5,5,5,5,5,5,5,5,5,5,5,5
+169,40-49,Male,Less than once a month,Yes,5,4,2,4,5,3,3,4,4,2,5,3,4,5,3,4
+170,50 or older,Prefer not to say,Once a week or more,No,1,2,2,4,3,4,4,2,3,1,4,2,2,2,3,5
+171,Under 20,Female,Less than once a month,No,4,3,3,5,5,5,5,5,4,3,5,5,4,3,4,3
+172,30-39,Prefer not to say,Less than once a month,Yes,4,2,3,2,2,2,3,2,2,2,5,1,5,5,5,5
+173,40-49,Male,1-3 times a month,No,2,3,3,3,5,4,5,5,3,4,4,4,5,3,3,4
+174,Under 20,Male,Less than once a month,Yes,5,5,5,5,4,3,4,4,3,5,5,5,5,5,5,5
+175,40-49,Prefer not to say,Less than once a month,Yes,4,5,5,5,5,5,4,5,5,5,5,4,4,5,5,4
+176,Under 20,Female,Once a week or more,No,3,2,2,4,3,4,3,2,2,2,4,2,4,3,2,3
+177,Under 20,Male,Once a week or more,No,4,5,4,4,2,2,2,3,3,3,4,3,3,3,3,3
+178,Under 20,Prefer not to say,1-3 times a month,Yes,5,5,5,5,5,5,5,5,3,5,3,4,5,5,5,5
+179,50 or older,Female,Less than once a month,Yes,5,5,5,5,4,2,5,4,3,4,4,2,5,5,5,5
+180,Under 20,Prefer not to say,Less than once a month,Yes,2,3,1,2,2,3,3,1,5,2,2,4,3,4,5,5
+181,40-49,Prefer not to say,Once a week or more,No,4,4,2,4,5,5,5,5,3,5,4,5,5,4,4,4
+182,Under 20,Female,Less than once a month,No,3,3,4,4,4,4,5,3,5,5,5,5,4,3,4,5
+183,Under 20,Prefer not to say,1-3 times a month,No,5,5,5,5,5,5,5,4,2,3,2,1,1,2,2,1
+184,30-39,Prefer not to say,Once a week or more,Yes,3,3,4,5,4,4,5,4,3,2,2,3,4,3,5,5
+185,50 or older,Male,Less than once a month,No,4,4,4,5,5,5,4,5,3,5,3,4,5,5,3,5
+186,50 or older,Female,Once a week or more,Yes,2,2,3,1,3,2,2,4,3,3,3,4,4,2,3,3
+187,20-29,Male,Once a week or more,Yes,5,5,4,5,4,2,2,3,4,5,5,4,4,1,2,3
+188,50 or older,Prefer not to say,Once a week or more,Yes,5,5,4,4,5,4,5,5,5,4,5,4,4,4,5,3
+189,Under 20,Male,Less than once a month,Yes,2,4,3,4,3,4,3,4,5,5,5,5,5,5,5,5
+190,20-29,Female,Less than once a month,Yes,4,3,4,4,4,4,2,5,5,5,4,5,5,5,3,4
+191,20-29,Prefer not to say,Less than once a month,Yes,3,5,5,4,4,3,5,4,5,5,5,4,4,5,4,5
+192,30-39,Female,Less than once a month,Yes,4,5,3,3,2,2,3,2,1,2,3,4,5,5,4,3
+193,20-29,Female,Less than once a month,Yes,5,5,5,5,3,4,5,3,5,5,4,4,5,5,5,5
+194,Under 20,Male,Once a week or more,No,4,2,3,4,4,2,2,1,4,3,3,4,2,3,4,4
+195,50 or older,Female,1-3 times a month,No,1,1,1,1,3,4,4,3,2,1,2,3,3,2,2,2
+196,40-49,Male,1-3 times a month,Yes,5,2,4,4,4,1,3,4,5,5,3,4,4,4,5,5
+197,50 or older,Prefer not to say,Once a week or more,Yes,3,3,2,1,3,4,5,4,2,3,2,3,4,4,5,4
+198,40-49,Female,Once a week or more,Yes,5,5,5,5,2,4,3,4,4,4,4,5,3,4,4,3
+199,40-49,Male,Less than once a month,No,4,3,4,5,3,5,3,4,3,5,4,4,5,4,3,5
+200,20-29,Female,Less than once a month,No,2,1,2,2,1,2,2,2,2,3,3,2,3,2,4,2
+201,30-39,Male,1-3 times a month,No,3,3,3,2,4,3,3,1,5,5,3,5,3,4,5,5
+202,50 or older,Male,Once a week or more,No,5,4,4,4,5,5,5,4,5,2,2,3,4,4,4,4
+203,30-39,Prefer not to say,Once a week or more,Yes,5,5,5,5,5,3,3,5,5,5,5,5,5,4,5,4
+204,40-49,Prefer not to say,1-3 times a month,Yes,5,5,5,5,4,5,4,4,5,5,4,5,2,4,4,3
+205,20-29,Female,1-3 times a month,No,3,2,4,2,5,5,3,4,1,1,1,2,1,1,3,2
+206,50 or older,Prefer not to say,1-3 times a month,Yes,2,4,3,4,3,4,5,4,5,4,3,4,5,4,5,4
+207,30-39,Female,Less than once a month,No,4,2,3,4,3,2,3,3,3,5,5,5,3,2,3,4
+208,40-49,Prefer not to say,1-3 times a month,No,3,5,4,2,5,5,5,5,4,3,3,3,4,5,4,5
+209,20-29,Prefer not to say,Less than once a month,No,5,5,5,5,2,1,1,3,2,2,2,2,5,4,4,2
+210,30-39,Prefer not to say,Less than once a month,Yes,5,5,5,5,5,4,3,4,5,3,5,5,5,5,5,5

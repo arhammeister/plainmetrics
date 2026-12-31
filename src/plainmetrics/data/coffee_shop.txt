@@ -1,0 +1,17 @@
+Kopi Senja customer survey (SYNTHETIC: simulated answers, not real people), 210 customers, for the storytelling guide.
+Source: made by plainmetrics with docs/guide/make_coffee_shop.py (pm.questionnaire(...).practice_data, fixed seed).
+Kopi Senja is a made-up local coffee shop. Use these answers only to practise; never report them as real findings.
+Licence/notes: MIT, like plainmetrics. No missing values.
+Columns:
+  respondent   Respondent number
+  age_group    Under 20, 20-29, 30-39, 40-49, 50 or older
+  gender       Female, Male, Prefer not to say
+  frequency    How often they buy: Less than once a month, 1-3 times a month, Once a week or more
+  member       Has the loyalty card: Yes or No
+  SQ1-SQ4      Service quality statements (1 = strongly disagree to 5 = strongly agree)
+  PRI1-PRI4    Price fairness statements (1-5)
+  SAT1-SAT4    Satisfaction statements (1-5)
+  LOY1-LOY4    Loyalty statements (1-5)
+Model used to simulate the answers: service quality and price fairness -> satisfaction -> loyalty.
+The statements are in pm.questionnaire("pls_sem", ["service quality", "price fairness", "satisfaction",
+"loyalty"], target="this coffee shop").
