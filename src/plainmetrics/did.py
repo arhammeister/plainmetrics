@@ -151,7 +151,10 @@ def _pretrend_result(f: float, p: float, q: int, alpha: float, what: tuple[str, 
             "Laporkan pemeriksaan ini bersama efeknya. Grafik event study membuatnya mudah dilihat.",
         )
     return bi_result(
-        test=("Parallel trends before treatment (" + what[0] + ")", "Tren sejajar sebelum perlakuan (" + what[1] + ")"),
+        test=(
+            "Parallel trends before treatment (" + what[0] + ")",
+            "Tren sejajar sebelum perlakuan (" + what[1] + ")",
+        ),
         key=key,
         checks=(
             "Whether treated and untreated units moved in parallel before the treatment started, as "
@@ -269,8 +272,10 @@ def did(
 
     Notes
     -----
-    The estimate equals the coefficient of ``treated:post`` in R's
-    ``feols(y ~ treated:post | unit + time, cluster = ~unit)``.
+    The estimate is the coefficient of ``treated:post`` in the model of R's
+    ``feols(y ~ treated:post | unit + time, cluster = ~unit)``; estimates and
+    clustered standard errors are checked against R (``lm`` with dummies and
+    ``sandwich::vcovCL`` with fixest's small-sample correction).
     """
     alpha = check_alpha(alpha)
     covariates = list(covariates or [])
@@ -302,14 +307,21 @@ def did(
         design_id = "two-way fixed effects (unit dan periode)"
     else:
         x = pd.concat(
-            [pd.Series(1.0, index=sub.index, name="const"), tr.rename(treated), po.rename(post), d, xcov], axis=1
+            [pd.Series(1.0, index=sub.index, name="const"), tr.rename(treated), po.rename(post), d, xcov],
+            axis=1,
         )
         design = "2x2 regression (treated, post and their product)"
         design_id = "regresi 2x2 (treated, post dan hasil kalinya)"
     fit = fit_ols(y.to_numpy(float), x, fe=fe, cluster=clus, nested_k=nested)
     est = fit.row("treated:post", alpha)
     means = (
-        pd.DataFrame({"y": y, "group": tr.map({1.0: "treated", 0.0: "control"}), "period": po.map({1.0: "after", 0.0: "before"})})
+        pd.DataFrame(
+            {
+                "y": y,
+                "group": tr.map({1.0: "treated", 0.0: "control"}),
+                "period": po.map({1.0: "after", 0.0: "before"}),
+            }
+        )
         .groupby(["group", "period"])["y"]
         .mean()
         .unstack()
@@ -327,7 +339,9 @@ def did(
     way = "raised" if att >= 0 else "lowered"
     way_id = "menaikkan" if att >= 0 else "menurunkan"
     pct_en = f", about {abs(pct):.0f}% of the treated group's level before" if pct is not None else ""
-    pct_id = f", sekitar {abs(pct):.0f}% dari tingkat kelompok perlakuan sebelumnya" if pct is not None else ""
+    pct_id = (
+        f", sekitar {abs(pct):.0f}% dari tingkat kelompok perlakuan sebelumnya" if pct is not None else ""
+    )
     sentence = (
         f"Effect of the treatment on the treated: {format_number(att)} ({level}% CI {format_number(est['low'])} "
         f"to {format_number(est['high'])}). The treatment {way} {outcome} by {format_number(abs(att))}{pct_en}; "
@@ -338,8 +352,17 @@ def did(
     )
     coefs = [
         coef(
-            "treated:post", att, est["low"], est["high"], est["p_value"], alpha, sentence, att, "effect on the treated",
-            se=est["se"], percent_of_baseline=pct,
+            "treated:post",
+            att,
+            est["low"],
+            est["high"],
+            est["p_value"],
+            alpha,
+            sentence,
+            att,
+            "effect on the treated",
+            se=est["se"],
+            percent_of_baseline=pct,
         )
     ]
     fit_en = [
@@ -378,10 +401,18 @@ def did(
         if pre is not None:
             results.append(pre)
         else:
-            notes.append("The parallel-trends check needs at least two periods before treatment, so it was skipped.")
-            notes_id.append("Pemeriksaan tren sejajar butuh paling sedikit dua periode sebelum perlakuan, jadi dilewati.")
+            notes.append(
+                "The parallel-trends check needs at least two periods before treatment, so it was skipped."
+            )
+            notes_id.append(
+                "Pemeriksaan tren sejajar butuh paling sedikit dua periode sebelum perlakuan, jadi dilewati."
+            )
         starts = sorted(
-            {float(v) for v in sub.loc[(tr == 1) & (po == 1)].groupby(unit)[time].min().to_numpy() if _isnum(v)}
+            {
+                float(v)
+                for v in sub.loc[(tr == 1) & (po == 1)].groupby(unit)[time].min().to_numpy()
+                if _isnum(v)
+            }
         )
         if starts:
             results.append(_staggered_result(starts))
@@ -499,14 +530,16 @@ def event_study(
 
     Notes
     -----
-    A two-way fixed effects regression with relative-period dummies. It
-    matches R's ``feols(y ~ i(rel, ref = -1) | unit + time, cluster = ~unit)``.
+    A two-way fixed effects regression with relative-period dummies, the
+    model of R's ``feols(y ~ i(rel, ref = -1) | unit + time, cluster = ~unit)``.
+    Estimates and clustered standard errors are checked against R (``lm`` with
+    unit and period dummies and ``sandwich::vcovCL`` with fixest's correction).
     With staggered timing and effects that differ by start date, use the
     Sun and Abraham (2021) or Callaway and Sant'Anna (2021) estimators.
     """
     alpha = check_alpha(alpha)
     lo, hi = int(window[0]), int(window[1])
-    if not lo < reference < hi + 1 or lo >= 0 or hi < 0:
+    if not lo <= reference <= hi or lo >= 0 or hi < 0:
         raise ValueError(
             "event_study(): window must run from a negative period to a period of 0 or more, with the reference "
             f"period inside it; got window={window}, reference={reference}."
@@ -531,26 +564,52 @@ def event_study(
     cols = {}
     for k in periods:
         cols[f"rel{k}"] = ((rel == k) & start.notna()).astype(float)
-    x = pd.concat([pd.Series(1.0, index=sub.index, name="const"), pd.DataFrame(cols, index=sub.index)], axis=1)
+    x = pd.concat(
+        [pd.Series(1.0, index=sub.index, name="const"), pd.DataFrame(cols, index=sub.index)], axis=1
+    )
     x = pd.concat([x, _covariates(sub, covariates, "event_study")], axis=1)
     clus = sub[cluster or unit].to_numpy()
     nested = sub[unit].nunique() - 1 if _nested(sub[unit].to_numpy(), clus) else 0
     y = pd.to_numeric(sub[outcome], errors="coerce")
     if y.isna().any():
         raise ValueError(f"event_study(): '{outcome}' must be numbers.")
-    fit = fit_ols(y.to_numpy(float), x, fe=[sub[unit].to_numpy(), tt.to_numpy()], cluster=clus, nested_k=nested)
+    fit = fit_ols(
+        y.to_numpy(float), x, fe=[sub[unit].to_numpy(), tt.to_numpy()], cluster=clus, nested_k=nested
+    )
     rows = []
     for k in range(lo, hi + 1):
         if k == reference:
-            rows.append({"period": k, "estimate": 0.0, "se": 0.0, "low": 0.0, "high": 0.0, "p_value": np.nan, "n": 0})
+            rows.append(
+                {"period": k, "estimate": 0.0, "se": 0.0, "low": 0.0, "high": 0.0, "p_value": np.nan, "n": 0}
+            )
             continue
         name = f"rel{k}"
         n_k = int(x[name].sum())
         if n_k == 0 or not np.isfinite(fit.params[fit.names.index(name)]):
-            rows.append({"period": k, "estimate": np.nan, "se": np.nan, "low": np.nan, "high": np.nan, "p_value": np.nan, "n": n_k})
+            rows.append(
+                {
+                    "period": k,
+                    "estimate": np.nan,
+                    "se": np.nan,
+                    "low": np.nan,
+                    "high": np.nan,
+                    "p_value": np.nan,
+                    "n": n_k,
+                }
+            )
             continue
         r = fit.row(name, alpha)
-        rows.append({"period": k, "estimate": r["estimate"], "se": r["se"], "low": r["low"], "high": r["high"], "p_value": r["p_value"], "n": n_k})
+        rows.append(
+            {
+                "period": k,
+                "estimate": r["estimate"],
+                "se": r["se"],
+                "low": r["low"],
+                "high": r["high"],
+                "p_value": r["p_value"],
+                "n": n_k,
+            }
+        )
     table = pd.DataFrame(rows)
     good = table.dropna(subset=["estimate"])
     pre_names = [f"rel{k}" for k in good.period if k < 0 and k != reference]
@@ -559,10 +618,16 @@ def event_study(
     notes, notes_id = [], []
     if pre_names:
         f, p, q = fit.wald(pre_names)
-        results.append(_pretrend_result(f, p, q, alpha, ("joint test of leads", "uji gabungan periode sebelum")))
+        results.append(
+            _pretrend_result(f, p, q, alpha, ("joint test of leads", "uji gabungan periode sebelum"))
+        )
     else:
-        notes.append("No periods before treatment besides the reference, so parallel pre-trends could not be tested.")
-        notes_id.append("Tidak ada periode sebelum perlakuan selain acuan, jadi tren sejajar tidak bisa diuji.")
+        notes.append(
+            "No periods before treatment besides the reference, so parallel pre-trends could not be tested."
+        )
+        notes_id.append(
+            "Tidak ada periode sebelum perlakuan selain acuan, jadi tren sejajar tidak bisa diuji."
+        )
     starts = sorted({float(v) for v in start.dropna().unique()})
     results.append(_staggered_result(starts))
     results.append(_few_clusters(fit.n_clusters))

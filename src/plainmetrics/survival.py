@@ -29,7 +29,7 @@ from scipy import optimize, stats
 
 from ._compat import check_alpha
 from ._estimate import EstimateReport, bi_result, ci_level, coef, need_columns, need_frame
-from ._result import Report, Result, format_number, format_p, p_phrase
+from ._result import Report, Result, format_number, p_phrase
 
 # ---------------------------------------------------------------------------------------------------
 # Input
@@ -317,7 +317,9 @@ def kaplan_meier(
     frame = pd.DataFrame({"t": t, "e": e, "g": g}).dropna()
     dropped = len(data) - len(frame)
     z = stats.norm.ppf(1 - alpha / 2)
-    tabs, meds, ats = [], [], []
+    tabs: list[pd.DataFrame] = []
+    meds: list[dict[str, Any]] = []
+    ats: list[dict[str, Any]] = []
     for name, sub in frame.groupby("g", sort=True):
         tab = _km_table(sub.t.to_numpy(float), sub.e.to_numpy(float), z, conf_type)
         tab.insert(0, "group", str(name))
@@ -333,15 +335,17 @@ def kaplan_meier(
                 "high": m["high"],
             }
         )
-        for a in at or []:
-            row = tab[tab.time <= a]
+        for when in at or []:
+            row = tab[tab.time <= when]
             s, lo, hi = (1.0, 1.0, 1.0) if row.empty else tuple(row[["survival", "low", "high"]].iloc[-1])
-            ats.append({"group": str(name), "time": a, "survival": s, "low": lo, "high": hi})
+            ats.append({"group": str(name), "time": when, "survival": s, "low": lo, "high": hi})
     life = pd.concat(tabs, ignore_index=True)
     medians = pd.DataFrame(meds)
     level = ci_level(alpha)
     unit = time
-    fit_en, fit_id, coefs = [], [], []
+    fit_en: list[str] = []
+    fit_id: list[str] = []
+    coefs: list = []
     for row in meds:
         who = "" if group is None else f"In group {row['group']}, "
         who_id = "" if group is None else f"Pada kelompok {row['group']}, "
@@ -427,7 +431,7 @@ def _censoring_check(e: np.ndarray, t: np.ndarray) -> Result:
     # Censoring that piles up early is a warning sign; report the share censored before the median time.
     heavy = share > 0.7
     few = events < 10
-    problem: bool | None = True if (few or heavy) else False
+    problem: bool | None = bool(few or heavy)
     if few:
         verdict = (
             f"Only {events} events were seen among {n} cases, which is too few for steady estimates.",
@@ -488,7 +492,12 @@ def _censoring_check(e: np.ndarray, t: np.ndarray) -> Result:
         meaning=meaning,
         next_step=nxt,
         outcome="few" if few else ("heavy" if heavy else "ok"),
-        details={"events": events, "nobs": n, "censored_share": share, "max_time": float(np.max(t)) if n else None},
+        details={
+            "events": events,
+            "nobs": n,
+            "censored_share": share,
+            "max_time": float(np.max(t)) if n else None,
+        },
     )
 
 
@@ -1115,8 +1124,14 @@ def _fit_aft(logt, x, ev, dist, names):
         return _aft_grad(th, logt, x, ev, dist)
 
     opt = optimize.minimize(fun, start, jac=jac, method="BFGS", options={"gtol": 1e-10, "maxiter": 10000})
-    opt = optimize.minimize(fun, opt.x, jac=jac, method="Newton-CG",
-                            hess=lambda th: _num_hess(jac, th), options={"xtol": 1e-12, "maxiter": 200})
+    opt = optimize.minimize(
+        fun,
+        opt.x,
+        jac=jac,
+        method="Newton-CG",
+        hess=lambda th: _num_hess(jac, th),
+        options={"xtol": 1e-12, "maxiter": 200},
+    )
     theta = opt.x
     hess = _num_hess(jac, theta)
     cov = np.linalg.inv(hess)
@@ -1188,7 +1203,9 @@ def fit_survival_regression(formula: str, data, time: str, event: str, dist: str
     logt = np.log(df["_pm_time"].to_numpy(float))
     ev = df["_pm_event"].to_numpy(float)
     if ev.sum() == 0:
-        raise ValueError("survival_regression(): there are no events (every case is censored), so nothing to fit.")
+        raise ValueError(
+            "survival_regression(): there are no events (every case is censored), so nothing to fit."
+        )
     params, bse, pv, cov, llf, scale = _fit_aft(logt, x.to_numpy(float), ev, dist, list(x.columns))
     return SurvivalFit(
         params=params,
@@ -1387,7 +1404,10 @@ def _distribution_checks(fit: SurvivalFit, alpha: float) -> list[Result]:
         flat = p >= alpha
         out.append(
             bi_result(
-                test=("Is the risk steady? (Weibull vs exponential)", "Apakah risikonya tetap? (Weibull vs eksponensial)"),
+                test=(
+                    "Is the risk steady? (Weibull vs exponential)",
+                    "Apakah risikonya tetap? (Weibull vs eksponensial)",
+                ),
                 key="weibull_shape",
                 checks=(
                     "Whether the risk changes over time, by testing the Weibull shape against a steady risk "

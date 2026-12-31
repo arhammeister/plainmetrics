@@ -105,7 +105,9 @@ def morans_i(
         raise ValueError("alternative must be 'greater', 'less' or 'two-sided'.")
     v = np.asarray(x, dtype=float).ravel()
     if not np.all(np.isfinite(v)):
-        raise ValueError("morans_i(): x has missing or infinite values; Moran's I needs a value for every area.")
+        raise ValueError(
+            "morans_i(): x has missing or infinite values; Moran's I needs a value for every area."
+        )
     n = v.size
     if n < 4:
         raise ValueError("morans_i() needs at least 4 areas.")
@@ -117,7 +119,8 @@ def morans_i(
     if randomisation:
         k = n * np.sum(z**4) / np.sum(z**2) ** 2
         var = (
-            n * ((n * n - 3 * n + 3) * s1 - n * s2 + 3 * s0**2) - k * (n * (n - 1) * s1 - 2 * n * s2 + 6 * s0**2)
+            n * ((n * n - 3 * n + 3) * s1 - n * s2 + 3 * s0**2)
+            - k * (n * (n - 1) * s1 - 2 * n * s2 + 6 * s0**2)
         ) / ((n - 1) * (n - 2) * (n - 3) * s0**2) - e**2
     else:
         var = (n * n * s1 - n * s2 + 3 * s0**2) / ((n * n - 1) * s0**2) - e**2
@@ -227,7 +230,13 @@ def _moran_result(i_stat, e, var, zval, p, alpha, alternative, residuals: bool, 
         next_step=nxt,
         outcome=("alike" if alike else "unlike") if problem else "ok",
         statistic_name="z",
-        details={"I": float(i_stat), "expected": float(e), "variance": float(var), "alternative": alternative, "nobs": n},
+        details={
+            "I": float(i_stat),
+            "expected": float(e),
+            "variance": float(var),
+            "alternative": alternative,
+            "nobs": n,
+        },
     )
 
 
@@ -272,7 +281,9 @@ def spatial_diagnostics(model, w, style: str = "W", alpha: float = 0.05) -> Repo
     i_stat = n / s0 * (e @ w @ e) / (e @ e)
     tr = np.trace(mw)
     ei = n / s0 * tr / (n - k)
-    var = (n / s0) ** 2 * (np.trace(mw @ m @ w.T) + np.trace(mw @ mw) + tr**2) / ((n - k) * (n - k + 2)) - ei**2
+    var = (n / s0) ** 2 * (np.trace(mw @ m @ w.T) + np.trace(mw @ mw) + tr**2) / (
+        (n - k) * (n - k + 2)
+    ) - ei**2
     zval = (i_stat - ei) / math.sqrt(var)
     results = [_moran_result(i_stat, ei, var, zval, _p_alt(zval, "greater"), alpha, "greater", True, n)]
     s2 = e @ e / n
@@ -318,11 +329,20 @@ def _lm_result(name: str, stat: float, p: float, alpha: float, all_p: dict[str, 
             "galat area yang berdekatan saling terkait (ada hal tak terukur yang mengelompok di peta)",
         )
     else:
-        what = ("there is spatial dependence of some kind", "ada ketergantungan spasial dalam bentuk tertentu")
+        what = (
+            "there is spatial dependence of some kind",
+            "ada ketergantungan spasial dalam bentuk tertentu",
+        )
     if problem:
-        verdict = (f"Evidence that {what[0]} ({p_phrase(p)}, below {alpha:g}).", f"Ada bukti bahwa {what[1]} ({p_phrase(p)}, di bawah {alpha:g}).")
+        verdict = (
+            f"Evidence that {what[0]} ({p_phrase(p)}, below {alpha:g}).",
+            f"Ada bukti bahwa {what[1]} ({p_phrase(p)}, di bawah {alpha:g}).",
+        )
     else:
-        verdict = (f"No clear evidence that {what[0]} ({p_phrase(p)}, not below {alpha:g}).", f"Tidak ada bukti jelas bahwa {what[1]} ({p_phrase(p)}, tidak di bawah {alpha:g}).")
+        verdict = (
+            f"No clear evidence that {what[0]} ({p_phrase(p)}, not below {alpha:g}).",
+            f"Tidak ada bukti jelas bahwa {what[1]} ({p_phrase(p)}, tidak di bawah {alpha:g}).",
+        )
     lag_sig = all_p["RLMlag"] < alpha
     err_sig = all_p["RLMerr"] < alpha
     if name.startswith("R"):
@@ -338,9 +358,15 @@ def _lm_result(name: str, stat: float, p: float, alpha: float, all_p: dict[str, 
             "memilih.",
         )
     if lag_sig and not err_sig:
-        nxt = ("Fit a spatial lag model: pm.spatial_regression(..., model='lag').", "Estimasi model spatial lag: pm.spatial_regression(..., model='lag').")
+        nxt = (
+            "Fit a spatial lag model: pm.spatial_regression(..., model='lag').",
+            "Estimasi model spatial lag: pm.spatial_regression(..., model='lag').",
+        )
     elif err_sig and not lag_sig:
-        nxt = ("Fit a spatial error model: pm.spatial_regression(..., model='error').", "Estimasi model spatial error: pm.spatial_regression(..., model='error').")
+        nxt = (
+            "Fit a spatial error model: pm.spatial_regression(..., model='error').",
+            "Estimasi model spatial error: pm.spatial_regression(..., model='error').",
+        )
     elif lag_sig and err_sig:
         nxt = (
             "Both robust tests flag dependence: fit both models and compare their log-likelihoods, or use a model "
@@ -356,7 +382,10 @@ def _lm_result(name: str, stat: float, p: float, alpha: float, all_p: dict[str, 
             "jadi mulai dari sana.",
         )
     else:
-        nxt = ("No change needed for this issue: ordinary regression is fine.", "Tidak perlu perubahan: regresi biasa sudah cukup.")
+        nxt = (
+            "No change needed for this issue: ordinary regression is fine.",
+            "Tidak perlu perubahan: regresi biasa sudah cukup.",
+        )
     return bi_result(
         test=(en + " (spatial dependence)", id_ + " (ketergantungan spasial)"),
         key=f"lm_{name.lower()}",
@@ -483,7 +512,9 @@ def spatial_regression(
             s2 = e @ e / n
             return -(_logdet(ev, r) - n / 2 * math.log(2 * math.pi * s2) - n / 2)
 
-        rho = optimize.minimize_scalar(conc, bounds=(lo + eps, hi - eps), method="bounded", options={"xatol": 1e-10}).x
+        rho = optimize.minimize_scalar(
+            conc, bounds=(lo + eps, hi - eps), method="bounded", options={"xatol": 1e-10}
+        ).x
         b = np.linalg.lstsq(x, y - rho * wy, rcond=None)[0]
         e = y - rho * wy - x @ b
         s2 = e @ e / n
@@ -523,7 +554,9 @@ def spatial_regression(
             s2 = e @ e / n
             return -(_logdet(ev, lam) - n / 2 * math.log(2 * math.pi * s2) - n / 2)
 
-        rho = optimize.minimize_scalar(conc, bounds=(lo + eps, hi - eps), method="bounded", options={"xatol": 1e-10}).x
+        rho = optimize.minimize_scalar(
+            conc, bounds=(lo + eps, hi - eps), method="bounded", options={"xatol": 1e-10}
+        ).x
         ys = y - rho * wy
         xs = x - rho * wx
         b = np.linalg.lstsq(xs, ys, rcond=None)[0]
@@ -533,7 +566,10 @@ def spatial_regression(
         wb = w @ b_inv
         cov_b = np.linalg.inv(xs.T @ xs / s2)
         small = np.array(
-            [[np.trace(wb @ wb) + np.trace(wb.T @ wb), np.trace(wb) / s2], [np.trace(wb) / s2, n / (2 * s2 * s2)]]
+            [
+                [np.trace(wb @ wb) + np.trace(wb.T @ wb), np.trace(wb) / s2],
+                [np.trace(wb) / s2, n / (2 * s2 * s2)],
+            ]
         )
         cov_small = np.linalg.inv(small)
         cov = np.zeros((k + 2, k + 2))
@@ -623,7 +659,10 @@ def explain_spatial(fit: SpatialFit, alpha: float = 0.05, checks: bool = True) -
         prob = p < alpha
         results.append(
             bi_result(
-                test=("LM test for remaining spatial error (lag model)", "Uji LM sisa spatial error (model lag)"),
+                test=(
+                    "LM test for remaining spatial error (lag model)",
+                    "Uji LM sisa spatial error (model lag)",
+                ),
                 key="lm_resid_lag",
                 checks=(
                     "Whether the errors of the lag model are still linked between neighbours.",
@@ -634,17 +673,32 @@ def explain_spatial(fit: SpatialFit, alpha: float = 0.05, checks: bool = True) -
                 alpha=alpha,
                 problem=prob,
                 verdict=(
-                    (f"The errors are still linked between neighbours ({p_phrase(p)}, below {alpha:g}).", f"Galat masih saling terkait antartetangga ({p_phrase(p)}, di bawah {alpha:g}).")
+                    (
+                        f"The errors are still linked between neighbours ({p_phrase(p)}, below {alpha:g}).",
+                        f"Galat masih saling terkait antartetangga ({p_phrase(p)}, di bawah {alpha:g}).",
+                    )
                     if prob
-                    else (f"No clear link left between neighbours' errors ({p_phrase(p)}, not below {alpha:g}).", f"Tidak ada keterkaitan jelas yang tersisa antargalat tetangga ({p_phrase(p)}, tidak di bawah {alpha:g}).")
+                    else (
+                        f"No clear link left between neighbours' errors ({p_phrase(p)}, not below {alpha:g}).",
+                        f"Tidak ada keterkaitan jelas yang tersisa antargalat tetangga ({p_phrase(p)}, tidak di bawah {alpha:g}).",
+                    )
                 ),
                 meaning=(
-                    ("The lag model has not caught all the spatial pattern.", "Model lag belum menangkap seluruh pola spasial.")
+                    (
+                        "The lag model has not caught all the spatial pattern.",
+                        "Model lag belum menangkap seluruh pola spasial.",
+                    )
                     if prob
-                    else ("The lag model has dealt with the spatial pattern.", "Model lag sudah menangani pola spasialnya.")
+                    else (
+                        "The lag model has dealt with the spatial pattern.",
+                        "Model lag sudah menangani pola spasialnya.",
+                    )
                 ),
                 next_step=(
-                    ("Try a model with both a lag and an error term (SARAR).", "Coba model yang memuat lag dan error sekaligus (SARAR).")
+                    (
+                        "Try a model with both a lag and an error term (SARAR).",
+                        "Coba model yang memuat lag dan error sekaligus (SARAR).",
+                    )
                     if prob
                     else ("No change needed for this issue.", "Tidak perlu perubahan untuk masalah ini.")
                 ),
@@ -657,7 +711,10 @@ def explain_spatial(fit: SpatialFit, alpha: float = 0.05, checks: bool = True) -
     if fit.impacts is not None:
         tables["impacts"] = fit.impacts
     if lag:
-        name, name_id = "Spatial lag model (SAR, maximum likelihood)", "Model spatial lag (SAR, maximum likelihood)"
+        name, name_id = (
+            "Spatial lag model (SAR, maximum likelihood)",
+            "Model spatial lag (SAR, maximum likelihood)",
+        )
         about = (
             "Lets the outcome in each area depend on the outcome in its neighbours, so effects spill over. "
             "rho is the strength of that spillover."
@@ -675,7 +732,10 @@ def explain_spatial(fit: SpatialFit, alpha: float = 0.05, checks: bool = True) -
             "yang memasukkan limpahannya."
         )
     else:
-        name, name_id = "Spatial error model (SEM, maximum likelihood)", "Model spatial error (SEM, maximum likelihood)"
+        name, name_id = (
+            "Spatial error model (SEM, maximum likelihood)",
+            "Model spatial error (SEM, maximum likelihood)",
+        )
         about = (
             "Allows the errors of nearby areas to be linked, for example because of an unmeasured cause that "
             "clusters on the map. lambda is the strength of that link."
@@ -698,7 +758,14 @@ def explain_spatial(fit: SpatialFit, alpha: float = 0.05, checks: bool = True) -
         fit=fit_en,
         fit_id=fit_id,
         coefficients=coefs,
-        estimates={sym: fit.rho, f"{sym}_se": fit.rho_se, f"{sym}_z": zr, "lr": lr, "lr_p": lr_p, "llf": fit.llf},
+        estimates={
+            sym: fit.rho,
+            f"{sym}_se": fit.rho_se,
+            f"{sym}_z": zr,
+            "lr": lr,
+            "lr_p": lr_p,
+            "llf": fit.llf,
+        },
         tables=tables,
         fitted=fit,
     )

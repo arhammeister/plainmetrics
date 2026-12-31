@@ -25,8 +25,8 @@ from .gravity import ppml
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
-from .models import explain, model_kind
 from .matching import match
+from .models import explain, model_kind
 from .multicollinearity import vif
 from .normality import (
     anderson_darling,

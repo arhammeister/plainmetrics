@@ -195,30 +195,63 @@ def _survival(results: list[Result], ctx) -> Decision | None:
         _opt(
             "A",
             ("Stratify on the drifting variable", "Stratifikasi variabel yang bergeser"),
-            ("it is a control variable whose own effect you do not need.", "variabel itu hanya pengendali dan pengaruhnya sendiri tidak Anda butuhkan."),
-            ("Each level gets its own baseline hazard, so its drift no longer matters; other hazard ratios stay valid.", "Tiap level mendapat baseline hazard sendiri, sehingga pergeserannya tidak lagi berpengaruh; hazard ratio lain tetap sahih."),
-            ("You lose the hazard ratio of that variable, and it must be a category (or cut into groups).", "Anda kehilangan hazard ratio variabel itu, dan variabel itu harus berupa kategori (atau dibagi ke kelompok)."),
+            (
+                "it is a control variable whose own effect you do not need.",
+                "variabel itu hanya pengendali dan pengaruhnya sendiri tidak Anda butuhkan.",
+            ),
+            (
+                "Each level gets its own baseline hazard, so its drift no longer matters; other hazard ratios stay valid.",
+                "Tiap level mendapat baseline hazard sendiri, sehingga pergeserannya tidak lagi berpengaruh; hazard ratio lain tetap sahih.",
+            ),
+            (
+                "You lose the hazard ratio of that variable, and it must be a category (or cut into groups).",
+                "Anda kehilangan hazard ratio variabel itu, dan variabel itu harus berupa kategori (atau dibagi ke kelompok).",
+            ),
             code=f"pm.cox('...', data, time='time', event='event', strata='{first}')",
-            writeup=("Because its effect was not constant over time, the model was stratified on this variable.", "Karena pengaruhnya tidak konstan dari waktu ke waktu, model distratifikasi menurut variabel ini."),
+            writeup=(
+                "Because its effect was not constant over time, the model was stratified on this variable.",
+                "Karena pengaruhnya tidak konstan dari waktu ke waktu, model distratifikasi menurut variabel ini.",
+            ),
         ),
         _opt(
             "B",
             ("Split follow-up into periods", "Bagi masa pengamatan menjadi periode"),
-            ("you need the effect of that variable and want to show how it changes.", "Anda membutuhkan pengaruh variabel itu dan ingin menunjukkan perubahannya."),
-            ("A separate hazard ratio for early and late follow-up, which is often a finding in itself.", "Hazard ratio terpisah untuk masa awal dan akhir, yang sering menjadi temuan tersendiri."),
-            ("You choose the cut points, and the model gets more complex.", "Anda harus memilih titik potong, dan model menjadi lebih rumit."),
-            writeup=("The effect was allowed to differ between early and late follow-up.", "Pengaruh dibiarkan berbeda antara masa pengamatan awal dan akhir."),
+            (
+                "you need the effect of that variable and want to show how it changes.",
+                "Anda membutuhkan pengaruh variabel itu dan ingin menunjukkan perubahannya.",
+            ),
+            (
+                "A separate hazard ratio for early and late follow-up, which is often a finding in itself.",
+                "Hazard ratio terpisah untuk masa awal dan akhir, yang sering menjadi temuan tersendiri.",
+            ),
+            (
+                "You choose the cut points, and the model gets more complex.",
+                "Anda harus memilih titik potong, dan model menjadi lebih rumit.",
+            ),
+            writeup=(
+                "The effect was allowed to differ between early and late follow-up.",
+                "Pengaruh dibiarkan berbeda antara masa pengamatan awal dan akhir.",
+            ),
         ),
         _opt(
             "C",
             ("Use a parametric model instead", "Gunakan model parametrik"),
-            ("you think in terms of time to the event rather than risk at each moment.", "Anda berpikir tentang waktu sampai kejadian, bukan risiko pada setiap saat."),
-            ("Time ratios need no proportional hazards assumption (log-normal, log-logistic).", "Rasio waktu tidak memerlukan asumsi proportional hazards (log-normal, log-logistik)."),
-            ("You must pick a shape for the risk over time and check it.", "Anda harus memilih bentuk risiko dari waktu ke waktu dan memeriksanya."),
+            (
+                "you think in terms of time to the event rather than risk at each moment.",
+                "Anda berpikir tentang waktu sampai kejadian, bukan risiko pada setiap saat.",
+            ),
+            (
+                "Time ratios need no proportional hazards assumption (log-normal, log-logistic).",
+                "Rasio waktu tidak memerlukan asumsi proportional hazards (log-normal, log-logistik).",
+            ),
+            (
+                "You must pick a shape for the risk over time and check it.",
+                "Anda harus memilih bentuk risiko dari waktu ke waktu dan memeriksanya.",
+            ),
             code="pm.survival_regression('...', data, time='time', event='event', dist='lognormal')",
         ),
     ]
-    rec = "A" if terms else "B"
+    rec: str | None = "A" if terms else "B"
     why = M(
         "Stratifying is the simplest fix that keeps the other hazard ratios valid (Therneau & Grambsch, 2000, Ch. 6). "
         "If you need the drifting effect itself, split follow-up (B).",
@@ -261,16 +294,31 @@ def _survival_shape(results: list[Result], ctx) -> Decision | None:
                 "A",
                 ("Switch to the best-fitting shape", "Beralih ke bentuk yang paling cocok"),
                 ("the gap in AIC is clear (more than 2).", "selisih AIC jelas (lebih dari 2)."),
-                ("Time ratios and predictions rest on a shape that fits the data.", "Rasio waktu dan prediksi bertumpu pada bentuk yang cocok dengan data."),
-                ("The hazard-ratio reading is lost if the best shape is log-normal or log-logistic.", "Tafsiran hazard ratio hilang bila bentuk terbaik adalah log-normal atau log-logistik."),
+                (
+                    "Time ratios and predictions rest on a shape that fits the data.",
+                    "Rasio waktu dan prediksi bertumpu pada bentuk yang cocok dengan data.",
+                ),
+                (
+                    "The hazard-ratio reading is lost if the best shape is log-normal or log-logistic.",
+                    "Tafsiran hazard ratio hilang bila bentuk terbaik adalah log-normal atau log-logistik.",
+                ),
                 code=f"pm.survival_regression('...', data, time='time', event='event', dist='{best}')",
             ),
             _opt(
                 "B",
                 ("Use a Cox model", "Gunakan model Cox"),
-                ("you only need hazard ratios, not predicted times.", "Anda hanya butuh hazard ratio, bukan prediksi waktu."),
-                ("No shape to choose for the risk over time.", "Tidak perlu memilih bentuk risiko dari waktu ke waktu."),
-                ("No predicted times, and the proportional hazards assumption must hold.", "Tidak ada prediksi waktu, dan asumsi proportional hazards harus terpenuhi."),
+                (
+                    "you only need hazard ratios, not predicted times.",
+                    "Anda hanya butuh hazard ratio, bukan prediksi waktu.",
+                ),
+                (
+                    "No shape to choose for the risk over time.",
+                    "Tidak perlu memilih bentuk risiko dari waktu ke waktu.",
+                ),
+                (
+                    "No predicted times, and the proportional hazards assumption must hold.",
+                    "Tidak ada prediksi waktu, dan asumsi proportional hazards harus terpenuhi.",
+                ),
                 code="pm.cox('...', data, time='time', event='event')",
             ),
         ],
@@ -330,24 +378,48 @@ def _did(results: list[Result], ctx) -> Decision | None:
             "A",
             ("Use a heterogeneity-robust estimator", "Gunakan estimator yang tahan heterogenitas"),
             ("treatment starts at different times.", "perlakuan dimulai pada waktu berbeda."),
-            ("Each group is compared only with not-yet or never-treated units, so the estimate cannot flip sign.", "Tiap kelompok hanya dibandingkan dengan unit yang belum atau tidak pernah diberi perlakuan, sehingga tanda estimasi tidak bisa terbalik."),
-            ("Needs a dedicated package (for example the R package 'did') and more explanation.", "Membutuhkan paket khusus (misalnya paket R 'did') dan penjelasan lebih panjang."),
-            writeup=("Because treatment timing was staggered, the Callaway and Sant'Anna (2021) estimator was used.", "Karena waktu perlakuan bertahap, digunakan estimator Callaway dan Sant'Anna (2021)."),
+            (
+                "Each group is compared only with not-yet or never-treated units, so the estimate cannot flip sign.",
+                "Tiap kelompok hanya dibandingkan dengan unit yang belum atau tidak pernah diberi perlakuan, sehingga tanda estimasi tidak bisa terbalik.",
+            ),
+            (
+                "Needs a dedicated package (for example the R package 'did') and more explanation.",
+                "Membutuhkan paket khusus (misalnya paket R 'did') dan penjelasan lebih panjang.",
+            ),
+            writeup=(
+                "Because treatment timing was staggered, the Callaway and Sant'Anna (2021) estimator was used.",
+                "Karena waktu perlakuan bertahap, digunakan estimator Callaway dan Sant'Anna (2021).",
+            ),
         ),
         _opt(
             "B",
-            ("Improve the comparison group or add trends", "Perbaiki kelompok pembanding atau tambahkan tren"),
+            (
+                "Improve the comparison group or add trends",
+                "Perbaiki kelompok pembanding atau tambahkan tren",
+            ),
             ("the groups drift apart before treatment.", "kelompok bergerak menjauh sebelum perlakuan."),
-            ("Controls that move like the treated units make the parallel trends assumption believable.", "Kontrol yang bergerak seperti unit perlakuan membuat asumsi tren sejajar lebih meyakinkan."),
-            ("Unit-specific trends can soak up part of a real effect, and matching can drop units.", "Tren khusus tiap unit bisa menyerap sebagian efek nyata, dan pencocokan bisa membuang unit."),
+            (
+                "Controls that move like the treated units make the parallel trends assumption believable.",
+                "Kontrol yang bergerak seperti unit perlakuan membuat asumsi tren sejajar lebih meyakinkan.",
+            ),
+            (
+                "Unit-specific trends can soak up part of a real effect, and matching can drop units.",
+                "Tren khusus tiap unit bisa menyerap sebagian efek nyata, dan pencocokan bisa membuang unit.",
+            ),
             code="pm.match(data, 'treated', ['size', 'region'])  # then rerun pm.did on the matched units",
         ),
         _opt(
             "C",
             ("Use a wild cluster bootstrap", "Gunakan wild cluster bootstrap"),
             ("there are fewer than about 30 clusters.", "jumlah klaster kurang dari sekitar 30."),
-            ("p-values that stay accurate with few clusters.", "p-value yang tetap akurat dengan sedikit klaster."),
-            ("Takes more computing and is not built into plainmetrics yet.", "Butuh komputasi lebih dan belum tersedia di plainmetrics."),
+            (
+                "p-values that stay accurate with few clusters.",
+                "p-value yang tetap akurat dengan sedikit klaster.",
+            ),
+            (
+                "Takes more computing and is not built into plainmetrics yet.",
+                "Butuh komputasi lebih dan belum tersedia di plainmetrics.",
+            ),
         ),
     ]
     rec = "A" if staggered else ("B" if apart else "C")
@@ -400,7 +472,7 @@ def _matching(results: list[Result], ctx) -> Decision | None:
             M(
                 "Some covariates are still unbalanced: {names}.",
                 "Beberapa kovariat masih belum seimbang: {names}.",
-                names=", ".join(map(str, bal.details.get("unbalanced", [])[:6])),
+                names=", ".join(map(str, (bal.details if bal else {}).get("unbalanced", [])[:6])),
             )
         )
     if poor:
@@ -415,31 +487,64 @@ def _matching(results: list[Result], ctx) -> Decision | None:
         _opt(
             "A",
             ("Tighten the match with a caliper", "Perketat pencocokan dengan caliper"),
-            ("a few treated cases have poor matches.", "beberapa kasus perlakuan mendapat pasangan yang buruk."),
-            ("Bad pairs are dropped, so balance improves.", "Pasangan yang buruk dibuang, sehingga keseimbangan membaik."),
-            ("Some treated cases are dropped, so the effect describes a smaller group.", "Sebagian kasus perlakuan dibuang, sehingga efeknya menggambarkan kelompok yang lebih kecil."),
+            (
+                "a few treated cases have poor matches.",
+                "beberapa kasus perlakuan mendapat pasangan yang buruk.",
+            ),
+            (
+                "Bad pairs are dropped, so balance improves.",
+                "Pasangan yang buruk dibuang, sehingga keseimbangan membaik.",
+            ),
+            (
+                "Some treated cases are dropped, so the effect describes a smaller group.",
+                "Sebagian kasus perlakuan dibuang, sehingga efeknya menggambarkan kelompok yang lebih kecil.",
+            ),
             code="pm.match(data, 'treat', covariates, outcome='y', caliper=0.2)",
         ),
         _opt(
             "B",
             ("Change the propensity model", "Ubah model propensitas"),
-            ("the unbalanced covariates may enter in a curved way.", "kovariat yang belum seimbang mungkin masuk secara melengkung."),
-            ("Adding squares or interactions often fixes the remaining gaps.", "Menambah kuadrat atau interaksi sering menutup selisih yang tersisa."),
-            ("More trial and error; check balance again each time.", "Lebih banyak coba-coba; periksa keseimbangan lagi setiap kali."),
+            (
+                "the unbalanced covariates may enter in a curved way.",
+                "kovariat yang belum seimbang mungkin masuk secara melengkung.",
+            ),
+            (
+                "Adding squares or interactions often fixes the remaining gaps.",
+                "Menambah kuadrat atau interaksi sering menutup selisih yang tersisa.",
+            ),
+            (
+                "More trial and error; check balance again each time.",
+                "Lebih banyak coba-coba; periksa keseimbangan lagi setiap kali.",
+            ),
         ),
         _opt(
             "C",
-            ("Adjust for the leftover gaps in the outcome model", "Kendalikan selisih yang tersisa dalam model hasil"),
+            (
+                "Adjust for the leftover gaps in the outcome model",
+                "Kendalikan selisih yang tersisa dalam model hasil",
+            ),
             ("the gaps are small.", "selisihnya kecil."),
-            ("Regression on the matched data removes small leftover differences (doubly robust).", "Regresi pada data hasil pencocokan menghapus selisih kecil yang tersisa (doubly robust)."),
-            ("Relies on the regression being right for the gaps that remain.", "Bergantung pada ketepatan regresi untuk selisih yang tersisa."),
+            (
+                "Regression on the matched data removes small leftover differences (doubly robust).",
+                "Regresi pada data hasil pencocokan menghapus selisih kecil yang tersisa (doubly robust).",
+            ),
+            (
+                "Relies on the regression being right for the gaps that remain.",
+                "Bergantung pada ketepatan regresi untuk selisih yang tersisa.",
+            ),
         ),
         _opt(
             "D",
             ("Trim cases with extreme scores", "Pangkas kasus dengan skor ekstrem"),
             ("weights are extreme or overlap is poor.", "bobot ekstrem atau tumpang tindih buruk."),
-            ("A steadier estimate for the cases where both groups exist.", "Estimasi yang lebih stabil untuk kasus yang ada di kedua kelompok."),
-            ("The effect then describes only the cases in the overlap.", "Efek kemudian hanya menggambarkan kasus di daerah tumpang tindih."),
+            (
+                "A steadier estimate for the cases where both groups exist.",
+                "Estimasi yang lebih stabil untuk kasus yang ada di kedua kelompok.",
+            ),
+            (
+                "The effect then describes only the cases in the overlap.",
+                "Efek kemudian hanya menggambarkan kasus di daerah tumpang tindih.",
+            ),
         ),
     ]
     rec = "D" if (poor and ov is not None and ov.outcome == "extreme") else ("A" if poor else "B")
@@ -493,25 +598,49 @@ def _spatial(results: list[Result], ctx) -> Decision | None:
             _opt(
                 "A",
                 ("Spatial lag model", "Model spatial lag"),
-                ("the outcome spills over between neighbours (robust LM-lag is significant).", "hasil melimpah antartetangga (LM-lag robust signifikan)."),
-                ("Measures the spillover and gives direct and indirect effects.", "Mengukur limpahan dan memberi efek langsung dan tidak langsung."),
-                ("Coefficients are no longer the whole effect; read the impacts.", "Koefisien bukan lagi seluruh efek; bacalah impacts-nya."),
+                (
+                    "the outcome spills over between neighbours (robust LM-lag is significant).",
+                    "hasil melimpah antartetangga (LM-lag robust signifikan).",
+                ),
+                (
+                    "Measures the spillover and gives direct and indirect effects.",
+                    "Mengukur limpahan dan memberi efek langsung dan tidak langsung.",
+                ),
+                (
+                    "Coefficients are no longer the whole effect; read the impacts.",
+                    "Koefisien bukan lagi seluruh efek; bacalah impacts-nya.",
+                ),
                 code="pm.spatial_regression('y ~ x', data, w, model='lag')",
             ),
             _opt(
                 "B",
                 ("Spatial error model", "Model spatial error"),
-                ("unmeasured causes cluster on the map (robust LM-error is significant).", "sebab tak terukur mengelompok di peta (LM-error robust signifikan)."),
-                ("Coefficients read as usual with corrected standard errors.", "Koefisien dibaca seperti biasa dengan standard error yang dikoreksi."),
-                ("Treats the pattern as a nuisance rather than something to explain.", "Menganggap pola itu sebagai gangguan, bukan sesuatu yang dijelaskan."),
+                (
+                    "unmeasured causes cluster on the map (robust LM-error is significant).",
+                    "sebab tak terukur mengelompok di peta (LM-error robust signifikan).",
+                ),
+                (
+                    "Coefficients read as usual with corrected standard errors.",
+                    "Koefisien dibaca seperti biasa dengan standard error yang dikoreksi.",
+                ),
+                (
+                    "Treats the pattern as a nuisance rather than something to explain.",
+                    "Menganggap pola itu sebagai gangguan, bukan sesuatu yang dijelaskan.",
+                ),
                 code="pm.spatial_regression('y ~ x', data, w, model='error')",
             ),
             _opt(
                 "C",
-                ("Model with both (SARAR) or a spatial Durbin model", "Model dengan keduanya (SARAR) atau model spatial Durbin"),
+                (
+                    "Model with both (SARAR) or a spatial Durbin model",
+                    "Model dengan keduanya (SARAR) atau model spatial Durbin",
+                ),
                 ("both robust tests are significant.", "kedua uji robust signifikan."),
                 ("Covers both kinds of dependence.", "Mencakup kedua jenis ketergantungan."),
-                ("More complex and not built into plainmetrics yet (R: spatialreg::sacsarlm).", "Lebih rumit dan belum tersedia di plainmetrics (R: spatialreg::sacsarlm)."),
+                (
+                    "More complex and not built into plainmetrics yet (R: spatialreg::sacsarlm).",
+                    "Lebih rumit dan belum tersedia di plainmetrics (R: spatialreg::sacsarlm).",
+                ),
             ),
         ],
         recommended=rec,
@@ -543,16 +672,31 @@ def _gravity(results: list[Result], ctx) -> Decision | None:
             _opt(
                 "A",
                 ("Change how predictors enter", "Ubah cara prediktor masuk"),
-                ("a distance-like predictor is entered raw, or effects bend.", "prediktor seperti jarak dimasukkan mentah, atau efeknya melengkung."),
-                ("A log, square or interaction often fixes the shape.", "Log, kuadrat atau interaksi sering memperbaiki bentuknya."),
+                (
+                    "a distance-like predictor is entered raw, or effects bend.",
+                    "prediktor seperti jarak dimasukkan mentah, atau efeknya melengkung.",
+                ),
+                (
+                    "A log, square or interaction often fixes the shape.",
+                    "Log, kuadrat atau interaksi sering memperbaiki bentuknya.",
+                ),
                 ("More terms to explain.", "Lebih banyak istilah yang harus dijelaskan."),
             ),
             _opt(
                 "B",
                 ("Add the standard gravity fixed effects", "Tambahkan fixed effects gravitasi yang baku"),
-                ("exporter-time, importer-time or pair fixed effects are missing.", "fixed effects eksportir-waktu, importir-waktu atau pasangan belum ada."),
-                ("Controls for multilateral resistance, as theory asks (Yotov et al., 2016).", "Mengendalikan multilateral resistance, sesuai teori (Yotov dkk., 2016)."),
-                ("Predictors that do not vary within those groups can no longer be estimated.", "Prediktor yang tidak bervariasi di dalam kelompok itu tidak bisa diestimasi lagi."),
+                (
+                    "exporter-time, importer-time or pair fixed effects are missing.",
+                    "fixed effects eksportir-waktu, importir-waktu atau pasangan belum ada.",
+                ),
+                (
+                    "Controls for multilateral resistance, as theory asks (Yotov et al., 2016).",
+                    "Mengendalikan multilateral resistance, sesuai teori (Yotov dkk., 2016).",
+                ),
+                (
+                    "Predictors that do not vary within those groups can no longer be estimated.",
+                    "Prediktor yang tidak bervariasi di dalam kelompok itu tidak bisa diestimasi lagi.",
+                ),
                 code="pm.ppml('trade ~ np.log(distance) + rta', data, fixed_effects=['exp_year', 'imp_year'])",
             ),
         ],
@@ -586,12 +730,12 @@ def register(key_family: dict, order: list, handlers: dict) -> None:
     for k, v in _SOURCES.items():
         SOURCES.setdefault(k, v[0])
         CITE.setdefault(k, v[1])
-    for k, v in _ISSUES.items():
-        ISSUES.setdefault(k, v)
-    for k, v in KEY_FAMILY.items():
-        key_family.setdefault(k, v)
+    for issue, titles in _ISSUES.items():
+        ISSUES.setdefault(issue, titles)
+    for key, fam in KEY_FAMILY.items():
+        key_family.setdefault(key, fam)
     for fam in ORDER:
         if fam not in order:
             order.append(fam)
-    for k, v in HANDLERS.items():
-        handlers.setdefault(k, v)
+    for fam, handler in HANDLERS.items():
+        handlers.setdefault(fam, handler)

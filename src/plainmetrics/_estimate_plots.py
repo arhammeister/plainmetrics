@@ -9,7 +9,9 @@ def _plt():
     try:
         import matplotlib.pyplot as plt
     except ImportError as err:  # pragma: no cover - depends on the environment
-        raise ImportError('Plots need matplotlib. Install it with: pip install "plainmetrics[plots]"') from err
+        raise ImportError(
+            'Plots need matplotlib. Install it with: pip install "plainmetrics[plots]"'
+        ) from err
     return plt
 
 
@@ -66,13 +68,10 @@ def _zph(report, plt):
     for ax, (name, g, v, r) in zip(axes[0], panels, strict=True):
         order = np.argsort(g)
         ax.plot(g, v, "o", ms=3, alpha=0.4, color="#4b5563")
-        try:
-            from statsmodels.nonparametric.smoothers_lowess import lowess
+        from statsmodels.nonparametric.smoothers_lowess import lowess
 
-            sm = lowess(v[order], g[order], frac=0.6)
-            ax.plot(sm[:, 0], sm[:, 1], color="#b45309" if r.problem else "#047857", lw=2)
-        except Exception:  # noqa: BLE001 - the smooth line is optional
-            pass
+        sm = lowess(v[order], g[order], frac=0.6)
+        ax.plot(sm[:, 0], sm[:, 1], color="#b45309" if r.problem else "#047857", lw=2)
         ax.set_title(f"{name}: {'drifts' if r.problem else 'steady'}", fontsize=9, loc="left")
         ax.set_xlabel("time (Kaplan-Meier scale)")
         ax.set_ylabel("effect over time (beta(t))")
@@ -85,7 +84,9 @@ def _event_study(report, ax):
     ref = report.plot_data.get("reference", -1)
     ax.axhline(0, color="#9ca3af", lw=0.8)
     ax.axvline(ref + 0.5, color="#9ca3af", lw=0.8, ls=":")
-    ax.errorbar(tab.period, tab.estimate, yerr=[tab.estimate - tab.low, tab.high - tab.estimate], fmt="o", capsize=3)
+    ax.errorbar(
+        tab.period, tab.estimate, yerr=[tab.estimate - tab.low, tab.high - tab.estimate], fmt="o", capsize=3
+    )
     ax.set_xlabel("Periods relative to the start of treatment")
     ax.set_ylabel("Effect (with confidence interval)")
     ax.set_title("Event study: before (left of the dotted line) should be near 0", fontsize=10, loc="left")

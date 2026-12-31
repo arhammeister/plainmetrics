@@ -35,8 +35,8 @@ def _sandwich(x: np.ndarray, resid: np.ndarray, mu: np.ndarray, cluster, nested_
     score = x * resid[:, None]
     n, k = x.shape
     if cluster is not None:
-        _, g = np.unique(cluster, return_inverse=True)
-        G = g.max() + 1
+        levels, g = np.unique(cluster, return_inverse=True)
+        G = len(levels)
         s = np.zeros((G, k))
         np.add.at(s, g, score)
         meat = s.T @ s
@@ -127,23 +127,38 @@ def ppml(
             nested += d.shape[1]
     X = pd.concat(xs, axis=1)
     names = list(x_df.columns)
-    # Overlapping fixed effects (for example exporter-year and importer-year) repeat information; drop the
-    # repeated columns, keeping the predictors first, as fixest does.
+    # Fixed effects can repeat information (for example exporter-year and importer-year share one level per
+    # year). Keep the predictors, and keep only the fixed-effect columns that add something, as fixest does.
     from scipy.linalg import qr
 
-    _, r_, piv = qr(X.to_numpy(float), mode="economic", pivoting=True)
-    tol = np.abs(r_[0, 0]) * max(X.shape) * np.finfo(float).eps * 1e3
-    rank = int(np.sum(np.abs(np.diag(r_)) > tol))
-    independent = set(piv[:rank].tolist())
-    lost = [c for i, c in enumerate(X.columns[: len(names)]) if i not in independent]
-    if lost:
-        raise ValueError(
-            f"ppml(): {lost} cannot be estimated because the fixed effects already explain them (for example a "
-            "predictor that never changes within a country-pair, with pair fixed effects). Drop them."
-        )
-    keep_cols = [i for i in range(X.shape[1]) if i in independent]
-    fe_dropped = X.shape[1] - len(keep_cols)
-    nested = max(0, nested - fe_dropped) if nested else 0
+    xp = X.iloc[:, : len(names)].to_numpy(float)
+    xf = X.iloc[:, len(names) :].to_numpy(float)
+    keep_cols = list(range(len(names)))
+    if xf.shape[1]:
+        resid_f = xf - xp @ np.linalg.lstsq(xp, xf, rcond=None)[0]
+        _, r_, piv = qr(resid_f, mode="economic", pivoting=True)
+        diag = np.abs(np.diag(r_))
+        rank = int(np.sum(diag > max(diag.max(), 1.0) * 1e-10))
+        keep_cols += sorted(len(names) + int(i) for i in piv[:rank])
+        ones_f = np.column_stack([np.ones(len(xf)), xf])
+        _, r1, p1 = qr(ones_f, mode="economic", pivoting=True)
+        d1 = np.abs(np.diag(r1))
+        base = ones_f[:, p1[: int(np.sum(d1 > d1.max() * 1e-10))]]
+        lost = []
+        for j, nm in enumerate(names):
+            if nm == "Intercept":
+                continue
+            col = xp[:, j]
+            res_j = col - base @ np.linalg.lstsq(base, col, rcond=None)[0]
+            if np.linalg.norm(res_j) <= 1e-8 * max(np.linalg.norm(col - col.mean()), 1e-300):
+                lost.append(nm)
+        if lost:
+            raise ValueError(
+                f"ppml(): {lost} cannot be estimated because the fixed effects already explain them (for example "
+                "a predictor that never changes within a country pair, with pair fixed effects). Drop them."
+            )
+        fe_dropped = xf.shape[1] - rank
+        nested = max(0, nested - fe_dropped) if nested else 0
     X = X.iloc[:, keep_cols]
     mod = sm.GLM(y, X.to_numpy(float), family=sm.families.Poisson())
     try:
@@ -185,8 +200,12 @@ def ppml(
             eff, eff_name = bi, "elasticity"
         else:
             pct = 100 * (math.exp(bi) - 1)
-            unit = "for this group compared with the reference" if "[T." in nm else "for each one-unit increase"
-            unit_id = "untuk kelompok ini dibandingkan acuan" if "[T." in nm else "untuk setiap kenaikan satu unit"
+            unit = (
+                "for this group compared with the reference" if "[T." in nm else "for each one-unit increase"
+            )
+            unit_id = (
+                "untuk kelompok ini dibandingkan acuan" if "[T." in nm else "untuk setiap kenaikan satu unit"
+            )
             en = (
                 f"{nm}: {format_number(bi)} ({level}% CI {format_number(lo)} to {format_number(hi)}). The expected "
                 f"{yname} is {abs(pct):.1f}% {'higher' if pct >= 0 else 'lower'} {unit}; the evidence is {ev} "
@@ -203,7 +222,11 @@ def ppml(
     dev = float(res.deviance)
     null = float(sm.GLM(y, np.ones((y.size, 1)), family=sm.families.Poisson()).fit().deviance)
     pr2 = 1 - dev / null if null > 0 else float("nan")
-    se_kind = (f"clustered by {cluster} ({G} clusters)", f"klaster menurut {cluster} ({G} klaster)") if cluster else ("robust (HC1)", "robust (HC1)")
+    se_kind = (
+        (f"clustered by {cluster} ({G} clusters)", f"klaster menurut {cluster} ({G} klaster)")
+        if cluster
+        else ("robust (HC1)", "robust (HC1)")
+    )
     fit_en = [
         f"{y.size} rows ({100 * zeros:.0f}% zeros), {len(fixed_effects)} set(s) of fixed effects. Standard errors "
         f"{se_kind[0]}.",
@@ -258,7 +281,12 @@ def ppml(
         fit=fit_en,
         fit_id=fit_id,
         coefficients=coefs,
-        estimates={"pseudo_r2": pr2, "zeros_share": zeros, "dropped_zero_groups": dropped_zero, "clusters": G},
+        estimates={
+            "pseudo_r2": pr2,
+            "zeros_share": zeros,
+            "dropped_zero_groups": dropped_zero,
+            "clusters": G,
+        },
         tables=tables,
         fitted=res,
     )
@@ -273,7 +301,9 @@ def _reset(y, xm, res, cluster, nested, alpha) -> Result:
     try:
         r2 = sm.GLM(y, x2, family=sm.families.Poisson()).fit(tol=1e-12, maxiter=500)
         mu = np.asarray(r2.fittedvalues, float)
-        cov, _ = _sandwich(x2, y - mu, mu, cluster if cluster is not None and cluster is not False else None, nested)
+        cov, _ = _sandwich(
+            x2, y - mu, mu, cluster if cluster is not None and cluster is not False else None, nested
+        )
         b = float(np.asarray(r2.params)[-1])
         s = float(math.sqrt(cov[-1, -1]))
         stat = (b / s) ** 2
@@ -282,9 +312,15 @@ def _reset(y, xm, res, cluster, nested, alpha) -> Result:
         stat, p = float("nan"), float("nan")
     problem = None if not np.isfinite(p) else p < alpha
     if problem is None:
-        verdict = ("The RESET test could not be run on this model.", "Uji RESET tidak bisa dijalankan pada model ini.")
+        verdict = (
+            "The RESET test could not be run on this model.",
+            "Uji RESET tidak bisa dijalankan pada model ini.",
+        )
         meaning = ("No verdict on the shape of the model.", "Tidak ada kesimpulan tentang bentuk model.")
-        nxt = ("Check the model's shape by comparing alternative forms.", "Periksa bentuk model dengan membandingkan bentuk lain.")
+        nxt = (
+            "Check the model's shape by comparing alternative forms.",
+            "Periksa bentuk model dengan membandingkan bentuk lain.",
+        )
     elif problem:
         verdict = (
             f"The shape of the model looks wrong ({p_phrase(p)}, below {alpha:g}).",
@@ -305,7 +341,10 @@ def _reset(y, xm, res, cluster, nested, alpha) -> Result:
             f"No clear sign that the shape of the model is wrong ({p_phrase(p)}, not below {alpha:g}).",
             f"Tidak ada tanda jelas bahwa bentuk model keliru ({p_phrase(p)}, tidak di bawah {alpha:g}).",
         )
-        meaning = ("The predictors enter in a reasonable way.", "Prediktor masuk ke model dengan cara yang wajar.")
+        meaning = (
+            "The predictors enter in a reasonable way.",
+            "Prediktor masuk ke model dengan cara yang wajar.",
+        )
         nxt = ("No change needed for this issue.", "Tidak perlu perubahan untuk masalah ini.")
     return bi_result(
         test=("RESET test for PPML (functional form)", "Uji RESET untuk PPML (bentuk fungsi)"),

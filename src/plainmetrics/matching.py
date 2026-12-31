@@ -19,7 +19,6 @@ import math
 
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 from ._compat import check_alpha
 from ._estimate import EstimateReport, as_binary, bi_result, ci_level, coef, need_columns, need_frame
@@ -32,7 +31,11 @@ _SMD_LIMIT = 0.1
 def _design(data: pd.DataFrame, covariates: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Covariates for the propensity model (one level dropped) and for balance (every level)."""
     sub = data[covariates]
-    cat = [c for c in covariates if not pd.api.types.is_numeric_dtype(sub[c]) or pd.api.types.is_bool_dtype(sub[c])]
+    cat = [
+        c
+        for c in covariates
+        if not pd.api.types.is_numeric_dtype(sub[c]) or pd.api.types.is_bool_dtype(sub[c])
+    ]
     model_x = pd.get_dummies(sub, columns=cat, drop_first=True, dtype=float, prefix_sep="")
     bal_x = pd.get_dummies(sub, columns=cat, drop_first=False, dtype=float, prefix_sep="")
     return model_x.astype(float), bal_x.astype(float)
@@ -107,8 +110,8 @@ def _nearest(ps: np.ndarray, t: np.ndarray, ratio: int, caliper: float | None, r
             dist = np.abs(ps[controls] - ps[i])
             if not replace:
                 dist = np.where(available, dist, np.inf)
-            # On ties MatchIt takes the later row, so search from the end.
-            j = int(dist.size - 1 - np.argmin(dist[::-1]))
+            # Exact ties in the score (identical covariates) go to the earlier row.
+            j = int(np.argmin(dist))
             if not np.isfinite(dist[j]) or (cal is not None and dist[j] > cal):
                 break
             picked.append(j)
@@ -184,6 +187,10 @@ def match(
     -----
     The standard errors treat the propensity score as known, as MatchIt's
     guidance does; they ignore the small extra uncertainty from estimating it.
+    When several controls have exactly the same score (identical covariates),
+    which of them is paired with which treated case can differ from MatchIt,
+    whose choice there depends on rounding. The matched set, balance and
+    effect are the same; the pair-clustered standard error can differ slightly.
     """
     alpha = check_alpha(alpha)
     need_frame(data, "match")
@@ -227,7 +234,11 @@ def match(
     results.append(_overlap_result(ps, t, w, method, estimand))
     n_tr = int((t == 1).sum())
     n_tr_matched = int(((t == 1) & used).sum())
-    estimates: dict = {"n_treated": n_tr, "n_treated_used": n_tr_matched, "n_control_used": int(((t == 0) & used).sum())}
+    estimates: dict = {
+        "n_treated": n_tr,
+        "n_treated_used": n_tr_matched,
+        "n_control_used": int(((t == 0) & used).sum()),
+    }
     coefs = []
     level = ci_level(alpha)
     fit_en = [
@@ -269,7 +280,15 @@ def match(
             # HC1 robust errors, t with n - k degrees of freedom (as sandwich::vcovHC(type = "HC1")).
             pass
         est = fit.row("treatment", alpha)
-        estimates.update({"effect": est["estimate"], "se": est["se"], "p_value": est["p_value"], "low": est["low"], "high": est["high"]})
+        estimates.update(
+            {
+                "effect": est["estimate"],
+                "se": est["se"],
+                "p_value": est["p_value"],
+                "low": est["low"],
+                "high": est["high"],
+            }
+        )
         what = "effect on the treated (ATT)" if estimand == "ATT" else "average effect (ATE)"
         what_id = "efek pada yang diberi perlakuan (ATT)" if estimand == "ATT" else "efek rata-rata (ATE)"
         ev = "clear" if est["p_value"] < alpha else "not clear"
@@ -283,14 +302,34 @@ def match(
             f"{format_number(est['low'])} sampai {format_number(est['high'])}); buktinya {ev_id} "
             f"({p_phrase(est['p_value'])})."
         )
-        coefs.append(coef("treatment", est["estimate"], est["low"], est["high"], est["p_value"], alpha, (en, id_), est["estimate"], estimand))
+        coefs.append(
+            coef(
+                "treatment",
+                est["estimate"],
+                est["low"],
+                est["high"],
+                est["p_value"],
+                alpha,
+                (en, id_),
+                est["estimate"],
+                estimand,
+            )
+        )
     matched = sub.assign(propensity=ps, weights=w, subclass=np.where(subclass >= 0, subclass, np.nan))
     notes, notes_id = [], []
     if dropped:
         notes.append(f"{dropped} rows with missing values were left out.")
         notes_id.append(f"{dropped} baris dengan nilai kosong tidak dipakai.")
-    label = "Propensity score matching (nearest neighbour)" if method == "nearest" else "Inverse probability weighting"
-    label_id = "Pencocokan skor propensitas (nearest neighbour)" if method == "nearest" else "Pembobotan inverse probability"
+    label = (
+        "Propensity score matching (nearest neighbour)"
+        if method == "nearest"
+        else "Inverse probability weighting"
+    )
+    label_id = (
+        "Pencocokan skor propensitas (nearest neighbour)"
+        if method == "nearest"
+        else "Pembobotan inverse probability"
+    )
     return EstimateReport(
         title="Checks for this matching" if method == "nearest" else "Checks for this weighting",
         results=results,
@@ -363,7 +402,10 @@ def _balance_result(balance: pd.DataFrame, method: str) -> Result:
             "Laporkan tabel keseimbangan (report.tables['balance']) bersama efeknya.",
         )
     return bi_result(
-        test=("Covariate balance (standardised mean differences)", "Keseimbangan kovariat (selisih rata-rata terstandar)"),
+        test=(
+            "Covariate balance (standardised mean differences)",
+            "Keseimbangan kovariat (selisih rata-rata terstandar)",
+        ),
         key="balance",
         checks=(
             "Whether the groups look alike on each covariate after the adjustment. An absolute SMD under 0.1 is the "
@@ -431,7 +473,10 @@ def _overlap_result(ps, t, w, method, estimand) -> Result:
         )
         nxt = ("No change needed for this issue.", "Tidak perlu perubahan untuk masalah ini.")
     return bi_result(
-        test=("Overlap of propensity scores (common support)", "Tumpang tindih skor propensitas (common support)"),
+        test=(
+            "Overlap of propensity scores (common support)",
+            "Tumpang tindih skor propensitas (common support)",
+        ),
         key="overlap",
         checks=(
             "Whether treated and untreated cases have similar chances of treatment, so each has a fair comparison.",

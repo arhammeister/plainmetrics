@@ -68,8 +68,8 @@ def fit_ols(
     blocks = [x.to_numpy(float)]
     names = list(x.columns)
     for codes in fe or []:
-        _, inv = np.unique(codes, return_inverse=True)
-        d = np.zeros((len(codes), inv.max() + 1))
+        levels, inv = np.unique(codes, return_inverse=True)
+        d = np.zeros((len(codes), len(levels)))
         d[np.arange(len(codes)), inv] = 1.0
         blocks.append(d[:, 1:])  # drop one level per factor (the constant absorbs it)
         names += [f"_fe{len(names)}_{j}" for j in range(d.shape[1] - 1)]
@@ -87,8 +87,8 @@ def fit_ols(
     resid_w = yw - Xk @ beta
     n, k = Xk.shape
     if cluster is not None:
-        _, g = np.unique(cluster, return_inverse=True)
-        G = g.max() + 1
+        levels, g = np.unique(cluster, return_inverse=True)
+        G = len(levels)
         scores = np.zeros((G, k))
         np.add.at(scores, g, Xk * resid_w[:, None])
         meat = scores.T @ scores
