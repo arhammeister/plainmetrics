@@ -10,7 +10,7 @@ from importlib import resources
 
 import pandas as pd
 
-__all__ = ["holzinger", "political_democracy"]
+__all__ = ["available", "describe", "holzinger", "load", "political_democracy"]
 
 
 def _read(name: str) -> pd.DataFrame:
@@ -44,3 +44,54 @@ def political_democracy() -> pd.DataFrame:
     Source: Bollen, K. A. (1989). Structural Equations with Latent Variables. Wiley.
     """
     return _read("political_democracy.csv")
+
+
+def _data_dir():
+    return resources.files("plainmetrics").joinpath("data")
+
+
+def available() -> dict[str, str]:
+    """Every shipped dataset name, with its one-line description where there is one.
+
+    >>> import plainmetrics as pm
+    >>> "sleepstudy" in pm.datasets.available()
+    True
+    """
+    out: dict[str, str] = {}
+    for entry in sorted(_data_dir().iterdir(), key=lambda e: e.name):
+        if entry.name.endswith(".csv"):
+            name = entry.name[: -len(".csv")]
+            text = describe(name)
+            out[name] = text.splitlines()[0] if text else ""
+    return out
+
+
+def describe(name: str) -> str:
+    """What a dataset holds and where it comes from (empty when no description is shipped)."""
+    _check_name(name)
+    about = _data_dir().joinpath(f"{name}.txt")
+    return about.read_text(encoding="utf-8").strip() if about.is_file() else ""
+
+
+def load(name: str) -> pd.DataFrame:
+    """Load a shipped dataset by name as a pandas DataFrame.
+
+    Raises
+    ------
+    KeyError
+        If there is no dataset with that name; the message lists the names that exist.
+    """
+    _check_name(name)
+    if not _data_dir().joinpath(f"{name}.csv").is_file():
+        names = ", ".join(available()) or "none"
+        raise KeyError(f"No dataset called {name!r}. Available datasets: {names}.")
+    return _read(f"{name}.csv")
+
+
+def _check_name(name: str) -> None:
+    # Only plain names: no paths, so nothing outside the package's data folder can be read.
+    if not isinstance(name, str) or not name or not all(c.isalnum() or c == "_" for c in name):
+        raise ValueError(
+            f"A dataset name holds only letters, digits and underscores; got {name!r}. "
+            "See plainmetrics.datasets.available() for the names."
+        )
