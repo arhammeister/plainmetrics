@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
 from statsmodels.stats.stattools import jarque_bera as _sm_jb
 
@@ -212,7 +215,7 @@ _INSTEAD = {
 }
 
 
-def _normality_values(obj):
+def _normality_values(obj: Any) -> tuple[np.ndarray, str, bool]:
     """Return (values, what, is_model) for a variable or a model's residuals.
 
     Raises ValueError, with what to check instead, for models whose errors are
@@ -244,7 +247,20 @@ def _normality_values(obj):
     return x[np.isfinite(x)], "the data", False
 
 
-def _normal_result(name, short, checks, stat, stat_name, p, alpha, what, is_model, n, key, extra=None):
+def _normal_result(
+    name: str,
+    short: str,
+    checks: str,
+    stat: float,
+    stat_name: str,
+    p: float,
+    alpha: float,
+    what: str,
+    is_model: bool,
+    n: int,
+    key: str,
+    extra: dict[str, Any] | None = None,
+) -> Result:
     not_normal = p < alpha
     if not_normal:
         verdict = f"{what.capitalize()} are not bell-shaped ({p_phrase(p)}, below {alpha:g})."
@@ -479,12 +495,15 @@ def shapiro_francia(model_or_series, alpha: float = 0.05) -> Result:
     )
 
 
-def normality_tests(model_or_series, alpha: float = 0.05):
+def normality_tests(model_or_series, alpha: float = 0.05, include: str = "main"):
     """Run the main normality tests at once and give one overall answer.
 
     Runs Shapiro-Wilk, Shapiro-Francia, Anderson-Darling, Lilliefors,
     D'Agostino-Pearson and Jarque-Bera, skipping any that do not suit the
-    sample size, and adds a note with the overall verdict.
+    sample size, and adds a note with the overall verdict. With
+    ``include="all"`` it also runs Cramer-von Mises, Pearson chi-square,
+    the skewness and kurtosis tests, Bonett-Seier and Ryan-Joiner (added in
+    0.4.0).
 
     Parameters
     ----------
@@ -494,6 +513,9 @@ def normality_tests(model_or_series, alpha: float = 0.05):
         are not expected (logit, probit, counts, quantile, robust), the
         report says so and names the checks to use instead.
     alpha : float, default 0.05
+    include : {"main", "all"}, default "main"
+        "main" runs the six tests above; "all" adds the rest. The overall
+        verdict counts every test that ran.
 
     Returns
     -------
@@ -502,6 +524,8 @@ def normality_tests(model_or_series, alpha: float = 0.05):
     from ._result import Report
 
     alpha = check_alpha(alpha)
+    if include not in ("main", "all"):
+        raise ValueError('include must be "main" or "all".')
     try:
         x, what, is_model = _normality_values(model_or_series)
     except ValueError as err:
@@ -511,14 +535,26 @@ def normality_tests(model_or_series, alpha: float = 0.05):
     target = x if not is_model else model_or_series
     if is_model and not hasattr(model_or_series, "resid"):
         target = x  # linearmodels results: test the residuals directly
-    for name, fn in (
+    tests: list[tuple[str, Callable[..., Result]]] = [
         ("Shapiro-Wilk", shapiro_wilk),
         ("Shapiro-Francia", shapiro_francia),
         ("Anderson-Darling", anderson_darling),
         ("Lilliefors", lilliefors),
         ("D'Agostino-Pearson", dagostino),
         ("Jarque-Bera", jarque_bera),
-    ):
+    ]
+    if include == "all":
+        from . import normality_more as more
+
+        tests += [
+            ("Cramer-von Mises", more.cramer_von_mises),
+            ("Pearson chi-square", more.pearson_chi_square),
+            ("Skewness", more.skewness_test),
+            ("Kurtosis", more.kurtosis_test),
+            ("Bonett-Seier", more.bonett_seier),
+            ("Ryan-Joiner", more.ryan_joiner),
+        ]
+    for name, fn in tests:
         try:
             results.append(fn(target, alpha=alpha))
         except ValueError as err:

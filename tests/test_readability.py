@@ -74,3 +74,23 @@ def test_decision_advice_reads_at_grade_8():
     # Citations such as "(Wooldridge, 2020, Ch. 8)" are dropped by _fk_grade with other brackets.
     grades = [_fk_grade(t) for t in texts]
     assert np.mean(grades) <= 8.0, f"average grade {np.mean(grades):.1f}"
+
+
+def test_normality_and_collinearity_checks_read_at_grade_8(rng):
+    """The tests added in 0.4.0, in all their outcomes."""
+    import statsmodels.api as sm
+
+    longley = sm.datasets.longley.load_pandas().data
+    crime = sm.datasets.statecrime.load_pandas().data
+    reports = [
+        pm.normality_tests(rng.exponential(size=100), include="all"),
+        pm.normality_tests(rng.normal(size=100), include="all"),
+        pm.normality_tests(-rng.exponential(size=100), include="all"),
+        pm.collinearity(smf.ols("TOTEMP ~ GNPDEFL + GNP + UNEMP + ARMED + POP + YEAR", longley).fit()),
+        pm.collinearity(pd.DataFrame(rng.normal(size=(100, 3)))),
+        pm.multivariate_normality(crime[["violent", "murder", "poverty"]]),
+        pm.multivariate_normality(rng.normal(size=(100, 3))),
+    ]
+    texts = [getattr(res, f) for r in reports for res in r.results for f in ("checks", "verdict", "meaning")]
+    grades = [_fk_grade(t) for t in texts]
+    assert np.mean(grades) <= 8.0, f"average grade {np.mean(grades):.1f}"

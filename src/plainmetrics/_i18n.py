@@ -673,6 +673,8 @@ def _derived(result, language: str) -> dict:
                 "Lihat histogram atau Q-Q plot residual dan periksa pencilan (outlier). Untuk variabel terikat "
                 "positif yang menceng, coba log(y). Selang kepercayaan bootstrap tidak memerlukan bentuk lonceng."
             )
+    if language == "id":
+        _derived_more(p, result)
     return p
 
 
@@ -822,3 +824,428 @@ def report_text(text: str, language: str) -> str:
         if re.match(pattern, text):
             return re.sub(pattern, repl, text)  # type: ignore[call-overload]
     return text
+
+
+# ---------------------------------------------------------------------------
+# Added in 0.4.0: more normality tests, multivariate normality and
+# collinearity diagnostics.
+# ---------------------------------------------------------------------------
+
+_SHAPE_SIDES = {
+    "skewness_test": (
+        "condong ke kanan: ada ekor panjang berisi nilai tinggi",
+        "condong ke kiri: ada ekor panjang berisi nilai rendah",
+    ),
+    "kurtosis_test": (
+        "punya ekor lebih tebal daripada kurva lonceng: nilai ekstrem lebih sering muncul",
+        "punya ekor lebih tipis daripada kurva lonceng: nilai lebih merata, dengan sedikit nilai ekstrem",
+    ),
+}
+_SHAPE_SIDES["bonett_seier"] = _SHAPE_SIDES["kurtosis_test"]
+_SHAPE_NEXT = {
+    "skewness_test": (
+        "Lihat histogram. Ekor kanan yang panjang pada variabel positif sering menyusut dengan log. Periksa "
+        "nilai-nilai yang jauh, siapa tahu salah ketik.",
+        "Lihat histogram dan periksa nilai-nilai rendah yang jauh, siapa tahu salah ketik. Ekor kiri yang panjang "
+        "sering muncul karena batas atas, misalnya banyak nilai sempurna pada tes.",
+    ),
+    "kurtosis_test": (
+        "Lihat box plot untuk mencari pencilan (outlier). Untuk ekor tebal, metode robust atau bootstrap lebih aman.",
+        "Ekor tipis jarang mengganggu p-value regresi. Periksa apakah nilai-nilainya terkumpul dalam rentang tetap, "
+        "seperti skala penilaian, atau berasal dari dua kelompok yang berbeda.",
+    ),
+}
+_SHAPE_NEXT["bonett_seier"] = _SHAPE_NEXT["kurtosis_test"]
+
+
+def _derived_more(p: dict, result) -> None:
+    """Indonesian pieces for the tests added in 0.4.0."""
+    sides = _SHAPE_SIDES.get(result.key)
+    if sides:
+        p["side"] = sides[0] if p.get("high") else sides[1]
+        p["shape_next"] = _SHAPE_NEXT[result.key][0 if p.get("high") else 1]
+    if result.key == "farrar_glauber":
+        p["flagged_id"] = f" Prediktor lain menjelaskan {p['flagged']}." if p.get("flagged") else ""
+        p["pairs_id"] = f" Pasangan terdekat: {p['pairs']}." if p.get("pairs") else ""
+
+
+def _shape_entry(checks: str, label_id: str, ok_text: str, meaning: str) -> dict:
+    return {
+        "checks": checks,
+        "problem": {
+            "verdict": "{What} {side} (" + label_id + " {value}; {p}, di bawah {alpha}).",
+            "meaning": meaning,
+            "next_step": "{shape_next}",
+        },
+        "ok": {
+            "verdict": "Tidak ada tanda jelas bahwa {what} "
+            + ok_text
+            + " ("
+            + label_id
+            + " {value}; {p}, tidak di bawah {alpha}).",
+            "meaning": "Bagian bentuk lonceng ini tampak baik. Sampel kecil bisa menyembunyikan penyimpangan yang nyata.",
+            "next_step": _NO_CHANGE,
+        },
+    }
+
+
+_TAIL_MEANING = (
+    "Ekor menentukan seberapa sering nilai ekstrem muncul, sehingga uji yang mengasumsikan bentuk lonceng bisa "
+    "meleset pada sampel kecil."
+)
+
+_MV_PROBLEM = {
+    "verdict": "Variabel-variabel ini tidak berbentuk lonceng secara bersama ({p}, di bawah {alpha}).",
+    "meaning": (
+        "Metode yang mengasumsikan bentuk lonceng bersama, seperti MANOVA, SEM dengan maximum likelihood atau "
+        "analisis faktor, bisa memberi p-value dan angka kecocokan yang meleset."
+    ),
+    "next_step": (
+        "Jalankan pm.normality_tests pada tiap variabel untuk mencari yang menyimpang, dan periksa pencilan. Lalu "
+        "gunakan pilihan robust, seperti koreksi Satorra-Bentler pada SEM, Pillai's trace pada MANOVA, atau bootstrap."
+    ),
+}
+_MV_OK = {
+    "verdict": "Tidak ada tanda jelas bahwa variabel-variabel ini menyimpang dari bentuk lonceng bersama ({p}, tidak di bawah {alpha}).",
+    "meaning": "Metode yang mengasumsikan bentuk lonceng bersama aman dari sisi ini. Sampel kecil bisa menyembunyikan penyimpangan yang nyata.",
+    "next_step": _NO_CHANGE,
+}
+_GENERIC_NORMAL = CATALOG["id"]["anderson_darling"]
+
+CATALOG["id"].update(
+    {
+        "kolmogorov_smirnov": {
+            **_GENERIC_NORMAL,
+            "checks": (
+                "Apakah nilai-nilainya mengikuti kurva lonceng, dengan mencari selisih terbesar antara porsi kumulatif "
+                "data dan kurva itu."
+            ),
+        },
+        "cramer_von_mises": {
+            **_GENERIC_NORMAL,
+            "checks": (
+                "Apakah nilai-nilainya mengikuti kurva lonceng, dengan menjumlahkan selisih antara porsi kumulatif "
+                "data dan kurva itu."
+            ),
+        },
+        "pearson_chi_square": {
+            **_GENERIC_NORMAL,
+            "checks": (
+                "Apakah nilai-nilainya mengikuti kurva lonceng, dengan menghitung berapa nilai yang jatuh di tiap "
+                "kelompok yang peluangnya sama."
+            ),
+        },
+        "skewness_test": _shape_entry(
+            "Apakah nilai-nilainya condong ke satu sisi (skewness). Kurva lonceng punya skewness 0.",
+            "skewness",
+            "condong ke satu sisi",
+            "Bentuk yang condong menarik rata-rata menjauh dari tengah, dan uji yang mengasumsikan bentuk lonceng "
+            "bisa meleset pada sampel kecil.",
+        ),
+        "kurtosis_test": _shape_entry(
+            "Apakah ekornya lebih tebal atau lebih tipis daripada kurva lonceng (kurtosis). Kurva lonceng punya "
+            "kurtosis 3.",
+            "kurtosis",
+            "punya ekor yang berbeda dari kurva lonceng",
+            _TAIL_MEANING,
+        ),
+        "bonett_seier": _shape_entry(
+            "Apakah ekornya lebih tebal atau lebih tipis daripada kurva lonceng, dengan ukuran yang tidak mudah "
+            "tergoyang satu pencilan. Kurva lonceng bernilai 3.",
+            "omega",
+            "punya ekor yang berbeda dari kurva lonceng",
+            _TAIL_MEANING,
+        ),
+        "ryan_joiner": {
+            "checks": (
+                "Apakah nilai-nilainya mengikuti kurva lonceng, dengan melihat seberapa dekat nilai yang diurutkan "
+                "dengan nilai dari kurva lonceng. Korelasi yang mendekati 1 berarti baik."
+            ),
+            "problem": {
+                "verdict": "{What} tidak berbentuk lonceng: korelasi {r} di bawah batas {cut} ({p_range}).",
+                "meaning": (
+                    "Titik-titik melengkung menjauhi garis lurus pada normal probability plot. Metode yang "
+                    "mengasumsikan bentuk lonceng bisa memberi p-value yang meleset pada sampel kecil."
+                ),
+                "next_step": (
+                    "Lihat normal probability plot untuk melihat di mana titik-titik melengkung. Log bisa membantu "
+                    "variabel positif yang menceng; metode bootstrap atau berbasis peringkat tidak memerlukan bentuk lonceng."
+                ),
+            },
+            "ok": {
+                "verdict": (
+                    "Tidak ada tanda jelas bahwa {what} menyimpang dari bentuk lonceng: korelasi {r} sama dengan atau di "
+                    "atas batas {cut} ({p_range})."
+                ),
+                "meaning": "Titik-titik berada dekat garis lurus pada normal probability plot.",
+                "next_step": _NO_CHANGE,
+            },
+        },
+        "mardia_skewness": {
+            "checks": "Apakah variabel-variabel ini bersama-sama condong ke satu sisi (skewness multivariat).",
+            "problem": _MV_PROBLEM,
+            "ok": _MV_OK,
+        },
+        "mardia_kurtosis": {
+            "checks": "Apakah ekor bersama variabel-variabel ini lebih tebal atau lebih tipis daripada bentuk lonceng.",
+            "problem": _MV_PROBLEM,
+            "ok": _MV_OK,
+        },
+        "henze_zirkler": {
+            "checks": (
+                "Apakah beberapa variabel bersama-sama mengikuti bentuk lonceng, dengan membandingkan data dengan "
+                "bentuk lonceng bersama memakai jarak yang halus."
+            ),
+            "problem": _MV_PROBLEM,
+            "ok": _MV_OK,
+        },
+        "royston": {
+            "checks": (
+                "Apakah beberapa variabel bersama-sama mengikuti bentuk lonceng, dengan menggabungkan uji Shapiro-Wilk "
+                "tiap variabel."
+            ),
+            "problem": _MV_PROBLEM,
+            "ok": _MV_OK,
+        },
+        "tolerance": {
+            "checks": (
+                "Seberapa banyak bagian tiap prediktor yang tidak bisa dijelaskan prediktor lain. 1 paling baik; di "
+                "bawah 0,2 perlu diperhatikan; di bawah 0,1 serius."
+            ),
+            "problem": {
+                "verdict": "Beberapa prediktor hampir merupakan salinan prediktor lain: {list}.",
+                "meaning": (
+                    "Sebagian besar dari tiap prediktor ini bisa ditebak dari prediktor lain. Model tidak bisa "
+                    "memisahkan efeknya, sehingga standard error-nya membengkak."
+                ),
+                "next_step": (
+                    "Buang atau gabungkan prediktor yang tumpang tindih, atau pusatkan (centering) sebelum membuat "
+                    "kuadrat atau interaksi."
+                ),
+            },
+            "watch": {
+                "verdict": "Ada tumpang tindih yang perlu diperhatikan: {list}. Tidak ada yang di bawah {serious_at}.",
+                "meaning": "Prediktor-prediktor ini berbagi banyak informasi, sehingga estimasinya kurang presisi.",
+                "next_step": "Biasanya aman dipertahankan. Sebutkan jika koefisien yang terdampak tidak signifikan.",
+            },
+            "ok": {
+                "verdict": "Setiap prediktor punya cukup informasi sendiri. Tolerance terendah adalah {worst_value} ({worst}).",
+                "meaning": "Model bisa membedakan prediktor-prediktor itu.",
+                "next_step": _NO_CHANGE,
+            },
+        },
+        "condition_index": {
+            "checks": (
+                "Apakah prediktor-prediktor, jika dilihat bersama, hampir saling mengulang ke suatu arah tersembunyi. "
+                "Indeks kondisi di atas 30 yang merugikan dua koefisien atau lebih tergolong serius."
+            ),
+            "problem": {
+                "verdict": "Tumpang tindih tersembunyi yang kuat: {groups}.",
+                "meaning": (
+                    "Koefisien-koefisien ini berbagi pengulangan yang hampir persis dalam data, sehingga standard "
+                    "error-nya membengkak dan besarnya bisa berubah karena perubahan kecil."
+                ),
+                "next_step": (
+                    "Buang atau gabungkan prediktor yang disebut bersama. Jika konstanta ikut disebut, pusatkan "
+                    "(centering) prediktor lalu periksa lagi."
+                ),
+            },
+            "watch": {
+                "verdict": (
+                    "Ada tumpang tindih tersembunyi: condition number {cn}, tetapi tidak ada hubungan kuat yang merugikan "
+                    "dua koefisien atau lebih."
+                ),
+                "meaning": "Ada pengulangan lemah dalam data. Ini jarang mengubah kesimpulan.",
+                "next_step": "Biasanya aman dipertahankan. Lihat proporsi varians jika ada koefisien yang tampak janggal.",
+            },
+            "ok": {
+                "verdict": "Tidak ada tumpang tindih tersembunyi: condition number {cn}, di bawah {warn_at}.",
+                "meaning": "Prediktor-prediktor mengarah ke arah yang jelas berbeda.",
+                "next_step": _NO_CHANGE,
+            },
+        },
+        "farrar_glauber": {
+            "checks": (
+                "Apakah prediktor-prediktor saling terkait, prediktor mana yang dijelaskan prediktor lain, dan pasangan "
+                "mana yang tetap terkait ketika sisanya dibuat tetap."
+            ),
+            "problem": {
+                "verdict": "Prediktor-prediktor saling terkait ({p}, di bawah {alpha}).{flagged_id}{pairs_id}",
+                "meaning": (
+                    "Prediktor yang saling terkait membuat estimasi satu sama lain kurang presisi. Pada sampel besar uji "
+                    "ini menandai keterkaitan kecil sekalipun, jadi periksa besarnya dengan VIF sebelum bertindak."
+                ),
+                "next_step": (
+                    "Lihat nilai VIF. Bertindaklah hanya jika ada yang di atas 5, misalnya dengan membuang atau "
+                    "menggabungkan prediktor."
+                ),
+            },
+            "ok": {
+                "verdict": "Tidak ada tanda jelas bahwa prediktor-prediktor saling terkait ({p}, tidak di bawah {alpha}).",
+                "meaning": "Prediktor membawa informasi yang terpisah, sehingga model bisa membedakan efeknya.",
+                "next_step": _NO_CHANGE,
+            },
+        },
+        "klein": {
+            "checks": (
+                "Apakah ada prediktor yang dijelaskan prediktor lain lebih baik daripada model menjelaskan variabel "
+                "terikat."
+            ),
+            "problem": {
+                "verdict": (
+                    "Beberapa prediktor dijelaskan prediktor lain lebih baik daripada variabel terikat (R-kuadrat model "
+                    "{r2}): {list}."
+                ),
+                "meaning": "Menurut aturan Klein, tumpang tindih prediktor ini cukup besar untuk mengaburkan efeknya.",
+                "next_step": "Periksa VIF dan indeks kondisi. Pertimbangkan membuang atau menggabungkan prediktor yang disebut.",
+            },
+            "ok": {
+                "verdict": (
+                    "Tidak ada prediktor yang dijelaskan prediktor lain lebih baik daripada variabel terikat (R-kuadrat "
+                    "model {r2})."
+                ),
+                "meaning": "Menurut aturan Klein, tumpang tindih antar prediktor tidak mengganggu.",
+                "next_step": _NO_CHANGE,
+            },
+        },
+        "gvif": {
+            "checks": (
+                "Apakah suku-suku model tumpang tindih, dengan memperlakukan semua kolom dummy dari satu faktor sebagai "
+                "satu kesatuan. Baca nilai yang disesuaikan dan dikuadratkan seperti VIF: di atas 5 perlu diperhatikan; "
+                "di atas 10 serius."
+            ),
+            "problem": {
+                "verdict": "Tumpang tindih kuat antar suku: {list}.",
+                "meaning": "Model kesulitan memisahkan efek suku-suku ini, sehingga standard error-nya membengkak.",
+                "next_step": (
+                    "Buang atau gabungkan suku yang tumpang tindih. Nilai tinggi pada suku interaksi memang wajar dan "
+                    "biasanya tidak masalah."
+                ),
+            },
+            "watch": {
+                "verdict": "Ada tumpang tindih yang perlu diperhatikan: {list}.",
+                "meaning": "Suku-suku ini berbagi sebagian informasinya, sehingga estimasinya kurang presisi.",
+                "next_step": "Biasanya aman dipertahankan.",
+            },
+            "ok": {
+                "verdict": (
+                    "Tidak ada tumpang tindih yang mengkhawatirkan antar suku. GVIF tersesuaikan tertinggi adalah "
+                    "{worst_value} ({worst})."
+                ),
+                "meaning": "Setiap suku, termasuk tiap faktor secara utuh, membawa cukup informasi sendiri.",
+                "next_step": _NO_CHANGE,
+            },
+        },
+    }
+)
+
+TEST_NAMES["id"].update(
+    {
+        "Kolmogorov-Smirnov test (normality)": "Uji Kolmogorov-Smirnov (normalitas)",
+        "Cramer-von Mises test (normality)": "Uji Cramer-von Mises (normalitas)",
+        "Pearson chi-square test (normality)": "Uji chi-kuadrat Pearson (normalitas)",
+        "D'Agostino skewness test (normality)": "Uji skewness D'Agostino (normalitas)",
+        "Anscombe-Glynn kurtosis test (normality)": "Uji kurtosis Anscombe-Glynn (normalitas)",
+        "Bonett-Seier test (normality)": "Uji Bonett-Seier (normalitas)",
+        "Ryan-Joiner test (normality)": "Uji Ryan-Joiner (normalitas)",
+        "Mardia skewness test (multivariate normality)": "Uji skewness Mardia (normalitas multivariat)",
+        "Mardia kurtosis test (multivariate normality)": "Uji kurtosis Mardia (normalitas multivariat)",
+        "Henze-Zirkler test (multivariate normality)": "Uji Henze-Zirkler (normalitas multivariat)",
+        "Royston test (multivariate normality)": "Uji Royston (normalitas multivariat)",
+        "Tolerance (multicollinearity)": "Tolerance (multikolinearitas)",
+        "Condition indices (multicollinearity)": "Indeks kondisi (multikolinearitas)",
+        "Farrar-Glauber test (multicollinearity)": "Uji Farrar-Glauber (multikolinearitas)",
+        "Klein's rule (multicollinearity)": "Aturan Klein (multikolinearitas)",
+        "Generalized VIF (multicollinearity)": "Generalized VIF (multikolinearitas)",
+    }
+)
+
+LABELS["id"].update(
+    {
+        "lowest tolerance": "tolerance terendah",
+        "condition number": "condition number",
+        "highest auxiliary R-squared": "R-kuadrat bantu tertinggi",
+        "highest adjusted GVIF": "GVIF tersesuaikan tertinggi",
+    }
+)
+
+_BELL = "nilai-nilainya berbentuk lonceng"
+STARTING_ASSUMPTION["id"].update(
+    {
+        "kolmogorov_smirnov": _BELL,
+        "cramer_von_mises": _BELL,
+        "pearson_chi_square": _BELL,
+        "skewness_test": "nilai-nilainya tidak condong ke satu sisi (skewness 0)",
+        "kurtosis_test": "ekornya setebal ekor kurva lonceng (kurtosis 3)",
+        "bonett_seier": "ekornya setebal ekor kurva lonceng",
+        "mardia_skewness": "variabel-variabel ini berbentuk lonceng secara bersama",
+        "mardia_kurtosis": "variabel-variabel ini berbentuk lonceng secara bersama",
+        "henze_zirkler": "variabel-variabel ini berbentuk lonceng secara bersama",
+        "royston": "variabel-variabel ini berbentuk lonceng secara bersama",
+        "farrar_glauber": "prediktor-prediktor tidak saling terkait",
+    }
+)
+
+RULE_OF_THUMB["id"].update(
+    {
+        "tolerance": "tolerance di bawah 0,2 perlu diperhatikan dan di bawah 0,1 serius",
+        "condition_index": (
+            "indeks kondisi di atas 10 berarti ada keterkaitan lemah, dan di atas 30 serius bila merugikan dua "
+            "koefisien atau lebih"
+        ),
+        "klein": "tumpang tindih mengganggu bila R-kuadrat sebuah prediktor terhadap prediktor lain melebihi R-kuadrat model",
+        "gvif": "GVIF tersesuaikan yang dikuadratkan di atas 5 perlu diperhatikan dan di atas 10 serius",
+    }
+)
+
+_REPORT_TEXT["id"][0:0] = [
+    (
+        r"^Multivariate normality checks \((\d+) rows, (\d+) variables\)$",
+        r"Pemeriksaan normalitas multivariat (\1 baris, \2 variabel)",
+    ),
+    (r"^Mardia's tests \((\d+) rows, (\d+) variables\)$", r"Uji Mardia (\1 baris, \2 variabel)"),
+    (
+        r"^Collinearity checks \((\d+) rows, (\d+) predictors\)$",
+        r"Pemeriksaan kolinearitas (\1 baris, \2 prediktor)",
+    ),
+    (
+        r"^Overall: none of the (\d+) tests finds a clear departure from a joint bell shape\.$",
+        r"Secara keseluruhan: tidak satu pun dari \1 uji menemukan penyimpangan yang jelas dari bentuk lonceng bersama.",
+    ),
+    (
+        r"^Overall: all (\d+) tests agree that the variables are not jointly bell-shaped\.$",
+        r"Secara keseluruhan: ke-\1 uji sepakat bahwa variabel-variabel ini tidak berbentuk lonceng secara bersama.",
+    ),
+    (
+        r"^Overall: (\d+) of (\d+) tests find a departure from a joint bell shape\..*$",
+        r"Secara keseluruhan: \1 dari \2 uji menemukan penyimpangan dari bentuk lonceng bersama. Henze-Zirkler adalah "
+        r"uji serba guna terbaik; kurtosis Mardia paling penting untuk SEM.",
+    ),
+    (
+        r"^Overall: (\d+) of the size checks find serious overlap between predictors\..*$",
+        r"Secara keseluruhan: \1 pemeriksaan ukuran menemukan tumpang tindih serius antar prediktor. Mulailah dari "
+        r"prediktor yang disebutkan.",
+    ),
+    (
+        r"^Overall: the predictors are linked, but not strongly enough to blur their effects\..*$",
+        "Secara keseluruhan: prediktor-prediktor saling terkait, tetapi tidak cukup kuat untuk mengaburkan efeknya. "
+        "Tidak perlu perubahan.",
+    ),
+    (
+        r"^Overall: no check finds worrying overlap between predictors\.$",
+        "Secara keseluruhan: tidak ada pemeriksaan yang menemukan tumpang tindih yang mengkhawatirkan antar prediktor.",
+    ),
+    (
+        r"^Overall indicators: determinant of the correlation matrix (\S+) \(1 = unlinked, 0 = exact repeat\); "
+        r"red indicator (\S+) \(0 = unlinked\); sum of 1/eigenvalue (\S+) \((\d+) when unlinked\)(.*)\.$",
+        lambda m: (
+            f"Indikator keseluruhan: determinan matriks korelasi {m.group(1)} (1 = tidak terkait, 0 = pengulangan "
+            f"persis); indikator red {m.group(2)} (0 = tidak terkait); jumlah 1/eigenvalue {m.group(3)} "
+            f"({m.group(4)} bila tidak terkait)"
+            + m.group(5)
+            .replace("; Theil's measure", "; ukuran Theil")
+            .replace("(0 = no overlap)", "(0 = tanpa tumpang tindih)")
+            + "."
+        ),
+    ),
+]

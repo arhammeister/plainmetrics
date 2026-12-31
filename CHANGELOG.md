@@ -4,6 +4,62 @@ All notable changes to plainmetrics are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+**Every common normality test** (each matches R to at least nine digits;
+script in `tests/reference/normality_more.R`)
+
+- `kolmogorov_smirnov(x, mean=None, sd=None)`: against a bell curve you
+  give (as R's `ks.test`), or with the data's own mean and spread and the
+  Lilliefors p-value (as `nortest::lillie.test`).
+- `cramer_von_mises(x)` (as `nortest::cvm.test`) and
+  `pearson_chi_square(x, n_classes=None, adjust=True)` (as
+  `nortest::pearson.test`).
+- `skewness_test(x)` (D'Agostino) and `kurtosis_test(x)` (Anscombe-Glynn),
+  as `fBasics::dagoTest` and `moments::agostino.test`/`anscombe.test`. They
+  say which way the shape leans, and the next step fits that direction.
+- `bonett_seier(x)`: a tail test based on Geary's measure, as
+  `moments::bonett.test`.
+- `ryan_joiner(x, alpha=0.05)`: Minitab's correlation test, with Ryan and
+  Joiner's (1976) critical values and a p-value range.
+- `normality_tests(x, include="all")` runs these after the main six. The
+  default, `include="main"`, is unchanged.
+
+**Multivariate normality** (matches the published iris example of R's MVN
+package, and `psych::mardia`)
+
+- `mardia(df)` (skewness and kurtosis), `henze_zirkler(df)`, `royston(df)`
+  and `multivariate_normality(df)`, which runs them all and gives one verdict.
+
+**Collinearity beyond VIF** (matches `car::vif`, `psych::cortest.bartlett`
+and Belsley's diagnostics as `perturb::colldiag`; script in
+`tests/reference/collinearity.R`)
+
+- `tolerance(m)`, `condition_index(m)` (eigenvalues, condition indices and
+  variance-decomposition proportions), `farrar_glauber(m)` (chi-square,
+  F per predictor, t per partial correlation), `klein(m)`, `gvif(m)`
+  (generalized VIF for factors, as `car::vif`) and
+  `collinearity_indicators(m)` (determinant, red indicator, sum of
+  1/eigenvalue, Leamer, Theil).
+- `collinearity(m)`: one call that runs them all, with an overall verdict
+  that counts only the size checks as serious.
+
+**Quality**
+
+- All new results in Bahasa Indonesia, docs in four parts (reference,
+  how-to, explanation, and a Bahasa Indonesia page), and a readability test
+  for the new explanations.
+- The three new modules are fully typed and pass `mypy --strict`; CI
+  enforces this through a per-module mypy override.
+
+### Not yet included
+
+- Doornik-Hansen (univariate and multivariate) and Watson's U-squared: no
+  second reference was available to check them against, so they wait for a
+  later daily version.
+
 ## [0.3.0] - 2026-12-31
 
 This release adds a decision advisor: when checks disagree, it weighs them

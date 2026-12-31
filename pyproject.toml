@@ -61,6 +61,16 @@ warn_unused_ignores = true
 warn_redundant_casts = true
 files = ["src/plainmetrics"]
 
+# Modules added in 0.4.0 are fully typed (they also pass `mypy --strict`); older modules
+# move over one at a time.
+[[tool.mypy.overrides]]
+module = ["plainmetrics.normality_more", "plainmetrics.mvnormality", "plainmetrics.collinearity"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+check_untyped_defs = true
+warn_return_any = true
+
 [tool.coverage.run]
 source = ["plainmetrics"]
 branch = true
