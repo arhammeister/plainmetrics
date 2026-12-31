@@ -6,117 +6,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-
-**Shared**
-
-- `pm.MethodReport`: whole analyses (PLS-SEM, CFA/SEM, multilevel models, factor, component, cluster and
-  conjoint analysis) return one readable report in English and Bahasa Indonesia, with sections, tables and
-  checks. `pm.explain(fit)` and `pm.advise(fit)` work on all of them, and on a statsmodels MixedLM fit.
-- `pm.datasets.available()`, `pm.datasets.describe(name)` and `pm.datasets.load(name)`, with 14 new real
-  datasets: `corp_rep`, `mobi`, `sleepstudy`, `hsb`, `pastes`, `usarrests`, `mtcars`, `yarn`, `oliveoil`,
-  `bfi`, `harman74`, `iris`, `tea_conjoint` and `train_choice`, each with its source.
-
-**PLS-SEM** (matches R seminr 2.6.0)
-
-- `pm.pls_sem()`: PLS-SEM in one call, with lavaan-style model text (`=~` reflective, `<~` formative, `~`
-  paths) or dicts, single-item constructs, path, factor or centroid weighting, and mean replacement or
-  dropping of missing answers.
-- Measurement model: outer loadings and weights, indicator reliability, Cronbach's alpha, rho_A, rho_C, AVE,
-  HTMT with bootstrap intervals and the one-sided upper bound, Fornell-Larcker table, cross-loadings, outer
-  VIF and the significance of formative weights and loadings.
-- Structural model: path coefficients with bootstrap SE, t, p and percentile intervals (5,000 resamples by
-  default), R2 and adjusted R2, f2, inner VIF, AIC/BIC, total effects and every specific indirect effect
-  with its interval and type of mediation (Zhao, Lynch & Chen, 2010).
-- `fit.plspredict()`: PLSpredict (Shmueli et al., 2019) with Q2_predict, RMSE and MAE against a linear
-  benchmark.
-- Higher-order constructs (disjoint two-stage) and moderation (two-stage interaction with simple slopes).
-- Checks with thresholds and sources (Hair et al., 2022; Henseler et al., 2015; Kock & Hadaya, 2018), advice
-  for weak indicators, discriminant validity, formative collinearity and weak structural results, plots and a
-  write-up paragraph.
-
-**CFA and covariance-based SEM** (matches R lavaan 0.6 and semTools)
-
-- `pm.cfa()` and `pm.sem()` with lavaan syntax (`=~`, `~`, `~~`, fixed values, labels, equal labels, `:=`
-  defined effects), including path analysis with observed variables.
-- Estimators ML, MLR (Huber-White SEs, Yuan-Bentler scaled chi-square) and MLM (Satorra-Bentler), and full
-  information maximum likelihood for missing data (`missing="ml"`).
-- Every common fit measure (chi-square, CFI, TLI, RMSEA with 90% CI and p-close, SRMR, AIC, BIC, GFI, NFI and
-  more), the standardised solution with delta-method SEs, R2, modification indices with EPC, residuals,
-  factor scores, omega, AVE, HTMT, HTMT2 and Fornell-Larcker.
-- Indirect effects with delta-method SEs and percentile or bias-corrected bootstrap intervals, the
-  Bollen-Stine bootstrap, and `fit.compare()` for nested models.
-- `pm.measurement_invariance()`: configural, metric, scalar and strict invariance, partial invariance,
-  chi-square difference tests and the change-in-CFI and RMSEA rules.
-- Checks (fit with Hu & Bentler cutoffs, loadings, Heywood cases, identification, reliability, validity,
-  Mardia's normality, sample size), advice, plots and a write-up paragraph.
-
-**Multilevel (mixed) models** (matches R lme4, lmerTest and performance)
-
-- `pm.multilevel(formula, data, groups)`: random intercepts, random slopes, uncorrelated slopes and nested
-  groups, by REML or ML; it also explains an existing statsmodels MixedLM fit.
-- Fixed effects with Satterthwaite degrees of freedom and p-values, variance components with confidence
-  intervals, `fit.profile_ci()`, `fit.anova()`, BLUPs, ICC, design effect, marginal and conditional R2, and
-  variance explained at each level.
-- `pm.compare_multilevel()` (likelihood-ratio tests with the boundary correction), `pm.icc()` and
-  `pm.group_center()`.
-- Checks (convergence, singular fit, number of groups, small ICC, random slopes, residuals, centring), advice
-  and plots.
-
-**Exploratory factor analysis** (matches R psych and GPArotation)
-
-- `pm.efa()`: minres, ULS, ML or principal axis extraction with oblimin, promax, geomin, varimax, quartimax
-  or no rotation; loadings, communalities, factor correlations, variance explained and fit statistics.
-- `pm.kmo()`, `pm.bartlett_sphericity()`, `pm.parallel_analysis()` and `pm.map_test()`; the number of factors
-  is chosen by parallel analysis when you leave it out.
-- Checks, advice, factor scores, scree and loading plots and a write-up paragraph.
-
-**PCA, principal component regression and PLS regression** (matches R prcomp, psych and pls)
-
-- `pm.pca()` with Kaiser, broken-stick and variance-target rules, varimax or promax rotation, Hotelling T2
-  and Q outlier limits and bootstrap intervals.
-- `pm.pcr()` and `pm.pls_regression()` with cross-validated choice of components (one-sigma rule, minimum or
-  randomization test), VIP scores, jackknife standard errors and predictions.
-- Checks, advice and plots.
-
-**Cluster analysis** (matches R kmeans, hclust, cluster and factoextra)
-
-- `pm.kmeans()`, `pm.hierarchical()` (all eight R linkages) and `pm.pam()`, with plain profiles of each
-  cluster, silhouette widths, stability across seeds, Gower and Mahalanobis distances.
-- `pm.choose_k()`: elbow, silhouette, gap statistic, Calinski-Harabasz and Davies-Bouldin, with a recommended
-  k and reasons when they disagree.
-- `fit.compare()` validates clusters on outside variables; checks, advice and plots.
-
-**Path diagrams**
-
-- `pm.path_diagram(fit)` (also `fit.plot("diagram")`) draws the path diagram of a PLS-SEM, CFA or SEM fit
-  with matplotlib only: constructs as ovals, indicators as boxes, loadings, weights and path coefficients
-  with significance stars, R² on endogenous constructs, mediators lifted above the direct path,
-  interaction terms dashed, covariances as curved arrows. Save it as PNG or SVG for a thesis or paper.
-
-**Conjoint analysis** (matches R conjoint and survival::clogit)
-
-- `pm.conjoint()`: rating or ranking conjoint with part-worths, importance, holdout validation and a market
-  simulator.
-- `pm.choice_conjoint()`: choice-based conjoint with conditional logit, willingness to pay with delta-method
-  intervals and share simulation.
-- `pm.conjoint_design()`: full factorial or D-efficient fractional designs; checks, advice and plots.
-
-### Changed
-
-- `pm.which_method()` now offers PLS-SEM, CFA and CB-SEM, and multilevel models with code to run (they were
-  listed as planned for 0.5.0), and suggests a path diagram for construct models.
-
-### Fixed
-
-- The chi-square difference test of `fit.compare()` treats a tiny negative difference (optimizer rounding)
-  as zero, so equal-fitting nested models are compared on every SciPy version.
-- `pm.advise()` no longer fails when a family or source has no short title or citation registered.
-
 ## [0.4.0] - 2027-01-01
 
 The New Year release. plainmetrics now reads your study's context, covers every common mediation and
-moderation model, measures scale reliability, and adds group tests, nonparametric tests, normality and
+moderation model, measures scale reliability, fits PLS-SEM, CFA and covariance SEM, multilevel models,
+factor, component, cluster and conjoint analysis, and adds group tests, nonparametric tests, normality and
 collinearity tests, categorical and limited outcomes, survival and policy-evaluation designs, time series,
 dynamic panels, systems, filters and efficiency analysis. Every number is checked against R or a textbook
 example, and every result explains itself in English and Bahasa Indonesia. Nothing from 0.1 to 0.3 was
@@ -136,8 +30,8 @@ removed: existing calls give the same answers.
   questionnaire constructs; clustered and panel data; time series; spatial data; causal designs (DiD,
   event study, matching, cutoff, one treated unit, instruments, experiments); group comparisons (through
   `pm.which_test`); efficiency (DEA, SFA); reliability; and sample size. Methods that are planned but not
-  in plainmetrics yet (PLS-SEM, CB-SEM and CFA, multilevel models, automatic-bandwidth RDD, synthetic
-  control, Callaway-Sant'Anna, SARAR and Durbin) are named with their planned version and never pointed at
+  in plainmetrics yet (automatic-bandwidth RDD, synthetic control, Callaway-Sant'Anna, SARAR and
+  Durbin) are named with their planned version and never pointed at
   missing code. `pm.which_method(ask=True)` asks the questions one at a time for Colab and Jupyter. English
   and Bahasa Indonesia; answers are checked strictly and nothing typed is run as code. Docs: how-to,
   reference, explanation and an Indonesian page.
@@ -379,6 +273,100 @@ each checked in the tests against the R package named here)
 - Docs: a tutorial, how-to, reference and explanation pages for these models, and a page in Bahasa
   Indonesia.
 
+**Whole-analysis reports and datasets**
+
+- `pm.MethodReport`: whole analyses (PLS-SEM, CFA/SEM, multilevel models, factor, component, cluster and
+  conjoint analysis) return one readable report in English and Bahasa Indonesia, with sections, tables and
+  checks. `pm.explain(fit)` and `pm.advise(fit)` work on all of them, and on a statsmodels MixedLM fit.
+- `pm.datasets.available()`, `pm.datasets.describe(name)` and `pm.datasets.load(name)`, with 14 new real
+  datasets: `corp_rep`, `mobi`, `sleepstudy`, `hsb`, `pastes`, `usarrests`, `mtcars`, `yarn`, `oliveoil`,
+  `bfi`, `harman74`, `iris`, `tea_conjoint` and `train_choice`, each with its source.
+
+**PLS-SEM** (matches R seminr 2.6.0)
+
+- `pm.pls_sem()`: PLS-SEM in one call, with lavaan-style model text (`=~` reflective, `<~` formative, `~`
+  paths) or dicts, single-item constructs, path, factor or centroid weighting, and mean replacement or
+  dropping of missing answers.
+- Measurement model: outer loadings and weights, indicator reliability, Cronbach's alpha, rho_A, rho_C, AVE,
+  HTMT with bootstrap intervals and the one-sided upper bound, Fornell-Larcker table, cross-loadings, outer
+  VIF and the significance of formative weights and loadings.
+- Structural model: path coefficients with bootstrap SE, t, p and percentile intervals (5,000 resamples by
+  default), R2 and adjusted R2, f2, inner VIF, AIC/BIC, total effects and every specific indirect effect
+  with its interval and type of mediation (Zhao, Lynch & Chen, 2010).
+- `fit.plspredict()`: PLSpredict (Shmueli et al., 2019) with Q2_predict, RMSE and MAE against a linear
+  benchmark.
+- Higher-order constructs (disjoint two-stage) and moderation (two-stage interaction with simple slopes).
+- Checks with thresholds and sources (Hair et al., 2022; Henseler et al., 2015; Kock & Hadaya, 2018), advice
+  for weak indicators, discriminant validity, formative collinearity and weak structural results, plots and a
+  write-up paragraph.
+
+**CFA and covariance-based SEM** (matches R lavaan 0.6 and semTools)
+
+- `pm.cfa()` and `pm.sem()` with lavaan syntax (`=~`, `~`, `~~`, fixed values, labels, equal labels, `:=`
+  defined effects), including path analysis with observed variables.
+- Estimators ML, MLR (Huber-White SEs, Yuan-Bentler scaled chi-square) and MLM (Satorra-Bentler), and full
+  information maximum likelihood for missing data (`missing="ml"`).
+- Every common fit measure (chi-square, CFI, TLI, RMSEA with 90% CI and p-close, SRMR, AIC, BIC, GFI, NFI and
+  more), the standardised solution with delta-method SEs, R2, modification indices with EPC, residuals,
+  factor scores, omega, AVE, HTMT, HTMT2 and Fornell-Larcker.
+- Indirect effects with delta-method SEs and percentile or bias-corrected bootstrap intervals, the
+  Bollen-Stine bootstrap, and `fit.compare()` for nested models.
+- `pm.measurement_invariance()`: configural, metric, scalar and strict invariance, partial invariance,
+  chi-square difference tests and the change-in-CFI and RMSEA rules.
+- Checks (fit with Hu & Bentler cutoffs, loadings, Heywood cases, identification, reliability, validity,
+  Mardia's normality, sample size), advice, plots and a write-up paragraph.
+
+**Multilevel (mixed) models** (matches R lme4, lmerTest and performance)
+
+- `pm.multilevel(formula, data, groups)`: random intercepts, random slopes, uncorrelated slopes and nested
+  groups, by REML or ML; it also explains an existing statsmodels MixedLM fit.
+- Fixed effects with Satterthwaite degrees of freedom and p-values, variance components with confidence
+  intervals, `fit.profile_ci()`, `fit.anova()`, BLUPs, ICC, design effect, marginal and conditional R2, and
+  variance explained at each level.
+- `pm.compare_multilevel()` (likelihood-ratio tests with the boundary correction), `pm.icc()` and
+  `pm.group_center()`.
+- Checks (convergence, singular fit, number of groups, small ICC, random slopes, residuals, centring), advice
+  and plots.
+
+**Exploratory factor analysis** (matches R psych and GPArotation)
+
+- `pm.efa()`: minres, ULS, ML or principal axis extraction with oblimin, promax, geomin, varimax, quartimax
+  or no rotation; loadings, communalities, factor correlations, variance explained and fit statistics.
+- `pm.kmo()`, `pm.bartlett_sphericity()`, `pm.parallel_analysis()` and `pm.map_test()`; the number of factors
+  is chosen by parallel analysis when you leave it out.
+- Checks, advice, factor scores, scree and loading plots and a write-up paragraph.
+
+**PCA, principal component regression and PLS regression** (matches R prcomp, psych and pls)
+
+- `pm.pca()` with Kaiser, broken-stick and variance-target rules, varimax or promax rotation, Hotelling T2
+  and Q outlier limits and bootstrap intervals.
+- `pm.pcr()` and `pm.pls_regression()` with cross-validated choice of components (one-sigma rule, minimum or
+  randomization test), VIP scores, jackknife standard errors and predictions.
+- Checks, advice and plots.
+
+**Cluster analysis** (matches R kmeans, hclust, cluster and factoextra)
+
+- `pm.kmeans()`, `pm.hierarchical()` (all eight R linkages) and `pm.pam()`, with plain profiles of each
+  cluster, silhouette widths, stability across seeds, Gower and Mahalanobis distances.
+- `pm.choose_k()`: elbow, silhouette, gap statistic, Calinski-Harabasz and Davies-Bouldin, with a recommended
+  k and reasons when they disagree.
+- `fit.compare()` validates clusters on outside variables; checks, advice and plots.
+
+**Path diagrams**
+
+- `pm.path_diagram(fit)` (also `fit.plot("diagram")`) draws the path diagram of a PLS-SEM, CFA or SEM fit
+  with matplotlib only: constructs as ovals, indicators as boxes, loadings, weights and path coefficients
+  with significance stars, R² on endogenous constructs, mediators lifted above the direct path,
+  interaction terms dashed, covariances as curved arrows. Save it as PNG or SVG for a thesis or paper.
+
+**Conjoint analysis** (matches R conjoint and survival::clogit)
+
+- `pm.conjoint()`: rating or ranking conjoint with part-worths, importance, holdout validation and a market
+  simulator.
+- `pm.choice_conjoint()`: choice-based conjoint with conditional logit, willingness to pay with delta-method
+  intervals and share simulation.
+- `pm.conjoint_design()`: full factorial or D-efficient fractional designs; checks, advice and plots.
+
 **Quality**
 
 - All new results in Bahasa Indonesia, docs in four parts (reference,
@@ -402,6 +390,15 @@ each checked in the tests against the R package named here)
 - The two student notebooks now install plainmetrics 0.4.0 (they installed 0.1.0), so the method picker
   and every new feature work in Colab.
 
+- `pm.which_method()` now offers PLS-SEM, CFA and CB-SEM, and multilevel models with code to run (they were
+  listed as planned for 0.5.0), and suggests a path diagram for construct models.
+
+### Fixed
+
+- The chi-square difference test of `fit.compare()` treats a tiny negative difference (optimizer rounding)
+  as zero, so equal-fitting nested models are compared on every SciPy version.
+- `pm.advise()` no longer fails when a family or source has no short title or citation registered.
+
 ### Security and quality audit of 0.1 to 0.3
 
 - The whole package was checked against the project's principles: as simple as possible, secure from day
@@ -420,6 +417,9 @@ each checked in the tests against the R package named here)
   later daily version.
 - Mixed (random parameters) logit, nested logit, partial proportional odds and
   plots for these models move to later versions.
+- Content validity (CVI, Lawshe's CVR, Aiken's V), nomological and criterion validity summaries, Q2 by
+  blindfolding, SRMR and BCa intervals for PLS-SEM, Kenward-Roger degrees of freedom for multilevel models,
+  polychoric EFA and hierarchical Bayes conjoint.
 - Mediation and moderation: a binary or count outcome, PROCESS models other than the 13 listed, serial
   mediation with more than four mediators, and power analysis for mediation.
 - Power analysis for proportions and for multilevel designs.
