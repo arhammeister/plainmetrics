@@ -1,13 +1,14 @@
 """Every code snippet in the storytelling guide runs (added in 0.5.0).
 
 The snippets of one guide run in order in one namespace, like a notebook, inside a temporary folder.
-Snippets that start with ``# GUI`` open the Colab menus: they run only where ``pm.gui`` exists.
+Snippets that start with ``# GUI`` open the Colab menus: they run only where ``pm.gui`` and ipywidgets exist.
 The numbers the guide quotes are checked against what the code prints.
 """
 
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
 import re
 from pathlib import Path
@@ -18,6 +19,11 @@ import plainmetrics as pm
 
 GUIDE = Path(__file__).resolve().parents[1] / "docs" / "guide"
 STORIES = ["coffee-shop-story.md", "kisah-kedai-kopi.md"]
+
+
+def gui_available() -> bool:
+    """The Colab menus can be built here: pm.gui exists and ipywidgets is installed."""
+    return hasattr(pm, "gui") and importlib.util.find_spec("ipywidgets") is not None
 
 
 def snippets(name: str) -> list[str]:
@@ -37,7 +43,7 @@ def test_guide_snippets_run(name, tmp_path, monkeypatch):
     ran = 0
     try:
         for block in blocks:
-            if block.lstrip().startswith("# GUI") and not hasattr(pm, "gui"):
+            if block.lstrip().startswith("# GUI") and not gui_available():
                 continue
             with contextlib.redirect_stdout(out):
                 exec(block, namespace)  # noqa: S102 - the guide's own snippets
