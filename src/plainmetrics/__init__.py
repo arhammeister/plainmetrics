@@ -8,11 +8,33 @@ the verdict, what it means and what to do next.
 >>> print(pm.adf(df["price"]))           # doctest: +SKIP
 """
 
-from . import bayes, cluster, datasets, dynpanel, efficiency, filters, nonparametric, systems, tsmodels
+from . import (
+    bayes,
+    cluster,
+    datasets,
+    dynpanel,
+    efficiency,
+    filters,
+    forecasting,
+    inventory,
+    life_data,
+    mcdm,
+    msa,
+    nonparametric,
+    operations,
+    optimize,
+    process_capability,
+    queueing,
+    simulation,
+    spc,
+    systems,
+    tsmodels,
+)
 from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._methods_core import BiResult, MethodReport, Section
 from ._model_report import Coefficient, ModelReport
+from ._ops_core import OpsReport
 from ._pathdiagram import path_diagram
 from ._result import Report, Result
 from .advisor import advise
@@ -100,11 +122,32 @@ from .filters import (
     moving_average,
     stl,
 )
+from .forecasting import forecast, forecast_accuracy
 from .gravity import ppml
 from .groupplots import plot_groups, plot_interaction, plot_posthoc
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
+from .inventory import (
+    abc_analysis,
+    bullwhip,
+    eoq,
+    eoq_discounts,
+    newsvendor,
+    order_up_to,
+    production_order_quantity,
+    risk_pooling,
+    safety_stock,
+)
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
+from .life_data import (
+    availability,
+    b_life,
+    crow_amsaa,
+    exponential_life,
+    lognormal_life,
+    system_reliability,
+    weibull,
+)
 from .longitudinal import (
     fe_logit,
     gee,
@@ -116,8 +159,10 @@ from .longitudinal import (
     working_correlation,
 )
 from .matching import match
+from .mcdm import ahp, ahp_group, fuzzy_ahp, saw, topsis, weight_sensitivity
 from .method_picker import which_method
 from .models import explain, model_kind
+from .msa import gage_linearity, gage_rr
 from .multicollinearity import vif
 from .multilevel import (
     ICCResult,
@@ -186,6 +231,23 @@ from .normality_more import (
     ryan_joiner,
     skewness_test,
 )
+from .operations import (
+    break_even,
+    capacity,
+    center_of_gravity,
+    decision_table,
+    fmea,
+    johnson_rule,
+    learning_curve,
+    line_balancing,
+    oee,
+    overbooking,
+    schedule_jobs,
+    servqual,
+    time_study,
+    work_sampling_size,
+)
+from .optimize import assignment, linear_program, transportation
 from .panel import hausman, poolability
 from .plots import plot
 from .pls_sem import PLSPredictResult, PLSSEMResult, pls_sem
@@ -200,7 +262,9 @@ from .process import (
     moderation,
     process,
 )
+from .process_capability import capability, dpmo, sigma_level
 from .proportions import beta_regression, fractional, fractional_reset, precision_test
+from .queueing import littles_law, queue
 from .scales import (
     ReliabilityReport,
     ave,
@@ -212,7 +276,24 @@ from .scales import (
     rho_a,
 )
 from .sem import InvarianceResult, ModelSyntaxError, SEMResult, cfa, measurement_invariance, sem
+from .simulation import draw, monte_carlo, tornado
 from .spatial import morans_i, spatial_diagnostics, spatial_regression
+from .spc import (
+    c_chart,
+    chart_arl,
+    control_chart,
+    control_constants,
+    cusum_chart,
+    ewma_chart,
+    imr_chart,
+    np_chart,
+    p_chart,
+    pareto,
+    run_rules,
+    u_chart,
+    xbar_r_chart,
+    xbar_s_chart,
+)
 from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
@@ -561,6 +642,84 @@ __all__ = [
     "one_sample_ttest",
     "paired_ttest",
     "ttest",
+    # 0.5.0 part h
+    "OpsReport",
+    "forecasting",
+    "inventory",
+    "life_data",
+    "mcdm",
+    "msa",
+    "operations",
+    "optimize",
+    "process_capability",
+    "queueing",
+    "simulation",
+    "spc",
+    "control_chart",
+    "xbar_r_chart",
+    "xbar_s_chart",
+    "imr_chart",
+    "p_chart",
+    "np_chart",
+    "c_chart",
+    "u_chart",
+    "cusum_chart",
+    "ewma_chart",
+    "run_rules",
+    "chart_arl",
+    "control_constants",
+    "pareto",
+    "capability",
+    "dpmo",
+    "sigma_level",
+    "gage_rr",
+    "gage_linearity",
+    "weibull",
+    "exponential_life",
+    "lognormal_life",
+    "system_reliability",
+    "availability",
+    "crow_amsaa",
+    "b_life",
+    "forecast",
+    "forecast_accuracy",
+    "eoq",
+    "eoq_discounts",
+    "production_order_quantity",
+    "safety_stock",
+    "order_up_to",
+    "newsvendor",
+    "abc_analysis",
+    "risk_pooling",
+    "bullwhip",
+    "queue",
+    "littles_law",
+    "ahp",
+    "ahp_group",
+    "fuzzy_ahp",
+    "topsis",
+    "saw",
+    "weight_sensitivity",
+    "linear_program",
+    "transportation",
+    "assignment",
+    "break_even",
+    "capacity",
+    "decision_table",
+    "schedule_jobs",
+    "johnson_rule",
+    "line_balancing",
+    "learning_curve",
+    "oee",
+    "fmea",
+    "center_of_gravity",
+    "time_study",
+    "work_sampling_size",
+    "overbooking",
+    "servqual",
+    "monte_carlo",
+    "tornado",
+    "draw",
 ]
 
 # Added in 0.4.0: English and Bahasa Indonesia together (pm.language("both")). This wraps the
