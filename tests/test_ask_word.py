@@ -151,6 +151,15 @@ def test_ask_without_columns_or_roles(survey):
     assert "Kolom dalam data Anda" in text and "The columns in your data" in text
 
 
+def test_ask_does_not_misread_on(survey):
+    grp = pm.ask(survey, "does loyalty differ based on gender?")
+    assert grp.understood == "outcome (Y) = customer_loyalty; groups = gender."
+    unsure = pm.ask(survey, "loyalty based on price")
+    assert unsure.model is None and len(unsure.options) == 2
+    avg = pm.ask(survey, "on average, does price affect loyalty?")
+    assert avg.understood.startswith("outcome (Y) = customer_loyalty; predictor (X) = price")
+
+
 def test_ask_errors(survey):
     with pytest.raises(pm.DataProblem, match="must be your table"):
         pm.ask([1, 2], "x")

@@ -103,7 +103,20 @@ _CUES: dict[str, tuple[str, ...]] = {
         "bergantung pada",
     ),
     "moderator_before": ("moderate", "moderates", "moderating", "memoderasi"),
-    "group": ("by", "across", "between", "among", "berdasarkan", "menurut", "antara", "antar"),
+    "group": (
+        "by",
+        "across",
+        "between",
+        "among",
+        "based on",
+        "according to",
+        "berdasarkan",
+        "menurut",
+        "antara",
+        "antar",
+    ),
+    # Phrases that hold a linking word but link nothing ("on average" is not "the effect on").
+    "filler": ("on average", "rata rata"),
     "compare": (
         "differ",
         "differs",
