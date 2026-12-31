@@ -41,6 +41,20 @@ autocorrelation tests are added:
 report = pm.diagnose(model, time_series=True)
 ```
 
+## When the checks disagree
+
+Some checks pass and others fail, or two tests of the same thing disagree.
+`advise` weighs them together and, for each problem, explains your options
+(A, B, C), when each fits, what it costs, and which one suits your data:
+
+```python
+advice = pm.advise(model)
+print(advice.summary())  # one line per decision, with the suggested option
+print(advice)  # every decision in full, with sources
+```
+
+See [How to decide what to do when checks disagree](how-to/advise.md).
+
 ## Run one test
 
 Each test is also its own function:

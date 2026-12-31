@@ -19,4 +19,8 @@ print(pm.diagnose(model))
 - New here? Start with [Getting started](getting-started.md).
 - Want to know what each part of the output means? See
   [Reading a result](reading-results.md).
-- Looking for one test? Pick it from the Tests section.
+- Checks disagree and you are not sure what to do? See
+  [Decide what to do when checks disagree](how-to/advise.md).
+- Looking for one test? Pick it from the Reference section.
+- Docs are in four parts: a tutorial (Getting started), how-to recipes,
+  reference, and explanations of why things work the way they do.

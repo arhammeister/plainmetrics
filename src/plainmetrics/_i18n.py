@@ -28,6 +28,18 @@ LABELS = {
         "many": "{n} pemeriksaan menunjukkan masalah. Rincian di bawah.",
         "Note": "Catatan",
         "no checks": "Tidak ada pemeriksaan yang dijalankan. Lihat catatan di bawah.",
+        # Added in 0.3.0
+        "highest VIF": "VIF tertinggi",
+        "largest Cook's distance": "jarak Cook terbesar",
+        "highest R-hat": "R-hat tertinggi",
+        "lowest ESS": "ESS terendah",
+        "lowest E-BFMI": "E-BFMI terendah",
+        "lowest first-stage F": "F tahap pertama terendah",
+        "most extreme predictive p": "p prediktif paling ekstrem",
+        "share at maximum": "porsi pada batas maksimum",
+        "trace statistic (r = 0)": "statistik trace (r = 0)",
+        "divergences": "divergensi",
+        "chi-squared": "chi-kuadrat",
     }
 }
 
@@ -516,6 +528,35 @@ CATALOG = {
                 "next_step": _NO_CHANGE,
             },
         },
+        "influence": {
+            "checks": (
+                "Apakah beberapa baris punya tarikan yang terlalu besar terhadap hasil. Jarak Cook mengukur "
+                "seberapa banyak nilai prediksi berubah bila satu baris dikeluarkan."
+            ),
+            "problem": {
+                "verdict": "{n_bad} observasi berpengaruh besar terhadap hasil (jarak Cook di atas {cutoff}): {bad_rows_id}.",
+                "meaning": (
+                    "Mengeluarkan salah satu baris ini akan banyak mengubah garis regresi. Koefisien mungkin lebih "
+                    "banyak bercerita tentang beberapa kasus ini daripada tentang data secara keseluruhan."
+                ),
+                "next_step": (
+                    "Periksa baris ini dulu: salah ketik atau kasus dari kelompok lain harus diperbaiki atau "
+                    "dikeluarkan, dengan catatan di tulisan Anda. Jika asli, laporkan hasil dengan dan tanpa baris "
+                    "itu, atau gunakan regresi robust seperti smf.rlm('y ~ x', data=df).fit()."
+                ),
+            },
+            "ok": {
+                "verdict": (
+                    "Tidak ada satu observasi pun yang mendominasi hasil. Jarak Cook terbesar adalah {worst}, di "
+                    "bawah aturan praktis {cutoff}.{watch_id}"
+                ),
+                "meaning": (
+                    "Mengeluarkan satu baris mana pun tidak akan banyak mengubah garis regresi, jadi hasil tidak "
+                    "bergantung pada beberapa kasus."
+                ),
+                "next_step": _NO_CHANGE,
+            },
+        },
         "poolability": {
             "checks": (
                 "Apakah fixed effects menambah sesuatu: apakah unit (orang, perusahaan, negara) berbeda dengan cara "
@@ -590,6 +631,13 @@ def _derived(result, language: str) -> dict:
             "ct": "rata-rata konstan ditambah tren garis lurus",
         }.get(p.get("trend", "c"), "rata-rata yang konstan")
         p["sw_extra"] = " Koefisien tetap tidak bias." if model else ""
+        p["bad_rows_id"] = ", ".join(f"baris {r} ({v})" for r, v in p.get("bad_rows", []))
+        watch_rows = ", ".join(f"baris {r} ({v})" for r, v in p.get("watch_rows", []))
+        p["watch_id"] = (
+            f" {p['n_watch']} baris berada di atas 4/n dan layak dilihat sekilas: {watch_rows}."
+            if p.get("n_watch")
+            else ""
+        )
         p["inf_extra"] = (
             " VIF tak hingga berarti satu prediktor merupakan kombinasi persis dari prediktor lain."
             if p.get("infinite")
@@ -703,9 +751,68 @@ _REPORT_TEXT = {
             "Kedua uji tidak memberi bukti jelas ke arah mana pun. Deret mungkin terlalu pendek untuk "
             "disimpulkan. Perlakukan dengan hati-hati; differencing adalah pilihan yang lebih aman untuk regresi.",
         ),
+        (r"^Normality checks \((\d+) residuals\)$", r"Pemeriksaan normalitas (\1 residual)"),
+        (r"^Normality checks \((\d+) values\)$", r"Pemeriksaan normalitas (\1 nilai)"),
+        (r"^Normality checks$", "Pemeriksaan normalitas"),
+        (r"^Overall: .*", lambda m: _overall_id(m.group(0))),
+        (r"^No checks were found to weigh\.$", "Tidak ada hasil pemeriksaan yang bisa ditimbang."),
+        (
+            r"^This model already uses robust standard errors(?: \((.*)\))?, so its p-values and confidence "
+            r"intervals allow for uneven spread of the errors\.$",
+            "Model ini sudah memakai standard error robust, sehingga p-value dan selang kepercayaannya sudah "
+            "memperhitungkan sebaran galat yang tidak rata.",
+        ),
+        (
+            r"^White was skipped: the White test needs more observations than its (\d+) terms \(have (\d+)\)\. "
+            r"Use breusch_pagan\(\) instead\.$",
+            r"White dilewati: uji White butuh observasi lebih banyak dari \1 sukunya (hanya ada \2). Gunakan "
+            r"breusch_pagan().",
+        ),
         (r"^(\S+) was skipped: (.*)$", r"\1 dilewati: \2"),
     ]
 }
+
+
+def _overall_id(text: str) -> str:
+    """Translate the overall verdict that normality_tests() adds as its first note."""
+    import re
+
+    extra = ""
+    m = re.search(
+        r" With (\d+) observations, regression p-values are close to right even when the errors are not "
+        r"bell-shaped\.$",
+        text,
+    )
+    if m:
+        extra = f" Dengan {m.group(1)} observasi, p-value regresi mendekati benar meski galat tidak berbentuk lonceng."
+        text = text[: m.start()]
+    what = "galat (residual)" if "errors (residuals)" in text else "data"
+    patterns = [
+        (
+            r"^Overall: none of the (\d+) tests finds",
+            "Secara keseluruhan: tidak satu pun dari {0} uji menemukan "
+            "penyimpangan yang jelas dari bentuk lonceng.",
+        ),
+        (
+            r"^Overall: all (\d+) tests agree",
+            "Secara keseluruhan: ke-{0} uji sepakat bahwa " + what + " tidak berbentuk lonceng.",
+        ),
+        (
+            r"^Overall: most tests \((\d+) of (\d+)\)",
+            "Secara keseluruhan: sebagian besar uji ({0} dari {1}) "
+            "menemukan bahwa " + what + " tidak berbentuk lonceng.",
+        ),
+        (
+            r"^Overall: the tests disagree \((\d+) of (\d+)",
+            "Secara keseluruhan: uji-uji tidak sepakat ({0} dari "
+            "{1} menemukan penyimpangan). Penyimpangannya, jika ada, ringan; plot Q-Q akan menunjukkan letaknya.",
+        ),
+    ]
+    for pattern, out in patterns:
+        m2 = re.match(pattern, text)
+        if m2:
+            return out.format(*m2.groups()) + extra
+    return text + extra
 
 
 def report_text(text: str, language: str) -> str:
@@ -713,5 +820,5 @@ def report_text(text: str, language: str) -> str:
 
     for pattern, repl in _REPORT_TEXT.get(language, []):
         if re.match(pattern, text):
-            return re.sub(pattern, repl, text)
+            return re.sub(pattern, repl, text)  # type: ignore[call-overload]
     return text

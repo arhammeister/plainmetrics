@@ -109,6 +109,7 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Are my instruments strong and valid? Was IV needed? | `diagnose_iv(result)` | First-stage F, Sargan, Wu-Hausman |
 | Which checks fit my data? | `suggest(obj)` | |
 | **What does my whole model say, and is it sound?** | `explain(model)` | reads 15 kinds of model, frequentist and Bayesian (new in 0.2.0) |
+| **The checks disagree. What should I do?** | `advise(model)` | weighs all results, gives options A, B, C with a pick and its source (new in 0.3.0) |
 | Do predicted probabilities match outcomes? (logit, probit) | `hosmer_lemeshow(model)` | Hosmer-Lemeshow |
 | Is a yes/no model's form right? | `link_test(model)` | Pregibon link test |
 | How well does it tell yes from no? | `classification(model)` | AUC, accuracy, sensitivity, specificity |
@@ -118,6 +119,37 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Do fixed effects matter, or would pooled OLS do? | `poolability(fixed)` | F test for fixed effects |
 | Is it bell-shaped, by every common test? | `normality_tests(x)`, `anderson_darling`, `lilliefors`, `dagostino`, `shapiro_francia` | six normality tests with one overall verdict |
 | Did my Bayesian sampler work? Does the model fit? | `bayes.diagnose(idata)` | R-hat, ESS, divergences, E-BFMI, tree depth, posterior predictive check, PSIS-LOO |
+
+## When the checks disagree
+
+New in 0.3.0: `pm.advise()` weighs mixed or conflicting results together and
+says what to do. Here it is on the Longley (1967) data that ships with
+statsmodels, a classic case where five of six predictors overlap:
+
+```python
+longley = sm.datasets.longley.load_pandas().data
+model = smf.ols("TOTEMP ~ GNPDEFL + GNP + UNEMP + ARMED + POP + YEAR", data=longley).fit()
+print(pm.advise(model, time_series=True).summary())
+```
+
+```text
+Decision advisor: 3 decisions to make (2 with mixed results).
+
+[~~] Overlapping predictors (multicollinearity) (mixed results). Suggested: B.
+     Combine them into one measure
+[..] Rows with an outsized pull (influential observations) (worth a look).
+     Suggested: A. Refit without them and compare
+[~~] Errors linked over time (autocorrelation) (mixed results). Suggested: D.
+     Keep the usual standard errors
+```
+
+Each decision, printed in full, explains why the checks disagree and which to
+trust, then lists the options (A, B, C...) with when each fits, what you gain,
+what it costs and code to try it, and gives the pick for your data with the
+textbook source (Wooldridge, Gujarati and Porter, Hair et al. and others). It
+covers every family of checks plainmetrics has, works in Bahasa Indonesia, and
+`.write_up()` gives wording for your thesis. See
+[docs/how-to/advise.md](docs/how-to/advise.md).
 
 ## Explain a whole model
 

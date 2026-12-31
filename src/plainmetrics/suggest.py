@@ -82,6 +82,10 @@ def suggest(obj, time_series: bool | None = None) -> Advice:
                 f"pm.diagnose(model{', time_series=True' if ts else ''})",
             ),
             ("Turn the results into a methods paragraph for your write-up.", "pm.diagnose(model).write_up()"),
+            (
+                "When checks disagree, weigh them together and get options A, B, C with a suggested pick.",
+                f"pm.advise(model{', time_series=True' if ts else ''})",
+            ),
         ]
         if ts:
             steps.insert(
@@ -97,6 +101,7 @@ def suggest(obj, time_series: bool | None = None) -> Advice:
             [
                 ("Read the whole model in plain English, with the checks that suit it.", "pm.explain(model)"),
                 ("See which kind of model plainmetrics takes it for.", "pm.model_kind(model)"),
+                ("When checks disagree, weigh them together and get a suggested option.", "pm.advise(model)"),
             ],
         )
 

@@ -52,3 +52,25 @@ def test_new_explanations_read_at_grade_8(rng):
         texts += [c.sentence for c in getattr(r, "coefficients", [])]
     grades = [_fk_grade(t) for t in texts]
     assert np.mean(grades) <= 8.0, f"average grade {np.mean(grades):.1f}"
+
+
+def test_decision_advice_reads_at_grade_8():
+    import statsmodels.api as sm
+
+    longley = sm.datasets.longley.load_pandas().data
+    engel = sm.datasets.engel.load_pandas().data
+    reports = [
+        pm.advise(
+            smf.ols("TOTEMP ~ GNPDEFL + GNP + UNEMP + ARMED + POP + YEAR", longley).fit(), time_series=True
+        ),
+        pm.advise(smf.ols("foodexp ~ income", engel).fit()),
+    ]
+    texts = []
+    for rep in reports:
+        for d in rep.decisions:
+            texts += [d.situation, d.why]
+            for o in d.options:
+                texts += [o.when, o.gains, o.costs]
+    # Citations such as "(Wooldridge, 2020, Ch. 8)" are dropped by _fk_grade with other brackets.
+    grades = [_fk_grade(t) for t in texts]
+    assert np.mean(grades) <= 8.0, f"average grade {np.mean(grades):.1f}"

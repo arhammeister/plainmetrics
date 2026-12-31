@@ -4,6 +4,69 @@ All notable changes to plainmetrics are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
 follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-31
+
+This release adds a decision advisor: when checks disagree, it weighs them
+together and says what to do. Everything from 0.1.0 and 0.2.0 works as before.
+
+### Added
+
+**Decision advisor**
+
+- `advise(obj)`: one call that weighs all check results together, family by
+  family. For each family that found a problem, gave mixed results or needs a
+  choice between models, it explains why the checks disagree and which to
+  trust, lists the options (A, B, C, D) with when each fits, what it gains,
+  what it costs and code to try it, and suggests the option that suits the
+  data, with the textbook or article behind the advice.
+- Takes a fitted model (runs its checks first), a `Report`, a `Result`, a list
+  of them, a fixed and a random effects model (runs the Hausman test),
+  Bayesian posterior samples, a Series or a DataFrame. `model=` passes the
+  model behind results you already have; `goal="predict"` tunes the advice for
+  prediction.
+- Covers every family of checks: functional form, multicollinearity,
+  influential rows, heteroskedasticity, autocorrelation, normality, yes/no
+  models, count models, panel models, instrumental variables, stationarity,
+  cointegration, and Bayesian sampling and fit.
+- Weighs results across families, for example: fix the model's shape first
+  when RESET fails; use Newey-West standard errors when the spread is uneven
+  and errors are linked over time; look at influential rows when the errors
+  are not bell-shaped; try negative binomial first when there is extra spread
+  and extra zeros.
+- New numbers behind the advice: a joint F test of the overlapping predictors
+  (checked against the restricted and unrestricted sums of squares), the
+  strongest correlated pair, an exact-collinearity check by matrix rank, and
+  the Newey-West (1994) lag rule for HAC standard errors.
+- `DecisionReport`, `Decision` and `Option` objects with `summary()`,
+  `explain(level=..., language=...)`, `to_markdown()`, `to_dict()`, Jupyter
+  display, `decision(issue)`, `mixed`, `clear`, `references` and
+  `write_up()`, which adds wording for the suggested choices to the methods
+  paragraph.
+- All advice in English and Bahasa Indonesia, with 35 cited sources.
+- `suggest()` now points to `advise()`.
+
+**Explanations and translations**
+
+- Bahasa Indonesia for Cook's distance, the overall verdict of
+  `normality_tests()`, the robust standard errors note of `explain()`, the
+  skipped-White note, and the names of more statistics.
+
+**Docs and examples**
+
+- Docs are grouped in four parts: tutorial, how-to recipes, reference and
+  explanation. New pages: how to decide when checks disagree, the advisor
+  reference, how the advisor weighs mixed results, and a Bahasa Indonesia page.
+- `examples/advise_real_data.py` on the Longley, Engel and US macro data that
+  ship with statsmodels.
+- Tests: Longley VIFs checked against R's `car::vif`, the joint F test against
+  the textbook formula, the HAC lag rule against its formula, every advice path
+  in every family, Indonesian completeness and reading level.
+
+### Changed
+
+- `influence()` results now carry the numbers behind the verdict in `params`,
+  so the explanation can be translated. The English text is unchanged.
+
 ## [0.2.0] - 2026-12-31
 
 This release reads whole regression models, frequentist and Bayesian, in

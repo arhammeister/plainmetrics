@@ -99,5 +99,12 @@ def influence(model, cutoff: float = 1.0) -> Result:
         statistic_name="largest Cook's distance",
         key="influence",
         outcome="problem" if problem else "ok",
-        params={},
+        params={
+            "n_bad": n_bad,
+            "cutoff": f"{cutoff:g}",
+            "worst": format_number(worst, 2),
+            "n_watch": n_watch,
+            "bad_rows": [(t["row"], format_number(t["cooks_d"], 2)) for t in top if t["cooks_d"] > cutoff],
+            "watch_rows": [(t["row"], format_number(t["cooks_d"], 2)) for t in top[:3]],
+        },
     )
