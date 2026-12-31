@@ -14,7 +14,10 @@ import pytest
 
 import plainmetrics as pm
 
-NOTEBOOKS = sorted((Path(__file__).resolve().parent.parent / "notebooks").glob("*.ipynb"))
+ALL_NOTEBOOKS = sorted((Path(__file__).resolve().parent.parent / "notebooks").glob("*.ipynb"))
+# The step-by-step guides; the app notebooks (app_*.ipynb, added in 0.5.0) are tested at the end.
+NOTEBOOKS = [p for p in ALL_NOTEBOOKS if not p.name.startswith("app_")]
+APP_NOTEBOOKS = [p for p in ALL_NOTEBOOKS if p.name.startswith("app_")]
 
 
 @pytest.fixture(autouse=True)
@@ -72,3 +75,32 @@ def test_notebook_runs_top_to_bottom(path, tmp_path, monkeypatch):
         # Added in 0.4.0: the quick starts also ask in plain words and save a Word report.
         assert namespace.get("answer", namespace.get("jawaban")).understood
         assert list(tmp_path.glob("*.docx"))
+
+
+# ---------------------------------------------------------------------------------------------------
+# Added in 0.5.0: one app notebook per module of the no-code app
+# ---------------------------------------------------------------------------------------------------
+
+
+def test_one_app_notebook_per_module():
+    from plainmetrics._gui_registry import modules
+
+    assert {p.name for p in APP_NOTEBOOKS} == {f"app_{m.key}.ipynb" for m in modules()}
+
+
+@pytest.mark.parametrize("path", APP_NOTEBOOKS, ids=lambda p: p.name)
+def test_app_notebook_pins_a_version_and_opens_the_app(path):
+    pytest.importorskip("ipywidgets")
+    text = path.read_text(encoding="utf-8")
+    pins = set(re.findall(r"plainmetrics\[[a-z_,]+\]==([0-9]+\.[0-9]+\.[0-9]+)", text))
+    assert len(pins) == 1
+    assert "Open In Colab" in text and "Kirim masukan" in text
+    namespace: dict = {}
+    result = None
+    for i, source in enumerate(_code_cells(path)):
+        lines = source.rstrip().splitlines()
+        exec(compile("\n".join(lines[:-1]), f"{path.name} cell {i}", "exec"), namespace)  # noqa: S102
+        result = eval(compile(lines[-1], f"{path.name} cell {i}", "eval"), namespace)  # noqa: S307
+    assert isinstance(result, pm.App)
+    module = path.stem.removeprefix("app_")
+    assert module in result.modules

@@ -35,9 +35,28 @@ plots = ["matplotlib>=3.5"]
 bayes = ["arviz>=0.17"]
 garch = ["arch>=6"]
 report = ["python-docx>=1.1"]
-all = ["linearmodels>=4.27", "matplotlib>=3.5", "arviz>=0.17", "arch>=6", "python-docx>=1.1"]
-test = ["pytest>=7", "pytest-cov>=5", "hypothesis>=6.100", "linearmodels>=4.27", "matplotlib>=3.5", "arviz>=0.17", "openpyxl>=3", "arch>=6", "python-docx>=1.1"]
-dev = ["pytest>=7", "pytest-cov>=5", "hypothesis>=6.100", "linearmodels>=4.27", "matplotlib>=3.5", "arviz>=0.17", "openpyxl>=3", "arch>=6", "python-docx>=1.1", "ruff>=0.6", "mypy>=1.10", "pre-commit>=3", "build", "twine"]
+all = ["linearmodels>=4.27", "matplotlib>=3.5", "arviz>=0.17", "arch>=6", "python-docx>=1.1", "ipywidgets>=7.6", "openpyxl>=3", "pdfplumber>=0.10", "pyyaml>=6"]
+# Added in 0.5.0: the no-code Colab app (pm.gui) and one extra per app module. Each module extra is
+# the app plus what that module needs; a part that needs another package adds it to its own line.
+gui = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+logs = ["pdfplumber>=0.10", "pyyaml>=6", "openpyxl>=3"]
+management = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+econometrics = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3", "linearmodels>=4.27", "arch>=6"]
+engineering = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+civil = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+electrical = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+mechanical = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+petroleum_mining = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+aerospace = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+geology = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+geophysics = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+chemistry = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+logistics = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+operations = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+project_management = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+actuarial = ["ipywidgets>=7.6", "matplotlib>=3.5", "python-docx>=1.1", "openpyxl>=3"]
+test = ["pytest>=7", "pytest-cov>=5", "hypothesis>=6.100", "linearmodels>=4.27", "matplotlib>=3.5", "arviz>=0.17", "openpyxl>=3", "arch>=6", "python-docx>=1.1", "ipywidgets>=7.6", "pdfplumber>=0.10", "pyyaml>=6"]
+dev = ["pytest>=7", "pytest-cov>=5", "hypothesis>=6.100", "linearmodels>=4.27", "matplotlib>=3.5", "arviz>=0.17", "openpyxl>=3", "arch>=6", "python-docx>=1.1", "ipywidgets>=7.6", "pdfplumber>=0.10", "pyyaml>=6", "ruff>=0.6", "mypy>=1.10", "pre-commit>=3", "build", "twine"]
 docs = ["mkdocs>=1.5", "mkdocs-material>=9"]
 
 [project.urls]
@@ -68,7 +87,7 @@ files = ["src/plainmetrics"]
 # Modules added in 0.4.0 are fully typed (they also pass `mypy --strict`); older modules
 # move over one at a time.
 [[tool.mypy.overrides]]
-module = ["plainmetrics.normality_more", "plainmetrics.mvnormality", "plainmetrics.collinearity", "plainmetrics.method_picker", "plainmetrics.easy", "plainmetrics._hints", "plainmetrics._dual", "plainmetrics.ask", "plainmetrics.word", "plainmetrics.validity", "plainmetrics._pls_extras", "plainmetrics.questionnaire", "plainmetrics.questionnaire_read", "plainmetrics._questionnaire_items"]
+module = ["plainmetrics.normality_more", "plainmetrics.mvnormality", "plainmetrics.collinearity", "plainmetrics.method_picker", "plainmetrics.easy", "plainmetrics._hints", "plainmetrics._dual", "plainmetrics.ask", "plainmetrics.word", "plainmetrics._gui_registry", "plainmetrics._gui_parts", "plainmetrics.gui", "plainmetrics._gui_forms_core", "plainmetrics._gui_forms_management", "plainmetrics._gui_forms_econometrics", "plainmetrics.logs", "plainmetrics._log_word", "plainmetrics.descriptives", "plainmetrics.questionnaire", "plainmetrics.questionnaire_read", "plainmetrics._questionnaire_items", "plainmetrics._gui_forms_questionnaire", "plainmetrics.validity", "plainmetrics._pls_extras"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 disallow_untyped_calls = true
