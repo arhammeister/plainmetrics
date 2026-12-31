@@ -12,14 +12,16 @@ one column per item.
 import pandas as pd
 import plainmetrics as pm
 
-ratings = pd.DataFrame({          # 1 = not relevant ... 4 = highly relevant
-    "trust_1": [4, 4, 3, 4, 4, 3],
-    "trust_2": [4, 3, 4, 4, 2, 4],
-    "trust_3": [1, 2, 2, 3, 1, 2],
-})
+ratings = pd.DataFrame(
+    {  # 1 = not relevant ... 4 = highly relevant
+        "trust_1": [4, 4, 3, 4, 4, 3],
+        "trust_2": [4, 3, 4, 4, 2, 4],
+        "trust_3": [1, 2, 2, 3, 1, 2],
+    }
+)
 cvi = pm.content_validity(ratings)
-print(cvi)                          # verdict, meaning and what to do next
-cvi.details["items"]                # I-CVI, modified kappa and the cut-off per item
+print(cvi)  # verdict, meaning and what to do next
+cvi.details["items"]  # I-CVI, modified kappa and the cut-off per item
 ```
 
 Here `trust_3` falls below the cut-off (0.78 with six experts), so rewrite or drop it.
@@ -27,11 +29,13 @@ Here `trust_3` falls below the cut-off (0.78 with six experts), so rewrite or dr
 Other ways experts can rate items:
 
 ```python
-# Lawshe: 1 = not necessary, 2 = useful but not essential, 3 = essential
-print(pm.lawshe_cvr(essential_ratings))
+# Lawshe: 1 = not necessary, 2 = useful but not essential, 3 = essential (8 experts)
+essential = pd.DataFrame({"trust_1": [3, 3, 3, 3, 3, 3, 3, 2], "trust_2": [3, 2, 3, 1, 3, 2, 3, 2]})
+print(pm.lawshe_cvr(essential))
 
 # Aiken's V on any scale, for example 1-5, with an interval
-print(pm.aikens_v(ratings_1_to_5, low=1, high=5))
+scores = pd.DataFrame({"trust_1": [5, 5, 4, 5, 4, 5, 5], "trust_2": [2, 3, 1, 4, 2, 3, 2]})
+print(pm.aikens_v(scores, low=1, high=5))
 ```
 
 ## Criterion validity: does the scale go with an outside measure?
@@ -50,7 +54,11 @@ Add `controls=[...]` to see whether the scale adds to predictors you already hav
 ```python
 res = pm.nomological_validity(
     df,
-    constructs={"like": ["like_1", "like_2", "like_3"], "cusa": "cusa", "loyalty": ["cusl_1", "cusl_2", "cusl_3"]},
+    constructs={
+        "like": ["like_1", "like_2", "like_3"],
+        "cusa": "cusa",
+        "loyalty": ["cusl_1", "cusl_2", "cusl_3"],
+    },
     expected={("like", "cusa"): "+", ("cusa", "loyalty"): "+"},
 )
 print(res)

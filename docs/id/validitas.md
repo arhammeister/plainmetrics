@@ -13,14 +13,18 @@ import pandas as pd
 import plainmetrics as pm
 
 pm.language("id")
-penilaian = pd.DataFrame({        # 1 = tidak relevan ... 4 = sangat relevan
-    "trust_1": [4, 4, 3, 4, 4, 3],
-    "trust_2": [4, 3, 4, 4, 2, 4],
-    "trust_3": [1, 2, 2, 3, 1, 2],
-})
-print(pm.content_validity(penilaian))   # I-CVI, S-CVI/Ave, S-CVI/UA dan kappa termodifikasi
-print(pm.lawshe_cvr(penilaian_esensial))  # skala 1-3: 3 = esensial
-print(pm.aikens_v(penilaian_1_5, low=1, high=5))
+penilaian = pd.DataFrame(
+    {  # 1 = tidak relevan ... 4 = sangat relevan
+        "trust_1": [4, 4, 3, 4, 4, 3],
+        "trust_2": [4, 3, 4, 4, 2, 4],
+        "trust_3": [1, 2, 2, 3, 1, 2],
+    }
+)
+print(pm.content_validity(penilaian))  # I-CVI, S-CVI/Ave, S-CVI/UA dan kappa termodifikasi
+esensial = pd.DataFrame({"trust_1": [3, 3, 3, 3, 3, 3, 3, 2], "trust_2": [3, 2, 3, 1, 3, 2, 3, 2]})
+print(pm.lawshe_cvr(esensial))  # skala 1-3: 3 = esensial
+skor = pd.DataFrame({"trust_1": [5, 5, 4, 5, 4, 5, 5], "trust_2": [2, 3, 1, 4, 2, 3, 2]})
+print(pm.aikens_v(skor, low=1, high=5))
 ```
 
 Batas yang dipakai: I-CVI 1,00 untuk 3-5 ahli dan 0,78 untuk 6 ahli atau lebih; S-CVI/Ave 0,90; CVR kritis
@@ -36,11 +40,13 @@ print(pm.criterion_validity(df, ["like_1", "like_2", "like_3"], "cusl_1", contro
 ## Validitas nomologis
 
 ```python
-print(pm.nomological_validity(
-    df,
-    constructs={"like": ["like_1", "like_2", "like_3"], "cusa": "cusa"},
-    expected={("like", "cusa"): "+"},
-))
+print(
+    pm.nomological_validity(
+        df,
+        constructs={"like": ["like_1", "like_2", "like_3"], "cusa": "cusa"},
+        expected={("like", "cusa"): "+"},
+    )
+)
 ```
 
 Semua angka diperiksa terhadap tabel Polit dkk. (2007), Ayre dan Scally (2014), statsmodels dan R.

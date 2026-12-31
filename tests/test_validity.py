@@ -305,3 +305,18 @@ def test_validity_example_runs():
 
     path = Path(__file__).resolve().parents[1] / "examples" / "validity_example.py"
     runpy.run_path(str(path), run_name="__main__")
+
+
+@pytest.mark.parametrize("page", ["docs/how-to/validity.md", "docs/id/validitas.md"])
+def test_doc_snippets_run(page):
+    """Every Python block of the validity pages runs, in order, as a student would paste them."""
+    import contextlib
+    import io
+    import re
+
+    text = (Path(__file__).resolve().parents[1] / page).read_text(encoding="utf-8")
+    ns: dict = {}
+    with contextlib.redirect_stdout(io.StringIO()):
+        for block in re.findall(r"```python\n(.*?)```", text, flags=re.S):
+            exec(compile(block, page, "exec"), ns)  # noqa: S102 - our own documentation
+    pm.language("en")

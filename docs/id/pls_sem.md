@@ -269,9 +269,9 @@ print(fit.write_up(language="id"))  # paragraf metode dan hasil yang bisa Anda s
 ## Kecocokan model, Q-squared blindfolding dan interval BCa (versi 0.5.0)
 
 ```python
-print(fit.fit_indices())    # SRMR dan d_ULS; di bawah 0,08 baik
-print(fit.blindfolding())   # Q-squared Stone-Geisser, jarak penghilangan 7
-print(fit.bca())            # interval BCa untuk jalur, efek total dan efek tidak langsung
+print(fit.fit_indices())  # SRMR dan d_ULS; di bawah 0,08 baik
+print(fit.blindfolding())  # Q-squared Stone-Geisser, jarak penghilangan 7
+print(fit.bca())  # interval BCa untuk jalur, efek total dan efek tidak langsung
 ```
 
 Angkanya sama dengan R cSEM (SRMR), semPLS (Q-squared) dan boot (BCa).
