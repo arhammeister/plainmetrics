@@ -127,15 +127,23 @@ def model_kind(model) -> str:
 
     Returns one of: "ols", "wls", "gls", "logit", "probit", "poisson",
     "negbin", "glm", "quantile", "rlm", "regularized", "panel_fe",
-    "panel_re", "panel_pooled", "panel_other", "iv", "bayes", "cox", or "other".
-    Added in 0.4.0: "arima", "var", "vecm", "ardl", "uecm", "garch",
-    "markov", "sur", "3sls", "unobserved_components", "exp_smoothing",
-    "ets", "nls", "sfa" and "dynamic_panel".
+    "panel_re", "panel_pooled", "panel_other", "iv", "bayes", "cox", or "other";
+    or, for categorical and limited outcomes, "ordered", "multinomial",
+    "conditional_logit", "tobit", "truncated", "heckman", "beta",
+    "fractional", "zero_inflated", "hurdle", "gee" or "re_binary"; or, for
+    time series, systems, frontiers and curves (also added in 0.4.0),
+    "arima", "var", "vecm", "ardl", "uecm", "garch", "markov", "sur", "3sls",
+    "unobserved_components", "exp_smoothing", "ets", "nls", "sfa" and
+    "dynamic_panel".
     """
     if _is_bayesian(model):
         return "bayes"
+    from ._limited import limited_kind
     from ._registry import extra_kind
 
+    limited = limited_kind(model)
+    if limited is not None:
+        return limited
     extra = extra_kind(model)
     if extra is not None:
         return extra
@@ -868,6 +876,10 @@ def explain(
             "Did you pass the model before calling .fit()?"
         )
     kind = model_kind(model)
+    from ._limited import LIMITED_KINDS, explain_limited
+
+    if kind in LIMITED_KINDS:
+        return explain_limited(model, kind, alpha, checks=checks)
     name, about = _KIND_TEXT.get(
         kind,
         (

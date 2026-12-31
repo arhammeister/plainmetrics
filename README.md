@@ -126,6 +126,15 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Compare like with like | `match(df, treatment, covariates, outcome)` | propensity score matching or weighting, balance (new in 0.4.0) |
 | Are nearby places alike? Which spatial model? | `morans_i(x, w)`, `spatial_diagnostics(model, w)`, `spatial_regression(...)` | Moran's I, LM tests, spatial lag and error models (new in 0.4.0) |
 | Trade between countries, with zeros | `ppml(formula, df, fixed_effects)` | PPML gravity model, RESET (new in 0.4.0) |
+| Is it bell-shaped, by every test there is? Which way is it off? | `normality_tests(x, include="all")`, `kolmogorov_smirnov`, `cramer_von_mises`, `pearson_chi_square`, `skewness_test`, `kurtosis_test`, `bonett_seier`, `ryan_joiner` | 12 normality tests, each matching R (new in 0.4.0) |
+| Are several variables bell-shaped together (before SEM, MANOVA, factor analysis)? | `multivariate_normality(df)`, `mardia`, `henze_zirkler`, `royston` | Mardia, Henze-Zirkler, Royston (new in 0.4.0) |
+| Which predictors overlap, how much, and where? | `collinearity(model)`, `tolerance`, `condition_index`, `farrar_glauber`, `klein`, `gvif`, `collinearity_indicators` | tolerance, Belsley condition indices and variance proportions, Farrar-Glauber, Klein, GVIF, Theil (new in 0.4.0) |
+| A 1-5 rating or other ordered categories | `ordered(formula, df)`, `brant(model)` | ordered logit or probit, Brant test of parallel lines (new in 0.4.0) |
+| A choice among options (bus, car, train) | `multinomial(formula, df)`, `conditional_logit(...)`, `iia(model)` | multinomial and conditional logit, Hausman-McFadden IIA test (new in 0.4.0) |
+| An outcome piled at a limit, cut off, or seen for some rows only | `tobit(...)`, `truncated(...)`, `heckman(selection, outcome, df)` | Tobit with conditional moment tests, truncated regression, Heckman with selection test (new in 0.4.0) |
+| A share or proportion | `beta_regression(...)`, `fractional(...)` | beta and fractional regression, precision and RESET tests (new in 0.4.0) |
+| Counts with many zeros | `zero_inflated(...)`, `hurdle(...)`, `vuong(a, b)` | zero-inflated and hurdle models, Vuong test (new in 0.4.0) |
+| The same people measured again and again | `gee(formula, df, group)`, `re_logit(...)`, `re_probit(...)`, `fe_logit(...)` | GEE with QIC, random and fixed effects panel logit and probit (new in 0.4.0) |
 | What does my ARIMA, VAR, VECM, ARDL, GARCH or Markov switching model say? | `explain(model)` | forecasts, Granger causality, impulse responses, long-run effects, volatility half-life, regimes (new in 0.4.0) |
 | Is my time series model stable? Are patterns left? | `stability(model)`, `portmanteau(var)`, `mcleod_li(garch)`, `sign_bias(garch)` | roots, Lütkepohl portmanteau, McLeod-Li, Engle-Ng sign bias (new in 0.4.0) |
 | Is there a long-run link? How many? | `bounds_test(ardl)`, `coint_rank(vecm)` | Pesaran-Shin-Smith bounds test, Johansen trace test (new in 0.4.0) |

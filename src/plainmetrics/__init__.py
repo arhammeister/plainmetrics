@@ -16,8 +16,28 @@ from ._result import Report, Result
 from .advisor import advise
 from .autocorrelation import breusch_godfrey, durbin_watson, ljung_box
 from .binary import classification, hosmer_lemeshow, link_test, separation
+from .categorical import brant, conditional_logit, iia, multinomial, ordered
 from .causality import granger
+from .censored import (
+    heckman,
+    heckman_identification,
+    selection_test,
+    tobit,
+    tobit_heteroskedasticity,
+    tobit_normality,
+    tobit_reset,
+    truncated,
+)
 from .cointegration import engle_granger, johansen
+from .collinearity import (
+    collinearity,
+    collinearity_indicators,
+    condition_index,
+    farrar_glauber,
+    gvif,
+    klein,
+    tolerance,
+)
 from .context import Context, context
 from .count import excess_zeros, overdispersion
 from .diagnose import diagnose
@@ -44,9 +64,20 @@ from .gravity import ppml
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
+from .longitudinal import (
+    fe_logit,
+    gee,
+    gee_clusters,
+    qic,
+    random_effect_test,
+    re_logit,
+    re_probit,
+    working_correlation,
+)
 from .matching import match
 from .models import explain, model_kind
 from .multicollinearity import vif
+from .mvnormality import henze_zirkler, mardia, multivariate_normality, royston
 from .nls import NLSResults, nls
 from .normality import (
     anderson_darling,
@@ -56,6 +87,15 @@ from .normality import (
     normality_tests,
     shapiro_francia,
     shapiro_wilk,
+)
+from .normality_more import (
+    bonett_seier,
+    cramer_von_mises,
+    kolmogorov_smirnov,
+    kurtosis_test,
+    pearson_chi_square,
+    ryan_joiner,
+    skewness_test,
 )
 from .panel import hausman, poolability
 from .plots import plot
@@ -69,6 +109,7 @@ from .process import (
     moderation,
     process,
 )
+from .proportions import beta_regression, fractional, fractional_reset, precision_test
 from .scales import (
     ReliabilityReport,
     ave,
@@ -98,6 +139,7 @@ from .tsmodels import (
     var_granger,
     var_normality,
 )
+from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 
 __version__ = "0.3.0"
 
@@ -191,6 +233,36 @@ __all__ = [
     "spatial_diagnostics",
     "spatial_regression",
     "ppml",
+    # Added in 0.4.0: categorical and limited outcome models
+    "ordered",
+    "multinomial",
+    "conditional_logit",
+    "brant",
+    "iia",
+    "tobit",
+    "truncated",
+    "heckman",
+    "tobit_normality",
+    "tobit_heteroskedasticity",
+    "tobit_reset",
+    "selection_test",
+    "heckman_identification",
+    "beta_regression",
+    "fractional",
+    "precision_test",
+    "fractional_reset",
+    "zero_inflated",
+    "hurdle",
+    "vuong",
+    "zero_overdispersion",
+    "gee",
+    "qic",
+    "working_correlation",
+    "gee_clusters",
+    "re_logit",
+    "re_probit",
+    "fe_logit",
+    "random_effect_test",
     "advise",
     "Decision",
     "DecisionReport",
@@ -213,6 +285,25 @@ __all__ = [
     "dagostino",
     "shapiro_francia",
     "normality_tests",
+    # Added in 0.4.0: more normality and collinearity tests
+    "kolmogorov_smirnov",
+    "cramer_von_mises",
+    "pearson_chi_square",
+    "skewness_test",
+    "kurtosis_test",
+    "bonett_seier",
+    "ryan_joiner",
+    "mardia",
+    "henze_zirkler",
+    "royston",
+    "multivariate_normality",
+    "tolerance",
+    "condition_index",
+    "farrar_glauber",
+    "klein",
+    "gvif",
+    "collinearity",
+    "collinearity_indicators",
     "Advice",
     "suggest",
     "plot",
