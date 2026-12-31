@@ -18,6 +18,31 @@ removed: existing calls give the same answers.
 
 ### Added
 
+**The easiest way in (no coding needed)**
+
+- `pm.load(file)` reads a CSV or Excel file (sheet by name or position) and prints each column, the kind
+  of values it holds and its empty cells. It tidies column names, drops empty rows and columns left over
+  from Excel, and reads decimal-comma numbers (`3,5`) as numbers. In Google Colab, `pm.load()` opens an
+  upload button; `pm.load("sample")` loads practice data. Only CSV and Excel files are read, nothing in
+  them is run, and files over 100 MB are refused.
+- `pm.analyze(data, y=..., x=...)` runs a whole analysis from column names, with no formula: it picks the
+  method (linear regression for a number, logistic regression for yes/no, text predictors as groups),
+  fits it, explains it, runs the checks and says what to do next. `group=` compares groups through
+  `pm.compare`; `mediator=` and `moderator=` run the PROCESS models. It returns an `Analysis` with the
+  method and why, what was done to the data, the full report, the model, the `which_method` options, the
+  equivalent code and `.save("results.xlsx")`. Column names only reach a formula after a strict name
+  check.
+- `pm.check_data(df)`, `pm.start()` (a four-step guide) and `pm.language("id")` (every explanation in
+  Bahasa Indonesia in one line).
+- Plain error messages with the fix, in English and Bahasa Indonesia (`pm.DataProblem`): a misspelled
+  column or file name comes with the closest match, text where a number is needed says how to make 0/1
+  columns, and left-out rows are counted. The column checks in `compare`, the group and crosstab tests,
+  `make_dummies`, `plot_interaction`, the PROCESS functions and the one-call model fitters now also
+  suggest the closest column name.
+- Two short Colab notebooks (four steps each): `notebooks/quick_start_en.ipynb` and
+  `notebooks/mulai_cepat_id.ipynb`. A 5-minute quick start opens the README and the docs, with a how-to,
+  a reference page, an explanation and an Indonesian page.
+
 **Choosing a method**
 
 - Research-question method picker: `pm.which_method(outcome, goal=, data_type=, groups=, repeated=,
@@ -398,6 +423,8 @@ each checked in the tests against the R package named here)
 - The chi-square difference test of `fit.compare()` treats a tiny negative difference (optimizer rounding)
   as zero, so equal-fitting nested models are compared on every SciPy version.
 - `pm.advise()` no longer fails when a family or source has no short title or citation registered.
+- `pm.explain()` no longer stops with an OverflowError on a logistic or count model whose coefficient is
+  huge (perfect prediction); the ratio reads as infinite instead.
 
 ### Security and quality audit of 0.1 to 0.3
 

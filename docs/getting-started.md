@@ -1,5 +1,8 @@
 # Getting started
 
+New to coding? The [5-minute quick start](tutorials/quick-start.md) loads your file and runs a
+full analysis with two lines: `data = pm.load("file.xlsx")` and `pm.analyze(data, y=..., x=...)`.
+
 ## Install
 
 ```bash

@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from ._groupdata import samples_from
+from ._hints import did_you_mean
 
 _COLOURS = {True: "#1d4ed8", False: "#4b5563", None: "#4b5563"}
 
@@ -80,7 +81,7 @@ def plot_interaction(
     plt = _plt()
     for c in (y, x, trace):
         if c not in data.columns:
-            raise KeyError(f"Column {c!r} is not in the data.")
+            raise KeyError(f"Column {c!r} is not in the data.{did_you_mean(c, data.columns)}")
     means = data.groupby([trace, x], observed=True)[y].mean().unstack(x)
     fig, ax = plt.subplots(figsize=figsize)
     for level, row in means.iterrows():

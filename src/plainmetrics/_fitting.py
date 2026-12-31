@@ -12,6 +12,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ._hints import did_you_mean
+
 _NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.]*$")
 
 
@@ -38,7 +40,9 @@ def check_column(data: pd.DataFrame, name: str, role: str) -> str:
     """Check that ``name`` is a column of ``data``."""
     if not isinstance(name, str) or name not in data.columns:
         cols = ", ".join(map(str, list(data.columns)[:12]))
-        raise ValueError(f"The {role} column {name!r} is not in the data. Columns are: {cols}.")
+        raise ValueError(
+            f"The {role} column {name!r} is not in the data.{did_you_mean(name, data.columns)} Columns are: {cols}."
+        )
     return name
 
 

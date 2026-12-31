@@ -31,6 +31,7 @@ from scipy import stats
 
 from . import _config
 from ._advice_core import Msg, and_list
+from ._hints import did_you_mean
 from ._msgresult import M
 from ._result import WIDTH, Report, Result, _md_escape, format_number, format_p
 
@@ -578,7 +579,8 @@ def _check_data(data, cols: list[str], y: str) -> tuple[pd.DataFrame, int]:
         raise TypeError("data must be a pandas DataFrame with one column per variable.")
     missing = [c for c in cols if c not in data.columns]
     if missing:
-        raise KeyError(f"These columns are not in the data: {missing}.")
+        hints = "".join(did_you_mean(c, data.columns) for c in missing)
+        raise KeyError(f"These columns are not in the data: {missing}.{hints}")
     if len(set(cols)) != len(cols):
         dup = sorted({c for c in cols if cols.count(c) > 1})
         raise ValueError(f"A variable cannot play two roles at once: {dup}.")

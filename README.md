@@ -7,6 +7,35 @@
 
 Econometrics tests that explain their results in plain English.
 
+## Quick start: 5 minutes, no coding
+
+Open the **[quick start notebook](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/quick_start_en.ipynb)**
+(Bahasa Indonesia: **[mulai cepat](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/mulai_cepat_id.ipynb)**)
+in Google Colab and press ▶ on each cell. Nothing to install. Or in any Python:
+
+```python
+import plainmetrics as pm
+
+data = pm.load("my_data.xlsx")  # CSV or Excel; in Colab, pm.load() opens an upload button
+pm.analyze(data, y="loyalty", x=["price", "trust"])  # picks the method, runs it, explains it, checks it
+```
+
+That is the whole analysis. `pm.load` prints each column and the kind of values it holds. `pm.analyze`
+says which method it ran and why, what each result means and what to do next. Other questions use
+the same call:
+
+```python
+pm.analyze(data, y="score", group="class")  # compare groups
+pm.analyze(data, y="loyalty", x="price", mediator="trust")  # mediation
+pm.analyze(data, y="loyalty", x="price", moderator="age")  # moderation
+pm.which_method(ask=True)  # not sure which method fits? answer one question at a time
+pm.language("id")  # every explanation in Bahasa Indonesia
+pm.start()  # this guide, printed
+```
+
+Typing mistakes get a plain answer, not a traceback: `There is no column called 'Loyality'. Did you
+mean 'loyalty'?` Practise first with `data = pm.load("sample")`.
+
 Most statistics packages give you a test statistic and a p-value and stop
 there. Students and applied researchers then have to work out what the
 numbers mean, whether they matter, and what to do about them. plainmetrics
@@ -74,6 +103,7 @@ regression, run the classic assumption checks in one call, read each
 verdict and next step, try the usual fixes, draw the plots and save the
 results to Excel. Nothing needs installing.
 
+- Quickest start (4 cells): [Quick start](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/quick_start_en.ipynb) and [Mulai cepat](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/mulai_cepat_id.ipynb)
 - Bahasa Indonesia: [Panduan skripsi](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/panduan_skripsi_id.ipynb)
 - English: [Thesis guide](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/thesis_guide_en.ipynb)
 
@@ -93,6 +123,7 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 
 | Question | Function | Test |
 |---|---|---|
+| Analyse my file in one call, no formulas | `load(file)`, `analyze(data, y=..., x=...)` | picks, runs and explains the method |
 | All the usual regression checks at once | `diagnose(model)` | runs the ones below that fit |
 | Is the spread of the errors constant? | `breusch_pagan(model)`, `white(model)` | Breusch-Pagan, White |
 | Do errors follow each other over time? | `durbin_watson(model)`, `breusch_godfrey(model)` | Durbin-Watson, Breusch-Godfrey |
