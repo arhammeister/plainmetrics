@@ -52,14 +52,14 @@ Her three hypotheses:
 A construct in the middle that carries an effect is a **mediator**. Sari
 asks plainmetrics which method fits.
 
-**With the menus.** Open the GUI and go to the method picker. Answer the
-questions: the outcome is a rating, the variables are questionnaire
-constructs, there is a mediator. The picker shows the options and its
-suggestion.
+**With the menus.** Run the cell below. In the method menu (step 3), choose
+**Help me choose a method**, answer its boxes (the outcome is a rating, the
+variables are questionnaire constructs, there is a mediator) and press
+**Run**. The result shows the options and the suggestion.
 
 ```python
 # GUI
-pm.gui()  # the core module; the method picker is one of its tabs
+pm.gui()  # the core module: the method menu includes "Help me choose a method"
 ```
 
 **In code.** The same questions as one call:
@@ -93,9 +93,10 @@ Sari needs statements for each construct, the answer scale, the number of
 respondents and a questionnaire she can send. She asks the questionnaire
 helper.
 
-**With the menus.** In the GUI, open the questionnaire form, pick
-"PLS-SEM", type the four constructs and what customers rate ("this coffee
-shop"), and press the button to make the files.
+**With the menus.** In `pm.gui(modules=["management"])`, choose **Plan a
+questionnaire** in the method menu (it needs no file), pick PLS-SEM, type
+the four constructs and what customers rate ("this coffee shop"), and press
+**Run**. The plan appears under the button, with the code to save the files.
 
 **In code.**
 
@@ -170,9 +171,10 @@ answers = pm.datasets.load("coffee_shop")
 answers.to_excel("answers.xlsx", index=False)
 ```
 
-**With the menus.** In the GUI, press "Upload file", choose `answers.xlsx`,
-and check the column list: each column, the kind of answers it holds and any
-empty cells.
+**With the menus.** In step 2 (**Your data**), press **Upload / Unggah**,
+choose `answers.xlsx`, read the column list (each column, the kind of answers
+it holds and any empty cells) and press **Looks right, use it**. Then choose
+**Read my questionnaire answers** in the method menu and press **Run**.
 
 **In code.** `pm.read_questionnaire` reads the file, recognises each kind of
 question, groups the statements into constructs and lists the methods that
@@ -215,8 +217,10 @@ print(data[["service_quality", "price_fairness", "satisfaction", "loyalty"]].des
 Before testing any path, Sari checks that each construct's statements hang
 together and that the constructs are different from each other.
 
-**With the menus.** In the management module, choose the reliability form,
-pick the four constructs and press Run.
+**With the menus.** In the management module, choose **Questionnaire
+reliability and validity (alpha, CR, AVE, HTMT)**, write one line per
+construct in the box (`service_quality: SQ1, SQ2, SQ3, SQ4`, and so on) and
+press **Run**. For the whole model, choose **PLS-SEM (SmartPLS-style)**.
 
 ```python
 # GUI
@@ -312,8 +316,8 @@ the interval and "supported" or "not supported".
 **5. Discussion.** What the numbers mean for Kopi Senja: satisfaction is the
 key to loyalty, and service and prices both raise satisfaction.
 
-**With the menus.** After Run, press "Download Word report" and pick the
-language.
+**With the menus.** Under any result, press **Make a Word report**. The
+report is in the language chosen in step 1.
 
 **In code.** Every result saves a Word report: what was run and why, an
 APA-style table, sentences to adapt, the checks and the plain-language
@@ -338,12 +342,12 @@ clear method, clear story. Well done."
 
 | Step | Menus (GUI) | Code |
 |---|---|---|
-| Choose the method | Method picker | `pm.which_method(...)` |
-| Write the questionnaire | Questionnaire form | `pm.questionnaire(...)`, `.save_word()`, `.save_sheet()`, `.apps_script()` |
-| Read the answers | Upload file, check columns | `pm.read_questionnaire(...)`, `.scores()` |
-| Check the scales | Reliability form | `pm.reliability(...)` |
-| Test the model | PLS-SEM form, Run | `pm.pls_sem(...)`, `pm.analyze(...)` |
-| Write chapter 4 | Download Word report | `.save_word(...)`, `pm.word_report(...)` |
+| Choose the method | Help me choose a method | `pm.which_method(...)` |
+| Write the questionnaire | Plan a questionnaire | `pm.questionnaire(...)`, `.save_word()`, `.save_sheet()`, `.apps_script()` |
+| Read the answers | Upload / Unggah, then Read my questionnaire answers | `pm.read_questionnaire(...)`, `.scores()` |
+| Check the scales | Questionnaire reliability and validity | `pm.reliability(...)` |
+| Test the model | PLS-SEM (SmartPLS-style) | `pm.pls_sem(...)`, `pm.analyze(...)` |
+| Write chapter 4 | Make a Word report | `.save_word(...)`, `pm.word_report(...)` |
 
 Next: the [how-to recipes for questionnaires](../how-to/questionnaire.md),
 the [reference](../reference/questionnaire.md) and

@@ -55,13 +55,14 @@ Tiga hipotesisnya:
 Konstruk di tengah yang membawa pengaruh disebut **mediator**. Sari bertanya
 kepada plainmetrics metode mana yang cocok.
 
-**Dengan menu.** Buka GUI dan masuk ke pemilih metode. Jawab pertanyaannya:
-hasilnya berupa penilaian (rating), variabelnya konstruk kuesioner, ada
-mediator. Pemilih metode menampilkan pilihan dan sarannya.
+**Dengan menu.** Jalankan sel di bawah. Di menu metode (langkah 3), pilih
+**Bantu saya memilih metode**, isi kotaknya (hasilnya berupa penilaian,
+variabelnya konstruk kuesioner, ada mediator) lalu tekan **Jalankan**.
+Hasilnya menampilkan pilihan dan sarannya.
 
 ```python
 # GUI
-pm.gui()  # modul inti; pemilih metode adalah salah satu tab-nya
+pm.gui()  # modul inti: menu metodenya berisi "Bantu saya memilih metode"
 ```
 
 **Dalam kode.** Pertanyaan yang sama dalam satu baris perintah:
@@ -96,9 +97,11 @@ pilihan A.
 Sari butuh pernyataan untuk setiap konstruk, skala jawaban, jumlah responden
 dan kuesioner yang siap disebar. Ia memakai pembantu kuesioner.
 
-**Dengan menu.** Di GUI, buka formulir kuesioner, pilih "PLS-SEM", ketik
-empat konstruk dan apa yang dinilai pelanggan ("kedai kopi ini"), lalu tekan
-tombol untuk membuat file.
+**Dengan menu.** Di `pm.gui(modules=["management"])`, pilih **Rancang
+kuesioner** di menu metode (tidak perlu file), pilih PLS-SEM, ketik empat
+konstruk dan apa yang dinilai pelanggan ("kedai kopi ini"), lalu tekan
+**Jalankan**. Rencananya muncul di bawah tombol, beserta kode untuk menyimpan
+filenya.
 
 **Dalam kode.**
 
@@ -175,8 +178,10 @@ answers = pm.datasets.load("coffee_shop")
 answers.to_excel("jawaban.xlsx", index=False)
 ```
 
-**Dengan menu.** Di GUI, tekan tombol unggah file, pilih `jawaban.xlsx`, lalu
-periksa daftar kolom: setiap kolom, jenis jawabannya dan sel yang kosong.
+**Dengan menu.** Di langkah 2 (**Data Anda**), tekan **Upload / Unggah**,
+pilih `jawaban.xlsx`, baca daftar kolomnya (setiap kolom, jenis jawabannya
+dan sel yang kosong) lalu tekan **Sudah benar, pakai**. Setelah itu pilih
+**Baca jawaban kuesioner** di menu metode dan tekan **Jalankan**.
 
 **Dalam kode.** `pm.read_questionnaire` membaca file, mengenali jenis setiap
 pertanyaan, mengelompokkan pernyataan menjadi konstruk dan menyebut metode
@@ -218,8 +223,10 @@ print(data[["service_quality", "price_fairness", "satisfaction", "loyalty"]].des
 Sebelum menguji jalur apa pun, Sari mengecek bahwa pernyataan setiap
 konstruk konsisten dan bahwa konstruk-konstruk itu berbeda satu sama lain.
 
-**Dengan menu.** Di modul manajemen, pilih formulir reliabilitas, pilih empat
-konstruk lalu tekan Run.
+**Dengan menu.** Di modul manajemen, pilih **Reliabilitas dan validitas
+kuesioner (alpha, CR, AVE, HTMT)**, tulis satu baris per konstruk di kotaknya
+(`service_quality: SQ1, SQ2, SQ3, SQ4`, dan seterusnya) lalu tekan
+**Jalankan**. Untuk model lengkap, pilih **PLS-SEM (seperti SmartPLS)**.
 
 ```python
 # GUI
@@ -316,8 +323,8 @@ intervalnya dan "didukung" atau "tidak didukung".
 **5. Pembahasan.** Arti angka-angka itu bagi Kopi Senja: kepuasan adalah
 kunci loyalitas, dan layanan serta harga sama-sama meningkatkan kepuasan.
 
-**Dengan menu.** Setelah Run, tekan tombol unduh laporan Word dan pilih
-bahasanya.
+**Dengan menu.** Di bawah hasil apa pun, tekan **Buat laporan Word**.
+Laporannya dalam bahasa yang dipilih di langkah 1.
 
 **Dalam kode.** Setiap hasil bisa disimpan sebagai laporan Word: apa yang
 dijalankan dan mengapa, tabel gaya APA, kalimat untuk disesuaikan,
@@ -343,11 +350,11 @@ sekali."
 
 | Langkah | Menu (GUI) | Kode |
 |---|---|---|
-| Memilih metode | Pemilih metode | `pm.which_method(...)` |
-| Menulis kuesioner | Formulir kuesioner | `pm.questionnaire(...)`, `.save_word()`, `.save_sheet()`, `.apps_script()` |
-| Membaca jawaban | Unggah file, periksa kolom | `pm.read_questionnaire(...)`, `.scores()` |
-| Mengecek skala | Formulir reliabilitas | `pm.reliability(...)` |
-| Menguji model | Formulir PLS-SEM, Run | `pm.pls_sem(...)`, `pm.analyze(...)` |
-| Menulis bab 4 | Unduh laporan Word | `.save_word(...)`, `pm.word_report(...)` |
+| Memilih metode | Bantu saya memilih metode | `pm.which_method(...)` |
+| Menulis kuesioner | Rancang kuesioner | `pm.questionnaire(...)`, `.save_word()`, `.save_sheet()`, `.apps_script()` |
+| Membaca jawaban | Upload / Unggah, lalu Baca jawaban kuesioner | `pm.read_questionnaire(...)`, `.scores()` |
+| Mengecek skala | Reliabilitas dan validitas kuesioner | `pm.reliability(...)` |
+| Menguji model | PLS-SEM (seperti SmartPLS) | `pm.pls_sem(...)`, `pm.analyze(...)` |
+| Menulis bab 4 | Buat laporan Word | `.save_word(...)`, `pm.word_report(...)` |
 
 Berikutnya: [kuesioner dalam Bahasa Indonesia](../id/kuesioner.md).
