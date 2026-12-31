@@ -3319,6 +3319,8 @@ def _collect(obj, alpha: float, time_series: bool, model) -> tuple[list[Result],
             results.append(item)
         elif isinstance(item, Report):
             results += item.results
+            # Mediation and moderation reports carry their main findings separately from the checks.
+            results += list(getattr(item, "findings", []))
             notes += item.notes
         elif _is_inference_data(item):
             rep = bayes_diagnose(item)

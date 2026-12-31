@@ -23,6 +23,20 @@ follow [Semantic Versioning](https://semver.org/).
 - `pm.datasets`: two small real datasets that work offline, `holzinger()` (Holzinger & Swineford,
   1939) and `political_democracy()` (Bollen, 1989).
 - Docs: how-to, reference and explanation pages for reliability, and a page in Bahasa Indonesia.
+- Mediation, moderation and conditional process analysis (the regression models of Hayes' PROCESS),
+  explained in plain English and Bahasa Indonesia: `pm.mediation` (simple, parallel and serial),
+  `pm.moderation` (one moderator, two moderators, three-way), `pm.moderated_mediation` (first stage,
+  second stage, both stages, with or without the direct path, and two moderators), `pm.mediated_moderation`
+  and `pm.process(model=...)` for PROCESS models 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 21, 58 and 59. Percentile or
+  bias-corrected bootstrap intervals (seeded), the Sobel test as a second check, contrasts between indirect
+  effects, standardized indirect effects, the index of moderated mediation, conditional indirect and direct
+  effects, simple slopes, Johnson-Neyman regions with a plot, R-squared change and f2 for interactions,
+  mean-centering, robust standard errors, covariates, the type of mediation (Zhao et al., 2010), the
+  regression checks of every equation, a results paragraph, and a plain note on what data cannot show.
+  Checked against R `lm` and lavaan.
+- `pm.advise()` weighs mediation and moderation findings: Sobel and bootstrap disagreeing, an indirect effect
+  that is not supported, conditional indirect effects without a significant index, and an interaction that
+  is not significant.
 - Survival analysis: `pm.kaplan_meier()` (curves, medians with confidence intervals, survival at chosen
   times, log, log-log or plain intervals), `pm.logrank()` (log-rank and Peto-Peto), `pm.cox()` (hazard
   ratios, likelihood ratio test, Harrell's concordance, Efron or Breslow ties, strata) and
