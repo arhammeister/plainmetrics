@@ -17,6 +17,21 @@ No Python on your computer? Open the
 or [in English](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/thesis_guide_en.ipynb)
 and run it in your browser.
 
+## Not sure which method to use?
+
+Describe your research question and plainmetrics suggests the method, the
+checks and the code:
+
+```python
+import plainmetrics as pm
+
+# Does price affect loyalty through trust?
+print(pm.which_method("number", x="price", y="loyalty", mediator="trust"))
+```
+
+Or answer the questions one at a time with `pm.which_method(ask=True)`. See
+[how to find the method for your research question](how-to/which-method.md).
+
 ## Check a regression
 
 Fit a model with statsmodels as usual, then pass it to `diagnose`:

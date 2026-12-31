@@ -11,6 +11,7 @@ nav:
   - 'Tutorial: categorical and limited outcomes': limited-outcomes.md
   - 'Tutorial: time series, dynamic panels, systems, filters and efficiency': tutorials/time-series-and-panels.md
   - How-to recipes:
+      - Find the method for your research question: how-to/which-method.md
       - Survival, causal designs, spatial and gravity: how-to/survival-designs.md
       - Time series, dynamic panels, systems, filters and efficiency: how-to/time-series-panels.md
       - Decide what to do when checks disagree: how-to/advise.md
@@ -25,6 +26,7 @@ nav:
       - Output, languages and write-ups: output-options.md
       - Categorical and limited outcome models: how-to/limited-outcomes.md
   - Reference:
+      - Method picker (which_method): reference/which-method.md
       - Survival, causal designs, spatial and gravity: reference/survival-designs.md
       - Time series, dynamic panels, systems, filters and efficiency: reference/time-series-panels.md
       - Decision advisor: reference/advise.md
@@ -47,6 +49,7 @@ nav:
       - Panel data (Hausman): tests/hausman.md
       - More tests (Shapiro-Wilk, Goldfeld-Quandt, Ljung-Box, Granger, IV): tests/more-tests.md
   - Explanation:
+      - Choosing a method from your research question: explanation/which-method.md
       - Survival, causal designs, spatial and gravity: explanation/survival-designs.md
       - Time series, dynamic panels, systems, filters and efficiency: explanation/time-series-panels.md
       - Reading a result: reading-results.md
@@ -59,6 +62,7 @@ nav:
       - Why there are so many normality and collinearity tests: explanation/normality-and-collinearity.md
       - Which model fits your outcome: explanation/limited-outcomes.md
   - Bahasa Indonesia:
+      - Memilih metode: id/memilih-metode.md
       - Survival, desain kausal, spasial dan gravitasi: id/survival-desain-spasial.md
       - Deret waktu, panel dinamis, sistem, filter dan efisiensi: id/deret-waktu-panel.md
       - Penasihat keputusan: id/penasihat-keputusan.md
