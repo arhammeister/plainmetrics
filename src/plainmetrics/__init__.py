@@ -36,6 +36,15 @@ from .normality import (
 )
 from .panel import hausman, poolability
 from .plots import plot
+from .process import (
+    Effect,
+    ProcessReport,
+    mediated_moderation,
+    mediation,
+    moderated_mediation,
+    moderation,
+    process,
+)
 from .scales import (
     ReliabilityReport,
     ave,
@@ -53,6 +62,13 @@ from .suggest import Advice, suggest
 __version__ = "0.3.0"
 
 __all__ = [
+    "process",
+    "mediation",
+    "moderation",
+    "moderated_mediation",
+    "mediated_moderation",
+    "ProcessReport",
+    "Effect",
     "datasets",
     "reliability",
     "ReliabilityReport",

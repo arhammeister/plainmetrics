@@ -9,12 +9,14 @@ nav:
   - How-to recipes:
       - Decide what to do when checks disagree: how-to/advise.md
       - Check questionnaire scales (reliability): how-to/reliability.md
+      - Test mediation and moderation: how-to/mediation-moderation.md
       - Explain a whole model: explain.md
       - Bayesian models: bayes.md
       - Output, languages and write-ups: output-options.md
   - Reference:
       - Decision advisor: reference/advise.md
       - Scale reliability: reference/reliability.md
+      - Mediation and moderation (PROCESS models): reference/process.md
       - Regression checks (diagnose): tests/diagnose.md
       - Heteroskedasticity: tests/heteroskedasticity.md
       - Autocorrelation: tests/autocorrelation.md
@@ -30,7 +32,9 @@ nav:
       - Reading a result: reading-results.md
       - How the advisor weighs mixed results: explanation/advisor.md
       - Why there are so many reliability numbers: explanation/reliability.md
+      - Mediation and moderation in plain words: explanation/mediation-moderation.md
   - Bahasa Indonesia:
       - Penasihat keputusan: id/penasihat-keputusan.md
       - Reliabilitas skala: id/reliabilitas.md
+      - Mediasi dan moderasi: id/mediasi-moderasi.md
   - Contributing: contributing.md

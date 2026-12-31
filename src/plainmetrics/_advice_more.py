@@ -520,3 +520,350 @@ def register(key_family: dict, order: list, handlers: dict) -> None:
         if fam not in order:
             order.append(fam)
     handlers.update(HANDLERS)
+
+
+# ---------------------------------------------------------------------------------------------------
+# Mediation and moderation
+# ---------------------------------------------------------------------------------------------------
+
+
+def _mediation(results: list[Result], ctx: Any) -> list[Decision]:
+    out = []
+    for r in results:
+        if r.key == "indirect_effect":
+            d = _indirect_decision(r)
+        elif r.key == "moderated_mediation":
+            d = _modmed_decision(r)
+        else:
+            d = None
+        if d is not None:
+            out.append(d)
+    return out
+
+
+def _indirect_decision(r: Result) -> Decision | None:
+    sig = bool(r.details.get("significant"))
+    agrees = r.details.get("sobel_agrees")
+    path = r.test.replace("Indirect effect ", "")
+    title = M("Indirect effect {p}", "Pengaruh tidak langsung {p}", p=path)
+    if agrees is False:
+        options = [
+            _opt(
+                "A",
+                ("Go by the bootstrap interval", "Ikuti interval bootstrap"),
+                (
+                    "as almost always: the indirect effect is a product, so it is rarely bell-shaped.",
+                    "hampir selalu: pengaruh tidak langsung adalah hasil kali, jadi jarang berbentuk lonceng.",
+                ),
+                (
+                    "The test that is most trustworthy in simulations (Hayes & Scharkow, 2013).",
+                    "Uji yang paling bisa dipercaya dalam simulasi (Hayes & Scharkow, 2013).",
+                ),
+                (
+                    "Some examiners still ask for Sobel; report it as a note.",
+                    "Sebagian penguji masih meminta Sobel; laporkan sebagai catatan.",
+                ),
+                writeup=(
+                    "Inference about the indirect effect was based on the bootstrap confidence interval, because the "
+                    "Sobel test assumes a normal sampling distribution (Hayes & Scharkow, 2013).",
+                    "Kesimpulan tentang pengaruh tidak langsung didasarkan pada interval kepercayaan bootstrap, karena "
+                    "uji Sobel mengasumsikan distribusi sampling normal (Hayes & Scharkow, 2013).",
+                ),
+            ),
+            _opt(
+                "B",
+                ("Report both and explain the difference", "Laporkan keduanya dan jelaskan perbedaannya"),
+                ("your examiner expects Sobel.", "penguji Anda meminta Sobel."),
+                ("Full transparency.", "Transparan sepenuhnya."),
+                ("A longer explanation in the results.", "Penjelasan hasil jadi lebih panjang."),
+            ),
+            _opt(
+                "C",
+                ("Rerun with more bootstrap samples", "Jalankan ulang dengan lebih banyak sampel bootstrap"),
+                (
+                    "an interval limit sits very close to zero.",
+                    "salah satu batas interval sangat dekat dengan nol.",
+                ),
+                ("A steadier interval limit.", "Batas interval yang lebih stabil."),
+                ("A little more computing time.", "Sedikit lebih lama dihitung."),
+                code="pm.mediation(df, x, m, y, boot=20000)",
+            ),
+        ]
+        return Decision(
+            issue="mediation",
+            status="mixed",
+            results=[r],
+            options=options,
+            recommended="A",
+            situation_msg=M(
+                "The bootstrap interval and the Sobel test disagree about whether the indirect effect is zero.",
+                "Interval bootstrap dan uji Sobel tidak sepakat apakah pengaruh tidak langsung sama dengan nol.",
+            ),
+            why_msg=M(
+                "The Sobel test assumes the indirect effect is bell-shaped, which a product of two paths rarely is; the "
+                "bootstrap does not need that (Preacher & Hayes, 2008).",
+                "Uji Sobel menganggap pengaruh tidak langsung berbentuk lonceng, padahal hasil kali dua jalur jarang "
+                "begitu; bootstrap tidak membutuhkan anggapan itu (Preacher & Hayes, 2008).",
+            ),
+            next_msg=M(
+                "Report the bootstrap interval as the test.", "Laporkan interval bootstrap sebagai ujinya."
+            ),
+            sources=["preacher_hayes", "hayes_scharkow", "sobel"],
+            title_msg=title,
+        )
+    if not sig:
+        options = [
+            _opt(
+                "A",
+                ("Report that mediation was not supported", "Laporkan bahwa mediasi tidak didukung"),
+                ("your sample is reasonably large.", "sampel Anda cukup besar."),
+                ("An honest result.", "Hasil yang jujur."),
+                ("None.", "Tidak ada."),
+            ),
+            _opt(
+                "B",
+                ("Check which path is weak", "Periksa jalur mana yang lemah"),
+                ("you want to explain why.", "Anda ingin menjelaskan alasannya."),
+                (
+                    "Shows whether X fails to move M (path a) or M fails to move Y (path b).",
+                    "Menunjukkan apakah X gagal menggerakkan M (jalur a) atau M gagal menggerakkan Y (jalur b).",
+                ),
+                (
+                    "None; it uses the same output (report.paths()).",
+                    "Tidak ada; memakai output yang sama (report.paths()).",
+                ),
+                code="report.paths()",
+            ),
+            _opt(
+                "C",
+                ("Collect more data", "Kumpulkan data tambahan"),
+                (
+                    "the sample is small and the estimate is not near zero.",
+                    "sampel kecil dan estimasinya tidak dekat nol.",
+                ),
+                (
+                    "More power to detect a small indirect effect.",
+                    "Daya uji lebih besar untuk mendeteksi pengaruh kecil.",
+                ),
+                ("Time and cost.", "Waktu dan biaya."),
+            ),
+        ]
+        return Decision(
+            issue="mediation",
+            status="unclear",
+            results=[r],
+            options=options,
+            recommended="A",
+            situation_msg=M(
+                "The bootstrap interval includes zero, so the data do not show this indirect effect.",
+                "Interval bootstrap memuat nol, jadi data tidak menunjukkan pengaruh tidak langsung ini.",
+            ),
+            why_msg=M(
+                "A null result is a result; report it, and use path a and b to explain it.",
+                "Hasil nol tetap hasil; laporkan, dan gunakan jalur a dan b untuk menjelaskannya.",
+            ),
+            next_msg=M(
+                "Look at report.paths() to see the weak link.",
+                "Lihat report.paths() untuk mata rantai yang lemah.",
+            ),
+            sources=["hayes", "zhao"],
+            title_msg=title,
+        )
+    return None
+
+
+def _modmed_decision(r: Result) -> Decision | None:
+    sig = bool(r.details.get("significant"))
+    conds = list(r.details.get("conditional_significant", []))
+    if sig or not any(conds):
+        return None
+    options = [
+        _opt(
+            "A",
+            (
+                "Conclude the indirect effect does not clearly depend on the moderator",
+                "Simpulkan pengaruh tidak langsung tidak jelas bergantung pada moderator",
+            ),
+            (
+                "as the formal test: the index (or high-low difference) includes zero.",
+                "sesuai uji formal: indeks (atau selisih tinggi-rendah) memuat nol.",
+            ),
+            (
+                "The correct test of moderated mediation (Hayes, 2015).",
+                "Uji yang tepat untuk mediasi termoderasi (Hayes, 2015).",
+            ),
+            (
+                "You cannot claim the mechanism works only for some people.",
+                "Anda tidak bisa mengklaim mekanisme hanya berlaku untuk sebagian orang.",
+            ),
+        ),
+        _opt(
+            "B",
+            (
+                "Describe the conditional effects as exploratory",
+                "Gambarkan pengaruh bersyarat sebagai eksploratif",
+            ),
+            (
+                "you want to show where the indirect effect is clearest.",
+                "Anda ingin menunjukkan di mana pengaruh tidak langsung paling jelas.",
+            ),
+            ("Readers see the pattern.", "Pembaca melihat polanya."),
+            (
+                "One interval leaving out zero and another not does not show that they differ.",
+                "Satu interval tanpa nol dan yang lain memuat nol tidak membuktikan keduanya berbeda.",
+            ),
+        ),
+    ]
+    return Decision(
+        issue="mediation",
+        status="mixed",
+        results=[r],
+        options=options,
+        recommended="A",
+        situation_msg=M(
+            "Some conditional indirect effects leave out zero, but the test of whether they differ does not.",
+            "Sebagian pengaruh tidak langsung bersyarat tidak memuat nol, tetapi uji apakah keduanya berbeda memuat nol.",
+        ),
+        why_msg=M(
+            "The difference between effects is what moderated mediation claims, and that difference is not supported "
+            "(Hayes, 2015).",
+            "Yang diklaim mediasi termoderasi adalah perbedaan antarpengaruh, dan perbedaan itu tidak didukung "
+            "(Hayes, 2015).",
+        ),
+        next_msg=M(
+            "Report the index with its interval first.", "Laporkan indeks beserta intervalnya lebih dulu."
+        ),
+        sources=["hayes_2015", "hayes"],
+        title_msg=M("Moderated mediation", "Mediasi termoderasi"),
+    )
+
+
+def _moderation(results: list[Result], ctx: Any) -> list[Decision]:
+    out = []
+    for r in results:
+        if r.key != "interaction":
+            continue
+        if not r.details.get("significant"):
+            out.append(
+                Decision(
+                    issue="moderation",
+                    status="unclear",
+                    results=[r],
+                    options=[
+                        _opt(
+                            "A",
+                            (
+                                "Report no moderation and do not probe",
+                                "Laporkan tidak ada moderasi dan jangan diurai",
+                            ),
+                            (
+                                "as the default when the interaction is not significant.",
+                                "sebagai pilihan utama bila interaksi tidak signifikan.",
+                            ),
+                            (
+                                "Avoids reading noise as a pattern (Hayes, 2022).",
+                                "Menghindari membaca gangguan sebagai pola (Hayes, 2022).",
+                            ),
+                            ("None.", "Tidak ada."),
+                        ),
+                        _opt(
+                            "B",
+                            ("Probe it, labelled as exploratory", "Uraikan, dengan label eksploratif"),
+                            (
+                                "theory strongly predicts the pattern.",
+                                "teori sangat kuat memprediksi polanya.",
+                            ),
+                            (
+                                "Shows the shape for future studies.",
+                                "Menunjukkan bentuknya untuk penelitian berikutnya.",
+                            ),
+                            ("Cannot support a claim of moderation.", "Tidak bisa mendukung klaim moderasi."),
+                        ),
+                        _opt(
+                            "C",
+                            ("Check power and measurement", "Periksa daya uji dan pengukuran"),
+                            (
+                                "the sample is small or the scales are not very reliable.",
+                                "sampel kecil atau skala kurang reliabel.",
+                            ),
+                            (
+                                "Explains a possible missed effect: interactions are usually small (Aguinis et al., 2005).",
+                                "Menjelaskan kemungkinan pengaruh yang terlewat: interaksi biasanya kecil (Aguinis dkk., 2005).",
+                            ),
+                            ("More work.", "Pekerjaan tambahan."),
+                            code="pm.reliability(df[moderator_items])",
+                        ),
+                    ],
+                    recommended="A",
+                    situation_msg=M(
+                        "The interaction is not significant (f2 = {f2}).",
+                        "Interaksi tidak signifikan (f2 = {f2}).",
+                        f2=format_number(r.details.get("f2")),
+                    ),
+                    why_msg=M(
+                        "Without a significant interaction, differences between simple slopes are not supported.",
+                        "Tanpa interaksi yang signifikan, perbedaan antar-simple slope tidak didukung.",
+                    ),
+                    next_msg=M(
+                        "Report the interaction test and its effect size.",
+                        "Laporkan uji interaksi dan ukuran pengaruhnya.",
+                    ),
+                    sources=["hayes", "aguinis"],
+                    title_msg=M("Moderation: {t}", "Moderasi: {t}", t=r.test.replace("Interaction ", "")),
+                )
+            )
+    return out
+
+
+NEW_SOURCES.update(
+    {
+        "hayes": (
+            "Hayes, A. F. (2022). Introduction to Mediation, Moderation, and Conditional Process Analysis (3rd ed.). "
+            "Guilford Press."
+        ),
+        "preacher_hayes": (
+            "Preacher, K. J., & Hayes, A. F. (2008). Asymptotic and resampling strategies for assessing and comparing "
+            "indirect effects in multiple mediator models. Behavior Research Methods, 40(3), 879-891."
+        ),
+        "hayes_scharkow": (
+            "Hayes, A. F., & Scharkow, M. (2013). The relative trustworthiness of inferential tests of the indirect "
+            "effect in statistical mediation analysis. Psychological Science, 24(10), 1918-1927."
+        ),
+        "sobel": (
+            "Sobel, M. E. (1982). Asymptotic confidence intervals for indirect effects in structural equation models. "
+            "Sociological Methodology, 13, 290-312."
+        ),
+        "hayes_2015": "Hayes, A. F. (2015). An index and test of linear moderated mediation. Multivariate Behavioral Research, 50(1), 1-22.",
+        "zhao": (
+            "Zhao, X., Lynch, J. G., & Chen, Q. (2010). Reconsidering Baron and Kenny: Myths and truths about mediation "
+            "analysis. Journal of Consumer Research, 37(2), 197-206."
+        ),
+        "aguinis": (
+            "Aguinis, H., Beaty, J. C., Boik, R. J., & Pierce, C. A. (2005). Effect size and power in assessing "
+            "moderating effects of categorical variables using multiple regression: A 30-year review. Journal of "
+            "Applied Psychology, 90(1), 94-107."
+        ),
+    }
+)
+NEW_CITE.update(
+    {
+        "hayes": "Hayes, 2022",
+        "preacher_hayes": "Preacher & Hayes, 2008",
+        "hayes_scharkow": "Hayes & Scharkow, 2013",
+        "sobel": "Sobel, 1982",
+        "hayes_2015": "Hayes, 2015",
+        "zhao": "Zhao et al., 2010",
+        "aguinis": "Aguinis et al., 2005",
+    }
+)
+NEW_ISSUES.update(
+    {
+        "mediation": ("Mediation (indirect effects)", "Mediasi (pengaruh tidak langsung)"),
+        "moderation": ("Moderation (interactions)", "Moderasi (interaksi)"),
+    }
+)
+KEY_FAMILY.update(
+    {"indirect_effect": "mediation", "moderated_mediation": "mediation", "interaction": "moderation"}
+)
+FAMILY_ORDER += ["mediation", "moderation"]
+HANDLERS.update({"mediation": _mediation, "moderation": _moderation})
