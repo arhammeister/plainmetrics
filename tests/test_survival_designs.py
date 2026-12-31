@@ -794,3 +794,20 @@ def test_advisor_design_branches():
     )
     assert "Desain difference-in-differences" in rep.explain(language="id")
     assert "Spatial dependence" in rep.explain()
+
+
+def test_concordance_counts_last_bit_differences_as_ties():
+    # Two people with the same covariate must tie, even if the risk scores differ
+    # by rounding on another machine (the R rule: equal scores count half).
+    rng = np.random.default_rng(7)
+    x = np.repeat([0.0, 1.0, 2.0, 3.0], 5)
+    time = rng.exponential(1 / np.exp(0.4 * x))
+    exact = sm_phreg(time, x)
+    nudged = sm_phreg(time, x + rng.choice([0.0, 1e-14], size=x.size))
+    assert sv.concordance(nudged) == pytest.approx(sv.concordance(exact), abs=1e-12)
+
+
+def sm_phreg(time, x):
+    import statsmodels.api as sm
+
+    return sm.PHReg(time, x[:, None], status=np.ones_like(time)).fit()

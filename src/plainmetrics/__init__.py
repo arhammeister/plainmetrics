@@ -197,7 +197,7 @@ from .tsmodels import (
 from .ttests import independent_ttest, one_sample_ttest, paired_ttest, ttest
 from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "make_dummies",

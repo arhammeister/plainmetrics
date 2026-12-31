@@ -155,6 +155,35 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Who is efficient? | `dea(inputs, outputs)`, `sfa(y, X)` | DEA (CRS, VRS), stochastic frontier (new in 0.4.0) |
 | Fit my own curve | `nls(func, x, y, start)` | nonlinear least squares, runs test (new in 0.4.0) |
 
+## Tell it about your study
+
+New in 0.4.0: `pm.context()` describes your field, theme and the role of each
+variable, and `pm.explain()` then judges effect sizes against your field's
+benchmarks and warns about role mix-ups. Here it is on the Holzinger and
+Swineford (1939) school test scores that ship with plainmetrics:
+
+```python
+hs = pm.datasets.holzinger()
+hs["speed"] = hs[["x7", "x8", "x9"]].mean(axis=1)
+hs["verbal"] = hs[["x4", "x5", "x6"]].mean(axis=1)
+hs["visual"] = hs[["x1", "x2", "x3"]].mean(axis=1)
+model = smf.ols("speed ~ verbal + visual + ageyr", data=hs).fit()
+ctx = pm.context(
+    "education", "mental ability tests", outcome="speed", predictors=["verbal", "visual"], controls=["ageyr"]
+)
+print(pm.explain(model, context=ctx))
+```
+
+```text
+[->] Effect sizes in education: verbal: partial r = 0.208 (small), f2 = 0.045;
+     visual: partial r = 0.210 (small), f2 = 0.046.
+[ok] Control variables: ageyr are controls: they are in the model to make the
+     effects of your predictors fairer, and their own coefficients are not the
+     effects you study.
+```
+
+Field names work in Bahasa Indonesia too, for example `pm.context("pendidikan", ...)`.
+
 ## When the checks disagree
 
 New in 0.3.0: `pm.advise()` weighs mixed or conflicting results together and

@@ -766,6 +766,9 @@ def concordance(model) -> float:
     t = np.asarray(m.endog, float)
     s = np.asarray(m.status, float)
     risk = np.asarray(m.exog, float) @ np.asarray(res.params, float)
+    # Rows with the same covariates can get risk scores that differ in the last
+    # bit, depending on the machine's maths library. Treat those as ties.
+    tol = 1e-10 * max(1.0, float(np.max(np.abs(risk), initial=0.0)))
     conc = disc = tied = 0.0
     for rows in _strata_index(m):
         tt, ss, rr = t[rows], s[rows], risk[rows]
@@ -773,9 +776,10 @@ def concordance(model) -> float:
             later = tt > tt[i]
             # A censored case at the same time also outlived the event (R counts it).
             later |= (tt == tt[i]) & (ss == 0)
-            conc += np.sum(rr[i] > rr[later])
-            disc += np.sum(rr[i] < rr[later])
-            tied += np.sum(rr[i] == rr[later])
+            gap = rr[i] - rr[later]
+            conc += np.sum(gap > tol)
+            disc += np.sum(gap < -tol)
+            tied += np.sum(np.abs(gap) <= tol)
     total = conc + disc + tied
     return float((conc + tied / 2) / total) if total else float("nan")
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "plainmetrics"
-version = "0.3.0"
+version = "0.4.0"
 description = "Econometrics tests that explain their results in plain English: the verdict, what it means and what to do next."
 readme = "README.md"
 license = "MIT"
@@ -25,7 +25,7 @@ classifiers = [
 dependencies = [
   "numpy>=1.22",
   "pandas>=1.4",
-  "scipy>=1.8",
+  "scipy>=1.11",
   "statsmodels>=0.14",
 ]
 
