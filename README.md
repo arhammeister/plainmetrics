@@ -132,6 +132,15 @@ Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or ne
 | Are counts or categories linked? | `chi_square(...)`, `fisher_exact(...)`, `mcnemar(...)`, `cochran_q(...)` and 7 more | chi-square, exact r x c Fisher, McNemar, Cochran's Q, CMH and more (new in 0.4.0) |
 | Groups differ but the data are not bell-shaped | `mann_whitney(...)`, `kruskal_wallis(...)`, `friedman(...)` and 34 more | 37 nonparametric tests with Hodges-Lehmann, rank-biserial, Cliff's delta (new in 0.4.0) |
 | Which pairs of groups differ? | `posthoc(df, y, group, method=)`, `posthoc_blocks(...)`, `p_adjust(...)` | 27 post-hoc methods (Tukey, Games-Howell, Dunnett, Dunn, Nemenyi and more) (new in 0.4.0) |
+| Is it bell-shaped, by every test there is? Which way is it off? | `normality_tests(x, include="all")`, `kolmogorov_smirnov`, `cramer_von_mises`, `pearson_chi_square`, `skewness_test`, `kurtosis_test`, `bonett_seier`, `ryan_joiner` | 12 normality tests, each matching R (new in 0.4.0) |
+| Are several variables bell-shaped together (before SEM, MANOVA, factor analysis)? | `multivariate_normality(df)`, `mardia`, `henze_zirkler`, `royston` | Mardia, Henze-Zirkler, Royston (new in 0.4.0) |
+| Which predictors overlap, how much, and where? | `collinearity(model)`, `tolerance`, `condition_index`, `farrar_glauber`, `klein`, `gvif`, `collinearity_indicators` | tolerance, Belsley condition indices and variance proportions, Farrar-Glauber, Klein, GVIF, Theil (new in 0.4.0) |
+| A 1-5 rating or other ordered categories | `ordered(formula, df)`, `brant(model)` | ordered logit or probit, Brant test of parallel lines (new in 0.4.0) |
+| A choice among options (bus, car, train) | `multinomial(formula, df)`, `conditional_logit(...)`, `iia(model)` | multinomial and conditional logit, Hausman-McFadden IIA test (new in 0.4.0) |
+| An outcome piled at a limit, cut off, or seen for some rows only | `tobit(...)`, `truncated(...)`, `heckman(selection, outcome, df)` | Tobit with conditional moment tests, truncated regression, Heckman with selection test (new in 0.4.0) |
+| A share or proportion | `beta_regression(...)`, `fractional(...)` | beta and fractional regression, precision and RESET tests (new in 0.4.0) |
+| Counts with many zeros | `zero_inflated(...)`, `hurdle(...)`, `vuong(a, b)` | zero-inflated and hurdle models, Vuong test (new in 0.4.0) |
+| The same people measured again and again | `gee(formula, df, group)`, `re_logit(...)`, `re_probit(...)`, `fe_logit(...)` | GEE with QIC, random and fixed effects panel logit and probit (new in 0.4.0) |
 
 ## When the checks disagree
 

@@ -8,6 +8,7 @@ nav:
   - Getting started (tutorial): getting-started.md
   - Compare groups (tutorial): tutorials/compare-groups.md
   - 'Tutorial: survival, causal designs, spatial and gravity': tutorials/survival-and-designs.md
+  - 'Tutorial: categorical and limited outcomes': limited-outcomes.md
   - How-to recipes:
       - Survival, causal designs, spatial and gravity: how-to/survival-designs.md
       - Decide what to do when checks disagree: how-to/advise.md
@@ -16,9 +17,11 @@ nav:
       - Test mediation and moderation: how-to/mediation-moderation.md
       - Give your study's context: how-to/context.md
       - Dummy variables and sample size: how-to/dummies-power.md
+      - Check normality and collinearity fully: how-to/normality-and-collinearity.md
       - Explain a whole model: explain.md
       - Bayesian models: bayes.md
       - Output, languages and write-ups: output-options.md
+      - Categorical and limited outcome models: how-to/limited-outcomes.md
   - Reference:
       - Survival, causal designs, spatial and gravity: reference/survival-designs.md
       - Decision advisor: reference/advise.md
@@ -27,12 +30,14 @@ nav:
       - Mediation and moderation (PROCESS models): reference/process.md
       - Study context: reference/context.md
       - Dummies, Chow test and power: reference/dummies-power.md
+      - Categorical and limited outcome models: reference/limited-outcomes.md
       - Regression checks (diagnose): tests/diagnose.md
       - Heteroskedasticity: tests/heteroskedasticity.md
       - Autocorrelation: tests/autocorrelation.md
       - Normality (all tests): tests/normality.md
       - Yes/no and count models: tests/binary-count.md
       - Multicollinearity (VIF): tests/vif.md
+      - Collinearity beyond VIF: tests/collinearity.md
       - Functional form (RESET): tests/reset.md
       - Stationarity (ADF, KPSS): tests/stationarity.md
       - Cointegration: tests/cointegration.md
@@ -47,6 +52,8 @@ nav:
       - Mediation and moderation in plain words: explanation/mediation-moderation.md
       - Why context changes the meaning of a number: explanation/context.md
       - Dummy variables and power in plain words: explanation/dummies-power.md
+      - Why there are so many normality and collinearity tests: explanation/normality-and-collinearity.md
+      - Which model fits your outcome: explanation/limited-outcomes.md
   - Bahasa Indonesia:
       - Survival, desain kausal, spasial dan gravitasi: id/survival-desain-spasial.md
       - Penasihat keputusan: id/penasihat-keputusan.md
@@ -55,4 +62,6 @@ nav:
       - Mediasi dan moderasi: id/mediasi-moderasi.md
       - Konteks penelitian: id/konteks-penelitian.md
       - Dummy dan daya uji: id/dummy-dan-daya-uji.md
+      - Normalitas dan kolinearitas: id/normalitas-dan-kolinearitas.md
+      - Hasil kategori dan terbatas: id/hasil-terbatas.md
   - Contributing: contributing.md

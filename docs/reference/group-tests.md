@@ -62,6 +62,8 @@ separate arrays, a dict, or `data=` with `y=` and `group=` columns.
 | `permutation_test`, `bootstrap_test`, `bootstrap_ci` | resampling (seeded) | `coin::oneway_test`, Efron & Tibshirani (1993) |
 | `theil_sen`, `cliffs_delta`, `vargha_delaney_a`, `hodges_lehmann` | robust slope and effect sizes | scipy, `effectsize`, `wilcox.test` |
 
+`cramer_von_mises(x)` with one series (or a fitted model) and no `dist=` or `params=` checks the bell shape, with the mean and spread estimated from the data (`nortest::cvm.test`, see the normality page). Give `dist=` or `params=` to test against a fully named distribution (`goftest::cvm.test`), or a second sample to compare two samples.
+
 ## Post-hoc tests
 
 `posthoc(..., method=, p_adjust_method="holm", control=None)` for separate

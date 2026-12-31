@@ -17,9 +17,29 @@ from .advisor import advise
 from .anova import ancova, anova, anova_oneway, bartlett, box_m, group_assumptions, levene, manova, rm_anova
 from .autocorrelation import breusch_godfrey, durbin_watson, ljung_box
 from .binary import classification, hosmer_lemeshow, link_test, separation
+from .categorical import brant, conditional_logit, iia, multinomial, ordered
 from .causality import granger
+from .censored import (
+    heckman,
+    heckman_identification,
+    selection_test,
+    tobit,
+    tobit_heteroskedasticity,
+    tobit_normality,
+    tobit_reset,
+    truncated,
+)
 from .choose import compare, which_posthoc, which_test
 from .cointegration import engle_granger, johansen
+from .collinearity import (
+    collinearity,
+    collinearity_indicators,
+    condition_index,
+    farrar_glauber,
+    gvif,
+    klein,
+    tolerance,
+)
 from .context import Context, context
 from .count import excess_zeros, overdispersion
 from .crosstab import (
@@ -43,9 +63,20 @@ from .groupplots import plot_groups, plot_interaction, plot_posthoc
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
+from .longitudinal import (
+    fe_logit,
+    gee,
+    gee_clusters,
+    qic,
+    random_effect_test,
+    re_logit,
+    re_probit,
+    working_correlation,
+)
 from .matching import match
 from .models import explain, model_kind
 from .multicollinearity import vif
+from .mvnormality import henze_zirkler, mardia, multivariate_normality, royston
 from .nonparametric import (
     anderson_ksamp,
     ansari_bradley,
@@ -55,7 +86,6 @@ from .nonparametric import (
     cliffs_delta,
     conover_squared_ranks,
     cox_stuart,
-    cramer_von_mises,
     fligner_killeen,
     friedman,
     goodman_kruskal_gamma,
@@ -85,6 +115,7 @@ from .nonparametric import (
     wald_wolfowitz,
     wilcoxon_signed_rank,
 )
+from .nonparametric import cramer_von_mises_any as cramer_von_mises
 from .normality import (
     anderson_darling,
     dagostino,
@@ -93,6 +124,14 @@ from .normality import (
     normality_tests,
     shapiro_francia,
     shapiro_wilk,
+)
+from .normality_more import (
+    bonett_seier,
+    kolmogorov_smirnov,
+    kurtosis_test,
+    pearson_chi_square,
+    ryan_joiner,
+    skewness_test,
 )
 from .panel import hausman, poolability
 from .plots import plot
@@ -107,6 +146,7 @@ from .process import (
     moderation,
     process,
 )
+from .proportions import beta_regression, fractional, fractional_reset, precision_test
 from .scales import (
     ReliabilityReport,
     ave,
@@ -123,6 +163,7 @@ from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
 from .survival import cox, kaplan_meier, logrank, proportional_hazards, survival_regression
 from .ttests import independent_ttest, one_sample_ttest, paired_ttest, ttest
+from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 
 __version__ = "0.3.0"
 
@@ -167,6 +208,36 @@ __all__ = [
     "spatial_diagnostics",
     "spatial_regression",
     "ppml",
+    # Added in 0.4.0: categorical and limited outcome models
+    "ordered",
+    "multinomial",
+    "conditional_logit",
+    "brant",
+    "iia",
+    "tobit",
+    "truncated",
+    "heckman",
+    "tobit_normality",
+    "tobit_heteroskedasticity",
+    "tobit_reset",
+    "selection_test",
+    "heckman_identification",
+    "beta_regression",
+    "fractional",
+    "precision_test",
+    "fractional_reset",
+    "zero_inflated",
+    "hurdle",
+    "vuong",
+    "zero_overdispersion",
+    "gee",
+    "qic",
+    "working_correlation",
+    "gee_clusters",
+    "re_logit",
+    "re_probit",
+    "fe_logit",
+    "random_effect_test",
     "advise",
     "Decision",
     "DecisionReport",
@@ -189,6 +260,25 @@ __all__ = [
     "dagostino",
     "shapiro_francia",
     "normality_tests",
+    # Added in 0.4.0: more normality and collinearity tests
+    "kolmogorov_smirnov",
+    "cramer_von_mises",
+    "pearson_chi_square",
+    "skewness_test",
+    "kurtosis_test",
+    "bonett_seier",
+    "ryan_joiner",
+    "mardia",
+    "henze_zirkler",
+    "royston",
+    "multivariate_normality",
+    "tolerance",
+    "condition_index",
+    "farrar_glauber",
+    "klein",
+    "gvif",
+    "collinearity",
+    "collinearity_indicators",
     "Advice",
     "suggest",
     "plot",
@@ -253,7 +343,6 @@ __all__ = [
     "cliffs_delta",
     "conover_squared_ranks",
     "cox_stuart",
-    "cramer_von_mises",
     "fligner_killeen",
     "friedman",
     "goodman_kruskal_gamma",

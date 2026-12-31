@@ -127,3 +127,20 @@ def test_more_error_paths():
     assert pm.mood_scale([1, 2, 3, 4, 5], [0, 3, 6, 9, 12], alternative="less").p_value < 0.5
     paired = pm.bootstrap_ci([1, 2, 3, 4, 5], [0.5, 2.5, 2, 3, 4], paired=True, n_resamples=500)
     assert "change" in paired.checks
+
+
+def test_cramer_von_mises_routes_to_the_right_test():
+    """pm.cramer_von_mises picks the normality, one-sample or two-sample version."""
+    import numpy as np
+
+    from plainmetrics import nonparametric, normality_more
+
+    rng = np.random.default_rng(3)
+    a, b = rng.normal(size=40), rng.normal(1, size=40)
+    assert pm.cramer_von_mises(a).p_value == normality_more.cramer_von_mises(a).p_value
+    assert pm.cramer_von_mises(a, b).key == "cvm_two"
+    assert pm.cramer_von_mises(a, dist="norm").key == "cvm_one"
+    assert (
+        pm.cramer_von_mises(a, params=(0, 1)).p_value
+        == nonparametric.cramer_von_mises(a, params=(0, 1)).p_value
+    )

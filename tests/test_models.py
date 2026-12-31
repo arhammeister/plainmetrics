@@ -244,10 +244,21 @@ def test_glm_links_and_gls(data):
 
 
 def test_table_of_coefficients_is_refused(data):
+    # Since 0.4.0 a multinomial logit is read (see test_categorical.py); other models whose
+    # coefficients form a table are still refused with a clear message.
     d = data.assign(k=np.random.default_rng(0).integers(0, 3, len(data)))
     m = smf.mnlogit("k ~ x", d).fit(disp=0)
+    assert pm.explain(m).kind == "multinomial"
+
+    class Inner:
+        exog_names = ["const", "x"]
+
+    class TableModel:
+        model = Inner()
+        params = pd.DataFrame({"a": [1.0, 2.0], "b": [3.0, 4.0]})
+
     with pytest.raises(TypeError, match="table of coefficients"):
-        pm.explain(m)
+        pm.explain(TableModel())
 
 
 def test_indonesian_text_for_new_checks(data):

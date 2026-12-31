@@ -31,6 +31,7 @@ from ._groupdata import (
     paired_from,
     samples_from,
 )
+from ._result import Result
 from ._twolang import EffectSize, M, TestResult, make, num, pp, size_word
 
 # ---------------------------------------------------------------------------------------------
@@ -2783,3 +2784,22 @@ def hodges_lehmann(x, y=None, *, paired: bool = False, conf_level: float = 0.95)
         )
     est, ci, _ = hodges_lehmann_two(clean(x, "x", 1), clean(y, "y", 1), conf)
     return EffectSize("Hodges-Lehmann shift", est, ci, conf, None, name_id="pergeseran Hodges-Lehmann")
+
+
+def cramer_von_mises_any(
+    x: Any, y: Any = None, *, dist: str | None = None, params: tuple = (), alpha: float = 0.05
+) -> Result:
+    """One call for every Cramer-von Mises test (this is ``pm.cramer_von_mises``).
+
+    - ``cramer_von_mises(x)``: is a series, or a model's errors, bell-shaped?
+      Estimates the mean and spread from the data (``nortest::cvm.test``).
+    - ``cramer_von_mises(x, dist="uniform")`` or ``params=(...)``: one sample
+      against a fully named distribution (``goftest::cvm.test``).
+    - ``cramer_von_mises(a, b)``: do two samples come from the same
+      distribution (``scipy.stats.cramervonmises_2samp``)?
+    """
+    if y is None and dist is None and not params:
+        from .normality_more import cramer_von_mises as cvm_normality
+
+        return cvm_normality(x, alpha=alpha)
+    return cramer_von_mises(x, y, dist=dist or "norm", params=params, alpha=alpha)

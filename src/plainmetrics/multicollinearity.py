@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pandas as pd
 from statsmodels.stats.outliers_influence import variance_inflation_factor
@@ -16,7 +18,7 @@ _CHECKS = (
 )
 
 
-def _design(model_or_data):
+def _design(model_or_data: Any) -> pd.DataFrame:
     if hasattr(model_or_data, "model") and hasattr(model_or_data.model, "exog"):
         exog = np.asarray(model_or_data.model.exog, dtype=float)
         names = list(getattr(model_or_data.model, "exog_names", [f"x{i}" for i in range(exog.shape[1])]))

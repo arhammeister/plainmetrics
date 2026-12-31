@@ -127,10 +127,18 @@ def model_kind(model) -> str:
 
     Returns one of: "ols", "wls", "gls", "logit", "probit", "poisson",
     "negbin", "glm", "quantile", "rlm", "regularized", "panel_fe",
-    "panel_re", "panel_pooled", "panel_other", "iv", "bayes", "cox", or "other".
+    "panel_re", "panel_pooled", "panel_other", "iv", "bayes", "cox", or "other";
+    or, for categorical and limited outcomes, "ordered", "multinomial",
+    "conditional_logit", "tobit", "truncated", "heckman", "beta",
+    "fractional", "zero_inflated", "hurdle", "gee" or "re_binary".
     """
     if _is_bayesian(model):
         return "bayes"
+    from ._limited import limited_kind
+
+    limited = limited_kind(model)
+    if limited is not None:
+        return limited
     rcls = type(model).__name__
     inner: Any = getattr(model, "model", None)
     cls = type(inner).__name__
@@ -846,6 +854,10 @@ def explain(
             "Did you pass the model before calling .fit()?"
         )
     kind = model_kind(model)
+    from ._limited import LIMITED_KINDS, explain_limited
+
+    if kind in LIMITED_KINDS:
+        return explain_limited(model, kind, alpha, checks=checks)
     name, about = _KIND_TEXT.get(
         kind,
         (
