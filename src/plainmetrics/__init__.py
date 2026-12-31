@@ -8,12 +8,13 @@ the verdict, what it means and what to do next.
 >>> print(pm.adf(df["price"]))           # doctest: +SKIP
 """
 
-from . import bayes, datasets
+from . import bayes, datasets, nonparametric
 from ._advice_core import Decision, DecisionReport, Option
 from ._config import set_options
 from ._model_report import Coefficient, ModelReport
 from ._result import Report, Result
 from .advisor import advise
+from .anova import ancova, anova, anova_oneway, bartlett, box_m, group_assumptions, levene, manova, rm_anova
 from .autocorrelation import breusch_godfrey, durbin_watson, ljung_box
 from .binary import classification, hosmer_lemeshow, link_test, separation
 from .categorical import brant, conditional_logit, iia, multinomial, ordered
@@ -28,6 +29,7 @@ from .censored import (
     tobit_reset,
     truncated,
 )
+from .choose import compare, which_posthoc, which_test
 from .cointegration import engle_granger, johansen
 from .collinearity import (
     collinearity,
@@ -40,10 +42,24 @@ from .collinearity import (
 )
 from .context import Context, context
 from .count import excess_zeros, overdispersion
+from .crosstab import (
+    binomial_test,
+    bowker,
+    chi_square,
+    chi_square_gof,
+    cochran_armitage,
+    cochran_mantel_haenszel,
+    cochran_q,
+    fisher_exact,
+    linear_by_linear,
+    mcnemar,
+    stuart_maxwell,
+)
 from .diagnose import diagnose
 from .did import did, event_study
 from .dummies import chow_test, dummy_trap, make_dummies, seasonal_dummies
 from .gravity import ppml
+from .groupplots import plot_groups, plot_interaction, plot_posthoc
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
@@ -61,6 +77,45 @@ from .matching import match
 from .models import explain, model_kind
 from .multicollinearity import vif
 from .mvnormality import henze_zirkler, mardia, multivariate_normality, royston
+from .nonparametric import (
+    anderson_ksamp,
+    ansari_bradley,
+    bootstrap_ci,
+    bootstrap_test,
+    brunner_munzel,
+    cliffs_delta,
+    conover_squared_ranks,
+    cox_stuart,
+    fligner_killeen,
+    friedman,
+    goodman_kruskal_gamma,
+    hodges_lehmann,
+    jonckheere_terpstra,
+    kendall,
+    kendalls_w,
+    klotz_test,
+    kruskal_wallis,
+    ks_test,
+    mann_kendall,
+    mann_whitney,
+    mood_scale,
+    moods_median,
+    page_trend,
+    permutation_test,
+    quade,
+    runs_test,
+    savage_test,
+    siegel_tukey,
+    sign_test,
+    somers_d,
+    spearman,
+    theil_sen,
+    van_der_waerden,
+    vargha_delaney_a,
+    wald_wolfowitz,
+    wilcoxon_signed_rank,
+)
+from .nonparametric import cramer_von_mises_any as cramer_von_mises
 from .normality import (
     anderson_darling,
     dagostino,
@@ -72,7 +127,6 @@ from .normality import (
 )
 from .normality_more import (
     bonett_seier,
-    cramer_von_mises,
     kolmogorov_smirnov,
     kurtosis_test,
     pearson_chi_square,
@@ -81,6 +135,7 @@ from .normality_more import (
 )
 from .panel import hausman, poolability
 from .plots import plot
+from .posthoc import p_adjust, posthoc, posthoc_blocks, posthoc_cochran, posthoc_proportions
 from .power import power_anova, power_chisq, power_correlation, power_regression, power_ttest
 from .process import (
     Effect,
@@ -107,6 +162,7 @@ from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
 from .survival import cox, kaplan_meier, logrank, proportional_hazards, survival_regression
+from .ttests import independent_ttest, one_sample_ttest, paired_ttest, ttest
 from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 
 __version__ = "0.3.0"
@@ -251,4 +307,77 @@ __all__ = [
     "stationarity",
     "vif",
     "white",
+    # Added in 0.4.0
+    "nonparametric",
+    "ancova",
+    "anova",
+    "anova_oneway",
+    "bartlett",
+    "box_m",
+    "group_assumptions",
+    "levene",
+    "manova",
+    "rm_anova",
+    "compare",
+    "which_posthoc",
+    "which_test",
+    "binomial_test",
+    "bowker",
+    "chi_square",
+    "chi_square_gof",
+    "cochran_armitage",
+    "cochran_mantel_haenszel",
+    "cochran_q",
+    "fisher_exact",
+    "linear_by_linear",
+    "mcnemar",
+    "stuart_maxwell",
+    "plot_groups",
+    "plot_interaction",
+    "plot_posthoc",
+    "anderson_ksamp",
+    "ansari_bradley",
+    "bootstrap_ci",
+    "bootstrap_test",
+    "brunner_munzel",
+    "cliffs_delta",
+    "conover_squared_ranks",
+    "cox_stuart",
+    "fligner_killeen",
+    "friedman",
+    "goodman_kruskal_gamma",
+    "hodges_lehmann",
+    "jonckheere_terpstra",
+    "kendall",
+    "kendalls_w",
+    "klotz_test",
+    "ks_test",
+    "kruskal_wallis",
+    "mann_kendall",
+    "mann_whitney",
+    "mood_scale",
+    "moods_median",
+    "page_trend",
+    "permutation_test",
+    "quade",
+    "runs_test",
+    "savage_test",
+    "siegel_tukey",
+    "sign_test",
+    "somers_d",
+    "spearman",
+    "theil_sen",
+    "van_der_waerden",
+    "vargha_delaney_a",
+    "wald_wolfowitz",
+    "wilcoxon_signed_rank",
+    "p_adjust",
+    "posthoc",
+    "posthoc_blocks",
+    "posthoc_cochran",
+    "posthoc_proportions",
+    "independent_ttest",
+    "one_sample_ttest",
+    "paired_ttest",
+    "ttest",
 ]
