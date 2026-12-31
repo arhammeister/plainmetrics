@@ -20,6 +20,7 @@ from .causality import granger
 from .cointegration import engle_granger, johansen
 from .count import excess_zeros, overdispersion
 from .diagnose import diagnose
+from .did import did, event_study
 from .dynpanel import DynamicPanelResults, ab_ar_test, arellano_bond, instrument_count, overid_test
 from .efficiency import DEAResult, SFAResults, dea, inefficiency_test, sfa, skewness_check
 from .filters import (
@@ -37,9 +38,11 @@ from .filters import (
     moving_average,
     stl,
 )
+from .gravity import ppml
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
+from .matching import match
 from .models import explain, model_kind
 from .multicollinearity import vif
 from .nls import NLSResults, nls
@@ -64,9 +67,11 @@ from .scales import (
     reliability,
     rho_a,
 )
+from .spatial import morans_i, spatial_diagnostics, spatial_regression
 from .specification import reset
 from .stationarity import adf, kpss, stationarity
 from .suggest import Advice, suggest
+from .survival import cox, kaplan_meier, logrank, proportional_hazards, survival_regression
 from .systems import equation_independence, fd_serial_correlation
 from .tsmodels import (
     arch_lm,
@@ -143,6 +148,19 @@ __all__ = [
     "stability",
     "var_granger",
     "var_normality",
+    # Added in 0.4.0: survival, research designs, spatial and gravity models
+    "kaplan_meier",
+    "logrank",
+    "cox",
+    "proportional_hazards",
+    "survival_regression",
+    "did",
+    "event_study",
+    "match",
+    "morans_i",
+    "spatial_diagnostics",
+    "spatial_regression",
+    "ppml",
     "advise",
     "Decision",
     "DecisionReport",

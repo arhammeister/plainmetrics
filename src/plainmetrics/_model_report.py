@@ -108,7 +108,7 @@ class ModelReport(Report):
     sections: list[tuple[str, list[str]]] = field(default_factory=list)
     translations: dict[str, dict[str, Any]] = field(default_factory=dict)
 
-    def _part(self, name: str, language: str | None) -> Any:
+    def _lang_part(self, name: str, language: str | None) -> Any:
         """One part of the reading in ``language``, falling back to English."""
         from . import _config
 
@@ -126,7 +126,7 @@ class ModelReport(Report):
         return got
 
     def _sentences(self, language: str | None) -> list[str]:
-        got = self._part("coefficients", language)
+        got = self._lang_part("coefficients", language)
         if got is self.coefficients:
             return [c.sentence for c in self.coefficients]
         return list(got)
@@ -159,10 +159,10 @@ class ModelReport(Report):
     def reading_text(self, language: str | None = None) -> str:
         """What the model is, what each coefficient says and how well it fits."""
         heads = self._heads(language)
-        about = self._part("about", language)
-        reading = self._part("reading", language)
-        fit = self._part("fit", language)
-        lines = [self._part("model", language), ""]
+        about = self._lang_part("about", language)
+        reading = self._lang_part("reading", language)
+        fit = self._lang_part("fit", language)
+        lines = [self._lang_part("model", language), ""]
         if about:
             lines.append(textwrap.fill(about, width=WIDTH))
             lines.append("")
@@ -179,7 +179,7 @@ class ModelReport(Report):
             for f in fit:
                 lines.append(_fill(f"- {f}"))
             lines.append("")
-        for head, items in self._part("sections", language):
+        for head, items in self._lang_part("sections", language):
             lines.append(f"{head}:")
             for item in items:
                 lines.append(_fill(f"- {item}"))
@@ -240,10 +240,10 @@ class ModelReport(Report):
 
     def to_markdown(self, level: str | None = None, language: str | None = None) -> str:
         heads = {k: v.rstrip(":") for k, v in self._heads(language).items()}
-        about = self._part("about", language)
-        reading = self._part("reading", language)
-        fit = self._part("fit", language)
-        parts = [f"### {_md_escape(self._part('model', language))}", ""]
+        about = self._lang_part("about", language)
+        reading = self._lang_part("reading", language)
+        fit = self._lang_part("fit", language)
+        parts = [f"### {_md_escape(self._lang_part('model', language))}", ""]
         if about:
             parts += [_md_escape(about), ""]
         if self.coefficients:
@@ -256,7 +256,7 @@ class ModelReport(Report):
             parts += [f"**{heads['fit']}**", ""]
             parts += [f"- {_md_escape(f)}" for f in fit]
             parts.append("")
-        for head, items in self._part("sections", language):
+        for head, items in self._lang_part("sections", language):
             parts += [f"**{_md_escape(head)}**", ""]
             parts += [f"- {_md_escape(x)}" for x in items]
             parts.append("")

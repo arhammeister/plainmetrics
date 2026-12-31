@@ -126,9 +126,10 @@ def model_kind(model) -> str:
 
     Returns one of: "ols", "wls", "gls", "logit", "probit", "poisson",
     "negbin", "glm", "quantile", "rlm", "regularized", "panel_fe",
-    "panel_re", "panel_pooled", "panel_other", "iv", "bayes", or "other".
-    Added in 0.4.0: "arima", "var", "vecm", "ardl", "uecm", "garch" and
-    "markov" (see :mod:`plainmetrics.tsmodels`).
+    "panel_re", "panel_pooled", "panel_other", "iv", "bayes", "cox", or "other".
+    Added in 0.4.0: "arima", "var", "vecm", "ardl", "uecm", "garch",
+    "markov", "sur", "3sls", "unobserved_components", "exp_smoothing",
+    "ets", "nls", "sfa" and "dynamic_panel".
     """
     if _is_bayesian(model):
         return "bayes"
@@ -169,6 +170,7 @@ def model_kind(model) -> str:
         "GLM": "glm",
         "QuantReg": "quantile",
         "RLM": "rlm",
+        "PHReg": "cox",
     }
     return mapping.get(cls, "other")
 
@@ -839,6 +841,15 @@ def explain(
 
         return bayes_explain(model, hdi_prob=hdi_prob, rope=rope, var_names=var_names, checks=checks)
     alpha = check_alpha(alpha)
+    # Estimators added in 0.4.0 (survival, designs, spatial, gravity) read themselves.
+    own = getattr(model, "_pm_explain", None)
+    if callable(own):
+        return own(alpha=alpha, checks=checks)
+    if type(getattr(model, "model", None)).__name__ == "PHReg":
+        from .survival import explain_cox
+
+        return explain_cox(model, alpha=alpha, checks=checks)
+
     from ._registry import explain_extra
 
     extra = explain_extra(model, alpha=alpha, checks=checks)
