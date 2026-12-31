@@ -266,3 +266,15 @@ error (the random numbers differ).
 - Shmueli, G., Sarstedt, M., Hair, J. F., Cheah, J.-H., Ting, H., Vaithilingam, S., & Ringle, C. M. (2019). Predictive model assessment in PLS-SEM: Guidelines for using PLSpredict. *European Journal of Marketing, 53*(11), 2322-2347.
 - Tenenhaus, M., Esposito Vinzi, V., Chatelin, Y.-M., & Lauro, C. (2005). PLS path modeling. *Computational Statistics & Data Analysis, 48*(1), 159-205.
 - Zhao, X., Lynch, J. G., & Chen, Q. (2010). Reconsidering Baron and Kenny: Myths and truths about mediation analysis. *Journal of Consumer Research, 37*(2), 197-206.
+
+## SRMR, Q-squared and BCa (added in 0.5.0)
+
+**SRMR** compares the correlations between your items with the correlations the model implies. The smaller the
+gap, the better; below 0.08 is good. In PLS-SEM it is a supporting number, because PLS does not aim to reproduce
+the correlations the way covariance-based SEM does.
+
+**Q-squared by blindfolding** hides a few answers at a time, re-estimates the model and predicts the hidden
+answers from the construct's predictors. Above 0 means the model predicts better than simply using the average.
+
+**BCa intervals** are bootstrap intervals that correct for bias and skew in the bootstrap results. When a
+percentile interval and a BCa interval disagree about 0, the effect is borderline.
