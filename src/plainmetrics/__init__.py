@@ -18,9 +18,11 @@ from .autocorrelation import breusch_godfrey, durbin_watson, ljung_box
 from .binary import classification, hosmer_lemeshow, link_test, separation
 from .causality import granger
 from .cointegration import engle_granger, johansen
+from .context import Context, context
 from .count import excess_zeros, overdispersion
 from .diagnose import diagnose
 from .did import did, event_study
+from .dummies import chow_test, dummy_trap, make_dummies, seasonal_dummies
 from .gravity import ppml
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
@@ -39,6 +41,7 @@ from .normality import (
 )
 from .panel import hausman, poolability
 from .plots import plot
+from .power import power_anova, power_chisq, power_correlation, power_regression, power_ttest
 from .process import (
     Effect,
     ProcessReport,
@@ -67,6 +70,17 @@ from .survival import cox, kaplan_meier, logrank, proportional_hazards, survival
 __version__ = "0.3.0"
 
 __all__ = [
+    "make_dummies",
+    "seasonal_dummies",
+    "dummy_trap",
+    "chow_test",
+    "power_ttest",
+    "power_anova",
+    "power_regression",
+    "power_correlation",
+    "power_chisq",
+    "context",
+    "Context",
     "process",
     "mediation",
     "moderation",
