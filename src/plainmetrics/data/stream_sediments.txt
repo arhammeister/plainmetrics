@@ -1,0 +1,10 @@
+Synthetic stream-sediment survey: copper (ppm) and iron (%) in 120 samples, with 6 samples
+enriched 4 to 10 times in copper (the "anomalies").
+
+Source: simulated for plainmetrics 0.5.0 (log-normal background around 25 ppm Cu and 3.5% Fe),
+seed 20270108. Not real data; free to use for any purpose (MIT, like the package).
+Columns:
+  sample   sample code
+  cu_ppm   copper in parts per million
+  fe_pct   iron in percent (a reference element for enrichment factors)
+Used for: pm.anomaly_threshold, pm.pollution_indices.

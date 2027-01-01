@@ -1,0 +1,10 @@
+Synthetic joint measurements from an outcrop: two joint sets, 70 planes.
+
+Source: simulated for plainmetrics 0.5.0, seed 20270103. Set J1 strikes about 120 and dips about 45;
+set J2 strikes about 20 and dips about 75 (right-hand rule: the dip is to the right of the strike).
+Not real data; free to use for any purpose (MIT, like the package).
+Columns:
+  set     joint set label (J1 or J2)
+  strike  strike in degrees (0-360, right-hand rule)
+  dip     dip in degrees (0-90)
+Used for: pm.orientation_stats (Fisher mean, alpha95, stereonet) and pm.circular_stats.
