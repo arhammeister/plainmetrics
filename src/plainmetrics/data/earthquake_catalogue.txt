@@ -1,0 +1,11 @@
+Synthetic earthquake catalogue: 10 years of background events (b = 1.0, complete above about
+magnitude 2.5) with a magnitude 5.8 main shock on day 2000 followed by a year of aftershocks
+(Omori K = 60, c = 0.05 day, p = 1.1).
+
+Source: simulated for plainmetrics 0.5.0, seed 20270106. Not real data; free to use for any purpose (MIT, like the package).
+Columns:
+  time_day    days since the start of the catalogue
+  magnitude   magnitude, rounded to 0.1
+  aftershock  1 for events of the aftershock sequence, else 0
+Used for: pm.b_value (magnitude of completeness and b-value), pm.omori (times after day 2000),
+pm.recurrence.
