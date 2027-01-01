@@ -1,0 +1,44 @@
+04/01/27 06.58 - Pesan dan panggilan terenkripsi secara end-to-end.
+04/01/27 07.00 - Budi (shift pagi): SYNTHETIC sample log made by plainmetrics for practice; not a real machine.
+04/01/27 07.05 - Budi (shift pagi): Mesin 3 suhu: 71.8 C, tekanan = 2.87 bar
+04/01/27 07.35 - Budi (shift pagi): Mesin 3 suhu: 73.3 C, tekanan = 2.87 bar
+04/01/27 08.05 - Budi (shift pagi): Mesin 3 suhu: 73.0 C, tekanan = 3.03 bar
+04/01/27 08.35 - Budi (shift pagi): Mesin 3 suhu: 75.8 C, tekanan = 3.07 bar
+04/01/27 09.05 - Budi (shift pagi): Mesin 3 suhu: 76.0 C, tekanan = 2.95 bar
+04/01/27 09.35 - Budi (shift pagi): Mesin 3 suhu: 75.0 C, tekanan = 3.04 bar
+04/01/27 10.05 - Budi (shift pagi): Mesin 3 suhu: 75.5 C, tekanan = 3.04 bar
+04/01/27 10.35 - Budi (shift pagi): Mesin 3 suhu: 73.3 C, tekanan = 2.99 bar
+04/01/27 11.05 - Budi (shift pagi): Mesin 3 suhu: 74.1 C, tekanan = 2.99 bar
+04/01/27 11.35 - Budi (shift pagi): Mesin 3 suhu: 75.5 C, tekanan = 3.13 bar
+04/01/27 12.05 - Budi (shift pagi): Mesin 3 suhu: 74.4 C, tekanan = 2.89 bar
+04/01/27 12.35 - Budi (shift pagi): Mesin 3 suhu: 73.6 C, tekanan = 2.98 bar
+04/01/27 13.05 - Budi (shift pagi): Mesin 3 suhu: 74.8 C, tekanan = 2.86 bar
+04/01/27 13.05 - Budi (shift pagi): mesin sempat berhenti 10 menit,
+sudah normal lagi
+04/01/27 13.35 - Budi (shift pagi): Mesin 3 suhu: 74.2 C, tekanan = 3.10 bar
+04/01/27 14.05 - Sari (shift siang): Mesin 3 suhu: 72.3 C, tekanan = 2.86 bar
+04/01/27 14.35 - Sari (shift siang): Mesin 3 suhu: 75.3 C, tekanan = 2.97 bar
+04/01/27 15.05 - Sari (shift siang): Mesin 3 suhu: 75.3 C, tekanan = 2.90 bar
+04/01/27 15.35 - Sari (shift siang): Mesin 3 suhu: 73.0 C, tekanan = 2.93 bar
+04/01/27 16.05 - Sari (shift siang): Mesin 3 suhu: 75.0 C, tekanan = 2.95 bar
+04/01/27 16.35 - Sari (shift siang): Mesin 3 suhu: 72.1 C, tekanan = 2.96 bar
+04/01/27 17.05 - Sari (shift siang): Mesin 3 suhu: 71.6 C, tekanan = 3.10 bar
+04/01/27 17.35 - Sari (shift siang): Mesin 3 suhu: 74.8 C, tekanan = 2.88 bar
+04/01/27 18.05 - Sari (shift siang): Mesin 3 suhu: 72.2 C, tekanan = 3.04 bar
+04/01/27 18.35 - Sari (shift siang): Mesin 3 suhu: 76.3 C, tekanan = 3.14 bar
+04/01/27 19.05 - Sari (shift siang): Mesin 3 suhu: 70.9 C, tekanan = 2.96 bar
+04/01/27 19.35 - Sari (shift siang): Mesin 3 suhu: 73.5 C, tekanan = 2.94 bar
+04/01/27 20.05 - Sari (shift siang): Mesin 3 suhu: 74.1 C, tekanan = 2.94 bar
+04/01/27 20.35 - Sari (shift siang): Mesin 3 suhu: 74.8 C, tekanan = 2.89 bar
+04/01/27 21.05 - Sari (shift siang): Mesin 3 suhu: 73.5 C, tekanan = 2.99 bar
+04/01/27 21.35 - Sari (shift siang): Mesin 3 suhu: 73.5 C, tekanan = 2.96 bar
+04/01/27 22.05 - Sari (shift siang): Mesin 3 suhu: 75.0 C, tekanan = 3.03 bar
+04/01/27 22.35 - Sari (shift siang): Mesin 3 suhu: 75.1 C, tekanan = 2.87 bar
+04/01/27 23.05 - Sari (shift siang): Mesin 3 suhu: 75.9 C, tekanan = 2.99 bar
+04/01/27 23.35 - Sari (shift siang): Mesin 3 suhu: 72.1 C, tekanan = 2.89 bar
+05/01/27 00.05 - Budi (shift pagi): Mesin 3 suhu: 74.5 C, tekanan = 3.04 bar
+05/01/27 00.35 - Budi (shift pagi): Mesin 3 suhu: 75.3 C, tekanan = 3.04 bar
+05/01/27 01.05 - Budi (shift pagi): Mesin 3 suhu: 75.3 C, tekanan = 3.20 bar
+05/01/27 01.35 - Budi (shift pagi): Mesin 3 suhu: 73.6 C, tekanan = 2.96 bar
+05/01/27 02.05 - Budi (shift pagi): Mesin 3 suhu: 73.8 C, tekanan = 3.08 bar
+05/01/27 02.35 - Budi (shift pagi): Mesin 3 suhu: 72.1 C, tekanan = 3.06 bar
