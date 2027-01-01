@@ -21,18 +21,27 @@ it with `pm.load("plan.xlsx")`; names such as `aktivitas`, `pendahulu` and `dura
 ```python
 import pandas as pd
 
-plan = pd.DataFrame({
-    "activity": ["Choose room", "Buy furniture", "Paint walls", "Install lights", "Set up", "Open"],
-    "predecessors": ["", "Choose room", "Choose room", "Paint walls", "Buy furniture, Install lights", "Set up"],
-    "duration": [2, 5, 3, 4, 2, 1],          # days
-    "optimistic": [1, 3, 2, 2, 1, 1],
-    "most_likely": [2, 5, 3, 4, 2, 1],
-    "pessimistic": [4, 9, 5, 8, 3, 2],
-    "crash_duration": [1, 3, 2, 2, 1, 1],    # the fastest each activity can go
-    "cost": [200, 3000, 800, 1500, 300, 100],
-    "crash_cost": [500, 3800, 1100, 2300, 600, 100],
-    "workers": [1, 2, 3, 2, 4, 2],
-})
+plan = pd.DataFrame(
+    {
+        "activity": ["Choose room", "Buy furniture", "Paint walls", "Install lights", "Set up", "Open"],
+        "predecessors": [
+            "",
+            "Choose room",
+            "Choose room",
+            "Paint walls",
+            "Buy furniture, Install lights",
+            "Set up",
+        ],
+        "duration": [2, 5, 3, 4, 2, 1],  # days
+        "optimistic": [1, 3, 2, 2, 1, 1],
+        "most_likely": [2, 5, 3, 4, 2, 1],
+        "pessimistic": [4, 9, 5, 8, 3, 2],
+        "crash_duration": [1, 3, 2, 2, 1, 1],  # the fastest each activity can go
+        "cost": [200, 3000, 800, 1500, 300, 100],
+        "crash_cost": [500, 3800, 1100, 2300, 600, 100],
+        "workers": [1, 2, 3, 2, 4, 2],
+    }
+)
 ```
 
 ## Find the critical path
@@ -76,7 +85,7 @@ Schedule of every activity:
 ```python
 from plainmetrics.projects import gantt
 
-ax = gantt(result)          # the same as result.plot()
+ax = gantt(result)  # the same as result.plot()
 ```
 
 Red bars are critical, grey bars show the float. In Colab or Jupyter the chart appears by itself;
@@ -190,9 +199,9 @@ Give the planned value for every month (cumulative), and the earned value and ac
 ```python
 from plainmetrics.project_control import earned_value
 
-pv = [1000, 3000, 5500, 7500, 8900]   # planned, month 1 to 5 (the budget is 8,900)
-ev = [900, 2600, 4500]                 # value of the work done so far
-ac = [1000, 2900, 5000]                # what it cost so far
+pv = [1000, 3000, 5500, 7500, 8900]  # planned, month 1 to 5 (the budget is 8,900)
+ev = [900, 2600, 4500]  # value of the work done so far
+ac = [1000, 2900, 5000]  # what it cost so far
 result = earned_value(pv, ev, ac, unit="months")
 print(result.summary())
 print(round(result.values["eac"]), round(result.values["ieac_t"], 2))
@@ -210,12 +219,14 @@ print(round(result.values["eac"]), round(result.values["ieac_t"], 2))
 ```python
 from plainmetrics.project_control import risk_register
 
-risks = pd.DataFrame({
-    "risk": ["Furniture late", "Wiring fault", "Paint runs out", "Room double-booked"],
-    "probability": [3, 2, 1, 4],       # 1 (rare) to 5 (almost certain), or a share like 0.3
-    "impact": [4, 5, 2, 3],            # 1 (small) to 5 (huge)
-    "cost": [1500, 2500, 100, 800],    # money lost if it happens
-})
+risks = pd.DataFrame(
+    {
+        "risk": ["Furniture late", "Wiring fault", "Paint runs out", "Room double-booked"],
+        "probability": [3, 2, 1, 4],  # 1 (rare) to 5 (almost certain), or a share like 0.3
+        "impact": [4, 5, 2, 3],  # 1 (small) to 5 (huge)
+        "cost": [1500, 2500, 100, 800],  # money lost if it happens
+    }
+)
 result = risk_register(risks, cost="cost")
 print(result.summary())
 ```
@@ -249,8 +260,9 @@ Add `scores=` (a table of non-money criteria) and `weights=` for a weighted scor
 ```python
 from plainmetrics.project_control import cost_estimate
 
-past = pd.DataFrame({"area_m2": [40, 55, 60, 75, 90, 110, 130, 150],
-                     "cost": [120, 150, 168, 190, 228, 262, 300, 335]})
+past = pd.DataFrame(
+    {"area_m2": [40, 55, 60, 75, 90, 110, 130, 150], "cost": [120, 150, 168, 190, 228, 262, 300, 335]}
+)
 result = cost_estimate(past, cost="cost", size="area_m2", new_size=100)
 print(result.summary())
 ```

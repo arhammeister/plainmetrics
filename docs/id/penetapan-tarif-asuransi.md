@@ -17,13 +17,15 @@ diasuransikan setengah tahun dihitung 0,5), jumlah klaim, dan total biaya klaim.
 bisa dipakai dengan cara yang sama.
 
 ```python
-cells = pd.DataFrame({
-    "kelompok_umur": ["di_bawah_25", "di_bawah_25", "25_59", "25_59", "60_ke_atas", "60_ke_atas"],
-    "wilayah":       ["kota", "desa", "kota", "desa", "kota", "desa"],
-    "eksposur":      [310.0, 190.0, 1450.0, 1120.0, 420.0, 380.0],
-    "klaim":         [62, 29, 160, 98, 41, 30],
-    "kerugian":      [181000.0, 80500.0, 392000.0, 228000.0, 107000.0, 69500.0],
-})
+cells = pd.DataFrame(
+    {
+        "kelompok_umur": ["di_bawah_25", "di_bawah_25", "25_59", "25_59", "60_ke_atas", "60_ke_atas"],
+        "wilayah": ["kota", "desa", "kota", "desa", "kota", "desa"],
+        "eksposur": [310.0, 190.0, 1450.0, 1120.0, 420.0, 380.0],
+        "klaim": [62, 29, 160, 98, 41, 30],
+        "kerugian": [181000.0, 80500.0, 392000.0, 228000.0, 107000.0, 69500.0],
+    }
+)
 ```
 
 Kolom `eksposur`, `klaim`, dan `kerugian` dikenali otomatis.
@@ -93,7 +95,11 @@ Rumusnya (Werner & Modlin, *Basic Ratemaking*, bab 8): perubahan = (rasio kerugi
 laba 5% memberi kenaikan 2,1%:
 
 ```python
-print(rate_indication(1000, 650, fixed_expense_ratio=0.065, variable_expense_ratio=0.25, profit=0.05).summary(language="id"))
+print(
+    rate_indication(1000, 650, fixed_expense_ratio=0.065, variable_expense_ratio=0.25, profit=0.05).summary(
+        language="id"
+    )
+)
 ```
 
 ## Seberapa besar data kelompok sendiri bisa dipercaya? (Buhlmann-Straub)
@@ -101,11 +107,13 @@ print(rate_indication(1000, 650, fixed_expense_ratio=0.065, variable_expense_rat
 Satu baris per kelompok per tahun: rasio kerugian (`value`) dan bobotnya (misalnya eksposur).
 
 ```python
-data = pd.DataFrame({
-    "group": ["A"] * 4 + ["B"] * 4 + ["C"] * 4,
-    "value": [0.62, 0.70, 0.66, 0.74, 0.55, 0.52, 0.60, 0.57, 0.81, 0.95, 0.70, 0.88],
-    "weight": [120, 130, 125, 140, 900, 950, 980, 1000, 40, 35, 45, 50],
-})
+data = pd.DataFrame(
+    {
+        "group": ["A"] * 4 + ["B"] * 4 + ["C"] * 4,
+        "value": [0.62, 0.70, 0.66, 0.74, 0.55, 0.52, 0.60, 0.57, 0.81, 0.95, 0.70, 0.88],
+        "weight": [120, 130, 125, 140, 900, 950, 980, 1000, 40, 35, 45, 50],
+    }
+)
 c = credibility(data, method="buhlmann_straub")
 print(c.explain(language="id"))
 ```
@@ -118,8 +126,12 @@ model Buhlmann biasa.
 
 ```python
 print(credibility(1082, method="limited_fluctuation").values["full_standard_rounded"])  # 1082
-campur = credibility({"motor": 1500, "rumah": 400, "perjalanan": 90}, method="limited_fluctuation",
-                     observed=[0.64, 0.71, 0.48], complement=0.60)
+campur = credibility(
+    {"motor": 1500, "rumah": 400, "perjalanan": 90},
+    method="limited_fluctuation",
+    observed=[0.64, 0.71, 0.48],
+    complement=0.60,
+)
 print(campur.explain(language="id"))
 ```
 

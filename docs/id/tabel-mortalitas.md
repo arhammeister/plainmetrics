@@ -98,11 +98,13 @@ menguji apakah laju halus itu masih cocok dengan kematian yang teramati.
 ```python
 from plainmetrics.mortality import graduate
 
-data = pd.DataFrame({
-    "umur": range(60, 70),
-    "eksposur": [1200, 1150, 1100, 1040, 980, 920, 860, 800, 730, 660],
-    "kematian": [12, 15, 13, 18, 17, 22, 21, 27, 26, 31],
-})
+data = pd.DataFrame(
+    {
+        "umur": range(60, 70),
+        "eksposur": [1200, 1150, 1100, 1040, 980, 920, 860, 800, 730, 660],
+        "kematian": [12, 15, 13, 18, 17, 22, 21, 27, 26, 31],
+    }
+)
 wh = graduate(data, h=10)
 print(wh.tables["graduation"][["age", "crude_rate", "graduated_rate"]].round(4).head(3))
 print(round(wh.values["chi2"], 2), round(wh.values["p_value"], 3))
@@ -190,12 +192,14 @@ bekerja sendirian.
 ```python
 from plainmetrics.mortality import multiple_decrement
 
-pegawai = pd.DataFrame({
-    "umur": [30, 31, 32],
-    "meninggal": [0.001, 0.001, 0.0012],
-    "cacat": [0.002, 0.002, 0.0025],
-    "mundur": [0.08, 0.07, 0.06],
-})
+pegawai = pd.DataFrame(
+    {
+        "umur": [30, 31, 32],
+        "meninggal": [0.001, 0.001, 0.0012],
+        "cacat": [0.002, 0.002, 0.0025],
+        "mundur": [0.08, 0.07, 0.06],
+    }
+)
 md = multiple_decrement(pegawai, causes=["meninggal", "cacat", "mundur"], radix=1000)
 print(md.tables["decrement_table"][["age", "lx", "q_mundur", "q_single_mundur"]].round(5))
 ```

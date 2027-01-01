@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import math
 
-import matplotlib
 import numpy as np
 import pandas as pd
 import pytest
@@ -19,7 +18,15 @@ from plainmetrics import loss_models as lm
 from plainmetrics._calc import CalcResult
 from plainmetrics.loss_models import aggregate_loss, coverage, fit_losses
 
-matplotlib.use("Agg")
+try:  # the "oldest" CI job runs without matplotlib; chart tests are skipped there
+    import matplotlib
+
+    matplotlib.use("Agg")
+    HAS_MPL = True
+except ImportError:  # pragma: no cover - only without matplotlib
+    HAS_MPL = False
+needs_mpl = pytest.mark.skipif(not HAS_MPL, reason="needs matplotlib")
+
 
 REL = 1e-6  # deterministic results
 CLAIMS80 = np.array(
@@ -343,6 +350,7 @@ def test_mle_reports_non_convergence(monkeypatch):
         lm._mle("gamma", CLAIMS80, np.zeros(80, dtype=bool), np.zeros(80))
 
 
+@needs_mpl
 def test_fit_plot(fits):
     ax = fits["trunc500cens5000"].plot()
     assert ax.get_xlabel() == "loss size"
@@ -401,6 +409,7 @@ def test_grouped_fits_match_r(grouped, case):
     assert res.values["n"] == sum(GD_N if case == "gdental" else GD_N[2:])
 
 
+@needs_mpl
 def test_grouped_text_outputs_and_use(grouped):
     res = grouped["gdental"]
     assert res.values["best"] == "pareto" and res.values["grouped"] is True
@@ -538,6 +547,7 @@ def test_coverage_text_tables_and_inflation():
     )
 
 
+@needs_mpl
 def test_coverage_heavy_tails_and_fit_input(fits):
     heavy = coverage("pareto", {"shape": 1.5, "scale": 1000}, deductible=100)
     assert heavy.values["var_per_loss"] == math.inf and heavy.values["var_per_payment"] == math.inf
@@ -680,6 +690,7 @@ def test_aggregate_with_fit_and_heavy_tail(fits):
     close(heavy.values["mean_computed"], 2 - 2 / math.sqrt(10001), rel=1e-3)
 
 
+@needs_mpl
 def test_aggregate_simulation():
     res = aggregate_loss("poisson", {"lambda": 10}, "gamma", GAMMA21, method="simulation", n=200_000, seed=3)
     v = res.values

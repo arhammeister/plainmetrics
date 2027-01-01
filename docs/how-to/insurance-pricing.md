@@ -18,13 +18,15 @@ One row per group of policies ("cell"): the rating factors, the exposure (policy
 a year counts 0.5), the number of claims and their total cost. One row per policy works the same way.
 
 ```python
-cells = pd.DataFrame({
-    "age_group": ["under_25", "under_25", "25_59", "25_59", "60_plus", "60_plus"],
-    "region":    ["city", "village", "city", "village", "city", "village"],
-    "exposure":  [310.0, 190.0, 1450.0, 1120.0, 420.0, 380.0],
-    "claims":    [62, 29, 160, 98, 41, 30],
-    "amount":    [181000.0, 80500.0, 392000.0, 228000.0, 107000.0, 69500.0],
-})
+cells = pd.DataFrame(
+    {
+        "age_group": ["under_25", "under_25", "25_59", "25_59", "60_plus", "60_plus"],
+        "region": ["city", "village", "city", "village", "city", "village"],
+        "exposure": [310.0, 190.0, 1450.0, 1120.0, 420.0, 380.0],
+        "claims": [62, 29, 160, 98, 41, 30],
+        "amount": [181000.0, 80500.0, 392000.0, 228000.0, 107000.0, 69500.0],
+    }
+)
 ```
 
 ## How often do people claim? (frequency)
@@ -107,7 +109,9 @@ The textbook example (Werner & Modlin, *Basic Ratemaking*, chapter 8): loss & LA
 variable expenses 25%, profit 5%:
 
 ```python
-print(rate_indication(1000, 650, fixed_expense_ratio=0.065, variable_expense_ratio=0.25, profit=0.05).summary())
+print(
+    rate_indication(1000, 650, fixed_expense_ratio=0.065, variable_expense_ratio=0.25, profit=0.05).summary()
+)
 ```
 
 ```text
@@ -117,8 +121,15 @@ print(rate_indication(1000, 650, fixed_expense_ratio=0.065, variable_expense_rat
 The same with the pure premium method (pure premium 65 per exposure, fixed expense 6.50 per exposure):
 
 ```python
-p = rate_indication(None, 6500, method="pure_premium", exposures=100, fixed_expense_per_exposure=6.5,
-                    variable_expense_ratio=0.25, profit=0.05)
+p = rate_indication(
+    None,
+    6500,
+    method="pure_premium",
+    exposures=100,
+    fixed_expense_per_exposure=6.5,
+    variable_expense_ratio=0.25,
+    profit=0.05,
+)
 print(round(p.values["indicated_average_rate"], 2))  # 102.14; give earned_premium to get the % change
 ```
 
@@ -127,11 +138,13 @@ print(round(p.values["indicated_average_rate"], 2))  # 102.14; give earned_premi
 One row per group and year: the loss ratio (`value`) and its weight (for example exposure).
 
 ```python
-long = pd.DataFrame({
-    "group": ["A"] * 4 + ["B"] * 4 + ["C"] * 4,
-    "value": [0.62, 0.70, 0.66, 0.74, 0.55, 0.52, 0.60, 0.57, 0.81, 0.95, 0.70, 0.88],
-    "weight": [120, 130, 125, 140, 900, 950, 980, 1000, 40, 35, 45, 50],
-})
+long = pd.DataFrame(
+    {
+        "group": ["A"] * 4 + ["B"] * 4 + ["C"] * 4,
+        "value": [0.62, 0.70, 0.66, 0.74, 0.55, 0.52, 0.60, 0.57, 0.81, 0.95, 0.70, 0.88],
+        "weight": [120, 130, 125, 140, 900, 950, 980, 1000, 40, 35, 45, 50],
+    }
+)
 c = credibility(long, method="buhlmann_straub")
 print(c.summary())
 ```
@@ -148,8 +161,12 @@ table works too, like R's `actuar::cm()`: `credibility(df, "buhlmann_straub", ra
 
 ```python
 print(credibility(1082, method="limited_fluctuation").values["full_standard_rounded"])  # 1082
-blend = credibility({"motor": 1500, "home": 400, "travel": 90}, method="limited_fluctuation",
-                    observed=[0.64, 0.71, 0.48], complement=0.60)
+blend = credibility(
+    {"motor": 1500, "home": 400, "travel": 90},
+    method="limited_fluctuation",
+    observed=[0.64, 0.71, 0.48],
+    complement=0.60,
+)
 print(blend.tables["groups"][["group", "credibility_factor", "credibility_premium"]].round(3))
 ```
 

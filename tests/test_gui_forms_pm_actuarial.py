@@ -1,15 +1,21 @@
 """Every app form of the project management and actuarial modules runs on small data (0.5.0 parts i and m)."""
 
-import matplotlib
-
-matplotlib.use("Agg")
-
 import numpy as np
 import pandas as pd
 import pytest
 
 from plainmetrics._gui_calc import grid, grid_code, plot_of
 from plainmetrics._gui_registry import form, forms, run_form
+
+try:  # the "oldest" CI job runs without matplotlib; chart tests are skipped there
+    import matplotlib
+
+    matplotlib.use("Agg")
+    HAS_MPL = True
+except ImportError:  # pragma: no cover - only without matplotlib
+    HAS_MPL = False
+needs_mpl = pytest.mark.skipif(not HAS_MPL, reason="needs matplotlib")
+
 
 NETWORK = pd.DataFrame(
     {
@@ -85,6 +91,7 @@ def test_network_forms(key, values):
     assert "pm." in out.code
 
 
+@needs_mpl
 def test_cpm_form_gives_the_textbook_answer_and_a_chart():
     out = _ok("project_management.cpm", NETWORK, {"unit": "weeks"})
     assert out.result.values["duration"] == 15
@@ -204,6 +211,7 @@ def test_grid_helpers():
         grid("\n".join(" ".join(["1"] * 200) for _ in range(60)))
 
 
+@needs_mpl
 def test_plot_of_without_a_chart_is_none():
     out = _ok("actuarial.ruin_probability", None, {"mean_claim": 1000.0, "loading": 0.2})
     result = out.result

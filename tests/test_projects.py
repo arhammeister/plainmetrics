@@ -13,20 +13,27 @@ Reference numbers:
 
 import itertools
 
-import matplotlib
-
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-import pytest  # noqa: E402
+import pytest
 
 import plainmetrics as pm  # noqa: E402
 from plainmetrics import _network as nw  # noqa: E402
 from plainmetrics._calc import CalcResult  # noqa: E402
 from plainmetrics.project_control import resource_plan  # noqa: E402
 from plainmetrics.projects import cpm, crash, gantt, pert  # noqa: E402
+
+try:  # the "oldest" CI job runs without matplotlib; chart tests are skipped there
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt  # noqa: E402
+
+    HAS_MPL = True
+except ImportError:  # pragma: no cover - only without matplotlib
+    HAS_MPL = False
+needs_mpl = pytest.mark.skipif(not HAS_MPL, reason="needs matplotlib")
+
 
 EN, ID = "English\n=======", "Bahasa Indonesia\n================"
 
@@ -51,7 +58,8 @@ def _english():
     pm.set_options(language="en")
     yield
     pm.set_options(language="en")
-    plt.close("all")
+    if HAS_MPL:
+        plt.close("all")
 
 
 def say(result, **kwargs):
@@ -361,6 +369,7 @@ def test_crash_equals_brute_force_on_small_networks(seed):
 # --------------------------------------------------------------------------------------------------
 # Gantt charts
 # --------------------------------------------------------------------------------------------------
+@needs_mpl
 def test_gantt_from_results_tables_and_levelled_plans():
     r = cpm(MILWAUKEE, unit="weeks")
     ax = r.plot()
@@ -385,6 +394,7 @@ def test_gantt_from_results_tables_and_levelled_plans():
     assert ax.get_title() == "Resource loading"
 
 
+@needs_mpl
 def test_gantt_errors():
     with pytest.raises(ValueError, match="gantt needs a schedule"):
         gantt(crash(MILWAUKEE, 13))

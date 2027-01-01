@@ -58,8 +58,10 @@ jumlahnya. Kelompok terakhir boleh terbuka (`math.inf`):
 ```python
 import math
 
-kelompok = fit_losses([0, 25, 50, 100, 150, 250, 500, 1000, 1500, 2500, math.inf],
-                      counts=[30, 31, 57, 42, 65, 84, 45, 10, 11, 3])
+kelompok = fit_losses(
+    [0, 25, 50, 100, 150, 250, 500, 1000, 1500, 2500, math.inf],
+    counts=[30, 31, 57, 42, 65, 84, 45, 10, 11, 3],
+)
 print(kelompok.values["best"], round(kelompok.tables["fits"]["p_value"].iloc[0], 3))
 ```
 
@@ -129,8 +131,12 @@ from plainmetrics.risk_theory import copula_sum
 
 motor = [3260, 291, 472, 604, 364, 373, 1412, 767, 940, 3114, 1088, 3951, 3251, 1063, 2699, 1174, 392, 659]
 rumah = [2913, 138, 232, 151, 187, 189, 1327, 530, 465, 2341, 424, 1839, 1785, 1283, 1764, 690, 100, 407]
-dua = copula_sum(motor, rumah, family="gumbel",
-                 marginals=(("gamma", {"shape": 2, "scale": 700}), ("lognormal", {"meanlog": 6.3, "sdlog": 0.9})))
+dua = copula_sum(
+    motor,
+    rumah,
+    family="gumbel",
+    marginals=(("gamma", {"shape": 2, "scale": 700}), ("lognormal", {"meanlog": 6.3, "sdlog": 0.9})),
+)
 print(dua.summary(language="id"))
 ```
 

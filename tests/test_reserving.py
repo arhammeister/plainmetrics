@@ -12,14 +12,9 @@ import json
 import warnings
 from fractions import Fraction
 
-import matplotlib
-
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-import pytest  # noqa: E402
+import pytest
 
 from plainmetrics import reserving as rs  # noqa: E402
 from plainmetrics.reserving import (  # noqa: E402
@@ -29,6 +24,18 @@ from plainmetrics.reserving import (  # noqa: E402
     cape_cod,
     chain_ladder,
 )
+
+try:  # the "oldest" CI job runs without matplotlib; chart tests are skipped there
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt  # noqa: E402
+
+    HAS_MPL = True
+except ImportError:  # pragma: no cover - only without matplotlib
+    HAS_MPL = False
+needs_mpl = pytest.mark.skipif(not HAS_MPL, reason="needs matplotlib")
+
 
 REL = 1e-9  # deterministic results match R to (much better than) the 1e-6 the brief asks for
 
@@ -84,7 +91,8 @@ def small():
 @pytest.fixture(autouse=True)
 def _close_figures():
     yield
-    plt.close("all")
+    if HAS_MPL:
+        plt.close("all")
 
 
 def flat(text):
@@ -230,6 +238,7 @@ def test_chain_ladder_tables_and_text(raa):
     assert res.mark == "[=]"
 
 
+@needs_mpl
 def test_chain_ladder_without_se(raa, genins):
     res = quiet(chain_ladder, raa, se=False)
     assert "mack_se" not in res.values
@@ -253,6 +262,7 @@ def test_chain_ladder_accepts_lists_and_arrays(raa):
     assert a == pytest.approx(52135.2282612101, rel=REL) and b == pytest.approx(a)
 
 
+@needs_mpl
 def test_chain_ladder_plots(raa):
     res = quiet(chain_ladder, raa)
     axes = res.plot()
@@ -270,6 +280,7 @@ def test_chain_ladder_plots(raa):
     assert res.plot(ax=one, kind="development") is one
 
 
+@needs_mpl
 def test_chain_ladder_plot_large_triangle():
     rng = np.random.default_rng(1)
     m = 20
@@ -562,6 +573,7 @@ def test_bf_premium_and_ratio_forms(small):
     assert "60.0% to 75.0%" in flat(c.explain()) and "60.0% sampai 75.0%" in flat(c.explain(language="id"))
 
 
+@needs_mpl
 def test_bf_text_and_outputs(small):
     res = bornhuetter_ferguson(small, premium=_PREM, loss_ratio=0.65)
     en = flat(res.explain())
@@ -656,6 +668,7 @@ def test_cape_cod_trend_and_decay_by_hand(small):
     assert "Dengan tren 5.0% per tahun" in flat(res.explain(language="id"))
 
 
+@needs_mpl
 def test_cape_cod_text_plot_and_errors(small):
     res = cape_cod(small, premium=_PREM)
     en = flat(res.explain())
@@ -738,6 +751,7 @@ def test_bootstrap_od_poisson_close_to_r():
     assert v["prediction_error"] == pytest.approx(18951.6, rel=0.04)
 
 
+@needs_mpl
 def test_bootstrap_repeats_with_seed_and_outputs(boot_raa):
     rows = [r + [None] * (10 - len(r)) for r in _RAA_ROWS]
     a = quiet(bootstrap_reserve, rows, n=500, seed=7).values["mean_ibnr"]

@@ -12,14 +12,9 @@ Reference numbers:
 - resource_plan, critical_chain, risk_register: small examples worked by hand (comments below).
 """
 
-import matplotlib
-
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-import pytest  # noqa: E402
+import pytest
 
 import plainmetrics as pm  # noqa: E402
 from plainmetrics import project_control as pc  # noqa: E402
@@ -35,6 +30,18 @@ from plainmetrics.project_control import (  # noqa: E402
     schedule_risk,
 )
 
+try:  # the "oldest" CI job runs without matplotlib; chart tests are skipped there
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt  # noqa: E402
+
+    HAS_MPL = True
+except ImportError:  # pragma: no cover - only without matplotlib
+    HAS_MPL = False
+needs_mpl = pytest.mark.skipif(not HAS_MPL, reason="needs matplotlib")
+
+
 EN, ID = "English\n=======", "Bahasa Indonesia\n================"
 
 
@@ -43,7 +50,8 @@ def _english():
     pm.set_options(language="en")
     yield
     pm.set_options(language="en")
-    plt.close("all")
+    if HAS_MPL:
+        plt.close("all")
 
 
 def say(result, **kwargs):
@@ -194,6 +202,7 @@ def test_schedule_risk_table_errors():
         schedule_risk(many, n=10_000)
 
 
+@needs_mpl
 def test_schedule_risk_plot():
     r = schedule_risk(CHAIN, 8, n=1000)
     ax = r.plot()
@@ -250,6 +259,7 @@ def test_earned_value_by_hand():
     assert "terlambat 0.67 bulan" in idn and "melebihi anggaran" in idn
 
 
+@needs_mpl
 def test_earned_value_table_scalars_and_ahead():
     df = pd.DataFrame({"Planned Value": PV, "earned_value": EV + [None] * 5, "ACWP": AC + [np.nan] * 5})
     close(earned_value(df).values["es"], 4 + 5 / 15)
@@ -319,6 +329,7 @@ def test_earned_value_errors(args, kwargs, message):
         earned_value(*args, **kwargs)
 
 
+@needs_mpl
 def test_earned_value_table_missing_column_and_plot():
     with pytest.raises(ValueError, match="needs a column for AC"):
         earned_value(pd.DataFrame({"pv": [1], "ev": [1]}))
@@ -365,6 +376,7 @@ def test_resource_smoothing_by_hand():
     assert sched.loc["B", "shift"] == 1 and sched.loc["D", "finish"] == 5
 
 
+@needs_mpl
 def test_resource_levelling_to_a_limit_by_hand():
     # Limit 4: A day 0-3 (1), then B fits on day 0 (1 + 3 = 4), C waits to day 1; nothing gets longer.
     r = resource_plan(CREW, "workers", limit=4)
@@ -547,6 +559,7 @@ def test_risk_register_by_hand():
     assert "Risiko teratas adalah Supplier late" in idn and "cadangan kontinjensi" in idn
 
 
+@needs_mpl
 def test_risk_register_shares_small_scale_and_plot():
     shares = {"name": ["R1", "R2", "R3"], "probability": [0.05, 0.5, 1.0], "impact": [1, 2, 3]}
     r = risk_register(shares, scale=3, cuts=(2, 4))
@@ -731,6 +744,7 @@ PAST = pd.DataFrame(
 )
 
 
+@needs_mpl
 def test_cost_estimate_matches_r():
     r = cost_estimate(PAST, "cost", "size", 100)
     v = r.values

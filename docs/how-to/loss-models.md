@@ -69,8 +69,10 @@ These are the grouped dental claims of Klugman, Panjer and Willmot; the last gro
 ```python
 import math
 
-groups = fit_losses([0, 25, 50, 100, 150, 250, 500, 1000, 1500, 2500, math.inf],
-                    counts=[30, 31, 57, 42, 65, 84, 45, 10, 11, 3])
+groups = fit_losses(
+    [0, 25, 50, 100, 150, 250, 500, 1000, 1500, 2500, math.inf],
+    counts=[30, 31, 57, 42, 65, 84, 45, 10, 11, 3],
+)
 print(groups.tables["fits"][["distribution", "aic", "chi_square", "p_value"]].round(3).to_string(index=False))
 ```
 
@@ -176,8 +178,12 @@ from plainmetrics.risk_theory import copula_sum
 
 motor = [3260, 291, 472, 604, 364, 373, 1412, 767, 940, 3114, 1088, 3951, 3251, 1063, 2699, 1174, 392, 659]
 home = [2913, 138, 232, 151, 187, 189, 1327, 530, 465, 2341, 424, 1839, 1785, 1283, 1764, 690, 100, 407]
-both = copula_sum(motor, home, family="gumbel",
-                  marginals=(("gamma", {"shape": 2, "scale": 700}), ("lognormal", {"meanlog": 6.3, "sdlog": 0.9})))
+both = copula_sum(
+    motor,
+    home,
+    family="gumbel",
+    marginals=(("gamma", {"shape": 2, "scale": 700}), ("lognormal", {"meanlog": 6.3, "sdlog": 0.9})),
+)
 print(both.summary())
 ```
 

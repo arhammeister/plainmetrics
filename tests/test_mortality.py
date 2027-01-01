@@ -6,14 +6,9 @@ glm and poisson.test); each block says which R function produced them.
 
 import json
 
-import matplotlib
-
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-import pytest  # noqa: E402
+import pytest
 import statsmodels.api as sm  # noqa: E402
 
 from plainmetrics._calc import CalcResult  # noqa: E402
@@ -27,6 +22,18 @@ from plainmetrics.mortality import (  # noqa: E402
     multiple_decrement,
     survival_probability,
 )
+
+try:  # the "oldest" CI job runs without matplotlib; chart tests are skipped there
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt  # noqa: E402
+
+    HAS_MPL = True
+except ImportError:  # pragma: no cover - only without matplotlib
+    HAS_MPL = False
+needs_mpl = pytest.mark.skipif(not HAS_MPL, reason="needs matplotlib")
+
 
 REL = 1e-6
 
@@ -96,7 +103,7 @@ def check_outputs(res, plot=True):
     assert "<div" in res._repr_html_()
     json.dumps(res.to_dict(), default=str)
     assert res.summary()
-    if plot:
+    if plot and HAS_MPL:
         ax = res.plot()
         assert ax is not None
         plt.close("all")
@@ -140,6 +147,7 @@ def test_life_table_from_qx_matches_lifecontingencies():
     assert "closed" in en and "ditutup" in idn
 
 
+@needs_mpl
 def test_life_table_ilt_matches_lifecontingencies_and_soa08(ilt):
     t = ilt.tables["life_table"].set_index("age")
     # exn(ilt, 50) and exn(ilt, 50, type = "complete"); soa08Act gives the same to 1e-10
@@ -150,7 +158,8 @@ def test_life_table_ilt_matches_lifecontingencies_and_soa08(ilt):
     assert ilt.values["source"] == "lx"
     for what in ("dx", "qx", "ex"):
         ilt.plot(what=what)
-    plt.close("all")
+    if HAS_MPL:
+        plt.close("all")
     with pytest.raises(ValueError, match="what must be"):
         ilt.plot(what="zz")
 

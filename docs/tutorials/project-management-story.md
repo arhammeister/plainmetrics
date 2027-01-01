@@ -16,19 +16,59 @@ the fastest possible time for each job (the crash time) and what that would cost
 ```python
 import pandas as pd
 
-cafe = pd.DataFrame({
-    "activity": ["Design", "Permit", "Order", "Strip", "Wiring", "Counter", "Setup", "Training", "Opening"],
-    "predecessors": ["", "Design", "Design", "Permit", "Strip", "Wiring", "Order, Counter", "Order",
-                     "Setup, Training"],
-    "duration": [3, 5, 10, 4, 3, 2, 2, 3, 1],
-    "optimistic": [2, 3, 7, 3, 2, 1, 1, 2, 1],
-    "most_likely": [3, 5, 10, 4, 3, 2, 2, 3, 1],
-    "pessimistic": [5, 10, 15, 6, 6, 4, 3, 4, 2],
-    "crash_duration": [2, 3, 8, 3, 2, 1, 1, 2, 1],
-    "cost": [1_500_000, 500_000, 30_000_000, 4_000_000, 6_000_000, 8_000_000, 2_000_000, 1_000_000, 1_500_000],
-    "crash_cost": [2_100_000, 1_700_000, 32_000_000, 5_000_000, 7_500_000, 9_200_000, 2_900_000, 1_600_000,
-                   1_500_000],
-})
+cafe = pd.DataFrame(
+    {
+        "activity": [
+            "Design",
+            "Permit",
+            "Order",
+            "Strip",
+            "Wiring",
+            "Counter",
+            "Setup",
+            "Training",
+            "Opening",
+        ],
+        "predecessors": [
+            "",
+            "Design",
+            "Design",
+            "Permit",
+            "Strip",
+            "Wiring",
+            "Order, Counter",
+            "Order",
+            "Setup, Training",
+        ],
+        "duration": [3, 5, 10, 4, 3, 2, 2, 3, 1],
+        "optimistic": [2, 3, 7, 3, 2, 1, 1, 2, 1],
+        "most_likely": [3, 5, 10, 4, 3, 2, 2, 3, 1],
+        "pessimistic": [5, 10, 15, 6, 6, 4, 3, 4, 2],
+        "crash_duration": [2, 3, 8, 3, 2, 1, 1, 2, 1],
+        "cost": [
+            1_500_000,
+            500_000,
+            30_000_000,
+            4_000_000,
+            6_000_000,
+            8_000_000,
+            2_000_000,
+            1_000_000,
+            1_500_000,
+        ],
+        "crash_cost": [
+            2_100_000,
+            1_700_000,
+            32_000_000,
+            5_000_000,
+            7_500_000,
+            9_200_000,
+            2_900_000,
+            1_600_000,
+            1_500_000,
+        ],
+    }
+)
 ```
 
 *Design* is the new layout, *Permit* the campus facilities office's approval, *Order* buying the
@@ -155,9 +195,9 @@ the contractor reports the value of the work done (EV) and what it cost (AC).
 ```python
 from plainmetrics.project_control import earned_value
 
-pv = [12_000_000, 30_000_000, 45_000_000, 55_700_000]   # planned, week 1 to 4
-ev = [10_000_000, 25_500_000]                           # value of the work done
-ac = [11_000_000, 28_000_000]                           # what it cost
+pv = [12_000_000, 30_000_000, 45_000_000, 55_700_000]  # planned, week 1 to 4
+ev = [10_000_000, 25_500_000]  # value of the work done
+ac = [11_000_000, 28_000_000]  # what it cost
 status = earned_value(pv, ev, ac, unit="weeks")
 print(status)
 ```
@@ -219,13 +259,20 @@ Finally Dewi and the team list the risks, score them and put a price on each.
 ```python
 from plainmetrics.project_control import risk_register
 
-risks = pd.DataFrame({
-    "risk": ["Coffee machine delivered late", "Old wiring must be replaced", "Permit refused",
-             "Rain delays painting", "Staff not trained in time"],
-    "probability": [0.4, 0.3, 0.05, 0.5, 0.2],
-    "impact": [4, 5, 5, 2, 3],
-    "cost": [3_000_000, 6_000_000, 10_000_000, 500_000, 1_000_000],
-})
+risks = pd.DataFrame(
+    {
+        "risk": [
+            "Coffee machine delivered late",
+            "Old wiring must be replaced",
+            "Permit refused",
+            "Rain delays painting",
+            "Staff not trained in time",
+        ],
+        "probability": [0.4, 0.3, 0.05, 0.5, 0.2],
+        "impact": [4, 5, 5, 2, 3],
+        "cost": [3_000_000, 6_000_000, 10_000_000, 500_000, 1_000_000],
+    }
+)
 register = risk_register(risks, cost="cost")
 print(register.summary())
 print(register.table_named("register")[["risk", "score", "rating", "emv"]])

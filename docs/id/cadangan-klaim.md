@@ -26,15 +26,13 @@ perkembangan. Jika angkanya adalah pembayaran per periode saja (inkremental), tu
 import pandas as pd
 from plainmetrics.reserving import as_triangle
 
-pembayaran = pd.DataFrame({
-    "tahun_kejadian": [2020] * 5 + [2021] * 4 + [2022] * 3 + [2023] * 2 + [2024],
-    "perkembangan": [1, 2, 3, 4, 5, 1, 2, 3, 4, 1, 2, 3, 1, 2, 1],
-    "klaim": [820, 610, 240, 90, 30,
-              900, 700, 260, 130,
-              950, 760, 220,
-              1010, 870,
-              1100],
-})
+pembayaran = pd.DataFrame(
+    {
+        "tahun_kejadian": [2020] * 5 + [2021] * 4 + [2022] * 3 + [2023] * 2 + [2024],
+        "perkembangan": [1, 2, 3, 4, 5, 1, 2, 3, 4, 1, 2, 3, 1, 2, 1],
+        "klaim": [820, 610, 240, 90, 30, 900, 700, 260, 130, 950, 760, 220, 1010, 870, 1100],
+    }
+)
 segitiga = as_triangle(pembayaran, cumulative=False)
 print(segitiga)
 ```
@@ -130,11 +128,12 @@ dan 137), sebagaimana mestinya.
 
 ```python
 import matplotlib
+
 matplotlib.use("Agg")
 
-cl.plot()                  # perkembangan per tahun kejadian + klaim akhir dengan batang galat
-bf.plot()                  # BF di samping chain ladder
-boot.plot()                # histogram total IBNR hasil simulasi
+cl.plot()  # perkembangan per tahun kejadian + klaim akhir dengan batang galat
+bf.plot()  # BF di samping chain ladder
+boot.plot()  # histogram total IBNR hasil simulasi
 ```
 
 ## Langkah berikutnya

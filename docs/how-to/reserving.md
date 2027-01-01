@@ -22,15 +22,13 @@ amounts of each period alone (incremental) with `cumulative=False`; plainmetrics
 import pandas as pd
 from plainmetrics.reserving import as_triangle
 
-payments = pd.DataFrame({
-    "accident_year": [2020] * 5 + [2021] * 4 + [2022] * 3 + [2023] * 2 + [2024],
-    "dev": [1, 2, 3, 4, 5, 1, 2, 3, 4, 1, 2, 3, 1, 2, 1],
-    "paid": [820, 610, 240, 90, 30,
-             900, 700, 260, 130,
-             950, 760, 220,
-             1010, 870,
-             1100],
-})
+payments = pd.DataFrame(
+    {
+        "accident_year": [2020] * 5 + [2021] * 4 + [2022] * 3 + [2023] * 2 + [2024],
+        "dev": [1, 2, 3, 4, 5, 1, 2, 3, 4, 1, 2, 3, 1, 2, 1],
+        "paid": [820, 610, 240, 90, 30, 900, 700, 260, 130, 950, 760, 220, 1010, 870, 1100],
+    }
+)
 tri = as_triangle(payments, cumulative=False)
 print(tri)
 ```
@@ -158,12 +156,13 @@ standard deviation. Here the bootstrap agrees with the chain ladder (2,012 and 1
 
 ```python
 import matplotlib
+
 matplotlib.use("Agg")
 
-cl.plot()                        # development by origin + ultimates with error bars
-cl.plot(kind="ultimate")         # only the ultimates
-bf.plot()                        # BF beside the chain ladder
-boot.plot()                      # histogram of the simulated total IBNR
+cl.plot()  # development by origin + ultimates with error bars
+cl.plot(kind="ultimate")  # only the ultimates
+bf.plot()  # BF beside the chain ladder
+boot.plot()  # histogram of the simulated total IBNR
 ```
 
 ## Check against R

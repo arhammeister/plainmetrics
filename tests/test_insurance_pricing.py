@@ -10,15 +10,21 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-
 import numpy as np
 import pandas as pd
 import pytest
 
 from plainmetrics.insurance_pricing import credibility, pricing_glm, rate_indication
+
+try:  # the "oldest" CI job runs without matplotlib; chart tests are skipped there
+    import matplotlib
+
+    matplotlib.use("Agg")
+    HAS_MPL = True
+except ImportError:  # pragma: no cover - only without matplotlib
+    HAS_MPL = False
+needs_mpl = pytest.mark.skipif(not HAS_MPL, reason="needs matplotlib")
+
 
 DATA = Path(__file__).parent / "data" / "motor_policies.csv"
 FACTORS = ["age_group", "region", "use"]
@@ -165,6 +171,7 @@ def test_pure_premium_matches_r(policies):
     assert "premi murni" in res17.explain(language="id")
 
 
+@needs_mpl
 def test_pricing_glm_base_choice_and_output_formats(policies):
     res = pricing_glm(policies, "region", base={"region": "rural"}, claims="claims", exposure="exposure")
     assert res.values["base_levels"] == {"region": "rural"}
@@ -183,7 +190,8 @@ def test_pricing_glm_base_choice_and_output_formats(policies):
 
     fig, ax2 = plt.subplots()
     assert res.plot(ax=ax2) is ax2
-    plt.close("all")
+    if HAS_MPL:
+        plt.close("all")
 
 
 def test_pricing_glm_clear_effects_message_and_input_forms():
@@ -374,6 +382,7 @@ def test_rate_indication_full_pipeline_by_hand():
     assert pp.values["projected_pure_premium"] == pytest.approx(0.4 * 60 + 0.6 * 3500 / 60)
 
 
+@needs_mpl
 def test_rate_indication_outputs():
     res = rate_indication([1000, 1200], [700, 900], variable_expense_ratio=0.2, profit=0.05)
     json.dumps(res.to_dict())
@@ -390,7 +399,8 @@ def test_rate_indication_outputs():
     _, ax2 = plt.subplots()
     assert res.plot(ax=ax2) is ax2
 
-    plt.close("all")
+    if HAS_MPL:
+        plt.close("all")
 
 
 @pytest.mark.parametrize(
@@ -580,6 +590,7 @@ def test_buhlmann_negative_between_variance_and_missing_values():
     assert res2.tables["groups"]["periods"].tolist() == [11, 12, 12, 12, 12]
 
 
+@needs_mpl
 def test_credibility_outputs():
     res = credibility(HACHEMEISTER_RATIOS, "buhlmann_straub", weights=HACHEMEISTER_WEIGHTS)
     json.dumps(res.to_dict())
@@ -593,7 +604,8 @@ def test_credibility_outputs():
     _, ax2 = plt.subplots()
     assert res.plot(ax=ax2) is ax2
 
-    plt.close("all")
+    if HAS_MPL:
+        plt.close("all")
 
 
 @pytest.mark.parametrize(
@@ -694,6 +706,7 @@ def test_limited_fluctuation_standard_1082():
     assert "(1 + CV^2)" in pure.text("checks", "en")
 
 
+@needs_mpl
 def test_limited_fluctuation_groups_and_blend():
     res = credibility(
         {"A": 500, "B": 2000, "C": 100},
@@ -734,7 +747,8 @@ def test_limited_fluctuation_groups_and_blend():
     assert "fluktuasi terbatas" in res.explain(language="id")
     import matplotlib.pyplot as plt
 
-    plt.close("all")
+    if HAS_MPL:
+        plt.close("all")
 
 
 @pytest.mark.parametrize(

@@ -95,11 +95,13 @@ and then tests whether the smooth rates still fit the deaths that were seen.
 ```python
 from plainmetrics.mortality import graduate
 
-data = pd.DataFrame({
-    "age": range(60, 70),
-    "exposure": [1200, 1150, 1100, 1040, 980, 920, 860, 800, 730, 660],
-    "deaths": [12, 15, 13, 18, 17, 22, 21, 27, 26, 31],
-})
+data = pd.DataFrame(
+    {
+        "age": range(60, 70),
+        "exposure": [1200, 1150, 1100, 1040, 980, 920, 860, 800, 730, 660],
+        "deaths": [12, 15, 13, 18, 17, 22, 21, 27, 26, 31],
+    }
+)
 wh = graduate(data, h=10)
 print(wh.tables["graduation"][["age", "crude_rate", "graduated_rate"]].round(4).head(3))
 print(round(wh.values["chi2"], 2), round(wh.values["p_value"], 3))
@@ -185,12 +187,14 @@ Staff can leave a pension plan by death, disability or resigning. Give the chanc
 ```python
 from plainmetrics.mortality import multiple_decrement
 
-staff = pd.DataFrame({
-    "age": [30, 31, 32],
-    "death": [0.001, 0.001, 0.0012],
-    "disability": [0.002, 0.002, 0.0025],
-    "resign": [0.08, 0.07, 0.06],
-})
+staff = pd.DataFrame(
+    {
+        "age": [30, 31, 32],
+        "death": [0.001, 0.001, 0.0012],
+        "disability": [0.002, 0.002, 0.0025],
+        "resign": [0.08, 0.07, 0.06],
+    }
+)
 md = multiple_decrement(staff, causes=["death", "disability", "resign"], radix=1000)
 print(md.tables["decrement_table"][["age", "lx", "q_resign", "q_single_resign"]].round(5))
 ```

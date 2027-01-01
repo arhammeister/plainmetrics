@@ -23,20 +23,29 @@ plainmetrics menemukannya sendiri. Tabel dari Excel dibaca dengan `pm.load("renc
 import pandas as pd
 import plainmetrics as pm
 
-pm.language("id")   # semua hasil ditampilkan dalam bahasa Indonesia
+pm.language("id")  # semua hasil ditampilkan dalam bahasa Indonesia
 
-rencana = pd.DataFrame({
-    "aktivitas": ["Pilih ruang", "Beli mebel", "Cat dinding", "Pasang lampu", "Tata ruang", "Pembukaan"],
-    "pendahulu": ["", "Pilih ruang", "Pilih ruang", "Cat dinding", "Beli mebel, Pasang lampu", "Tata ruang"],
-    "durasi": [2, 5, 3, 4, 2, 1],              # hari
-    "optimis": [1, 3, 2, 2, 1, 1],
-    "paling_mungkin": [2, 5, 3, 4, 2, 1],
-    "pesimis": [4, 9, 5, 8, 3, 2],
-    "durasi_crash": [1, 3, 2, 2, 1, 1],        # waktu tercepat tiap aktivitas
-    "biaya": [200, 3000, 800, 1500, 300, 100],
-    "biaya_crash": [500, 3800, 1100, 2300, 600, 100],
-    "pekerja": [1, 2, 3, 2, 4, 2],
-})
+rencana = pd.DataFrame(
+    {
+        "aktivitas": ["Pilih ruang", "Beli mebel", "Cat dinding", "Pasang lampu", "Tata ruang", "Pembukaan"],
+        "pendahulu": [
+            "",
+            "Pilih ruang",
+            "Pilih ruang",
+            "Cat dinding",
+            "Beli mebel, Pasang lampu",
+            "Tata ruang",
+        ],
+        "durasi": [2, 5, 3, 4, 2, 1],  # hari
+        "optimis": [1, 3, 2, 2, 1, 1],
+        "paling_mungkin": [2, 5, 3, 4, 2, 1],
+        "pesimis": [4, 9, 5, 8, 3, 2],
+        "durasi_crash": [1, 3, 2, 2, 1, 1],  # waktu tercepat tiap aktivitas
+        "biaya": [200, 3000, 800, 1500, 300, 100],
+        "biaya_crash": [500, 3800, 1100, 2300, 600, 100],
+        "pekerja": [1, 2, 3, 2, 4, 2],
+    }
+)
 ```
 
 ## Mencari jalur kritis (CPM)
@@ -168,9 +177,9 @@ Isi nilai rencana (PV) kumulatif setiap bulan sampai akhir, lalu nilai hasil (EV
 ```python
 from plainmetrics.project_control import earned_value
 
-pv = [1000, 3000, 5500, 7500, 8900]   # rencana bulan 1 sampai 5 (anggaran 8.900)
-ev = [900, 2600, 4500]                 # nilai pekerjaan yang sudah selesai
-ac = [1000, 2900, 5000]                # biaya yang sudah keluar
+pv = [1000, 3000, 5500, 7500, 8900]  # rencana bulan 1 sampai 5 (anggaran 8.900)
+ev = [900, 2600, 4500]  # nilai pekerjaan yang sudah selesai
+ac = [1000, 2900, 5000]  # biaya yang sudah keluar
 hasil = earned_value(pv, ev, ac, unit="bulan")
 print(hasil.summary())
 ```
@@ -186,12 +195,14 @@ print(hasil.summary())
 ```python
 from plainmetrics.project_control import risk_register
 
-risiko = pd.DataFrame({
-    "risiko": ["Mebel terlambat", "Kabel rusak", "Cat habis", "Ruang dipakai acara lain"],
-    "probability": [3, 2, 1, 4],       # 1 (jarang) sampai 5 (hampir pasti), atau peluang seperti 0,3
-    "impact": [4, 5, 2, 3],            # 1 (kecil) sampai 5 (sangat besar)
-    "kerugian": [1500, 2500, 100, 800],
-})
+risiko = pd.DataFrame(
+    {
+        "risiko": ["Mebel terlambat", "Kabel rusak", "Cat habis", "Ruang dipakai acara lain"],
+        "probability": [3, 2, 1, 4],  # 1 (jarang) sampai 5 (hampir pasti), atau peluang seperti 0,3
+        "impact": [4, 5, 2, 3],  # 1 (kecil) sampai 5 (sangat besar)
+        "kerugian": [1500, 2500, 100, 800],
+    }
+)
 hasil = risk_register(risiko, risk="risiko", cost="kerugian")
 print(hasil.summary())
 ```
@@ -221,11 +232,12 @@ print(hasil.summary())
 ```python
 from plainmetrics.project_control import cost_estimate
 
-lalu = pd.DataFrame({"luas_m2": [40, 55, 60, 75, 90, 110, 130, 150],
-                     "biaya": [120, 150, 168, 190, 228, 262, 300, 335]})
+lalu = pd.DataFrame(
+    {"luas_m2": [40, 55, 60, 75, 90, 110, 130, 150], "biaya": [120, 150, 168, 190, 228, 262, 300, 335]}
+)
 hasil = cost_estimate(lalu, cost="biaya", size="luas_m2", new_size=100)
 print(hasil.summary())
-pm.language("en")   # kembali ke bahasa Inggris
+pm.language("en")  # kembali ke bahasa Inggris
 ```
 
 ```text

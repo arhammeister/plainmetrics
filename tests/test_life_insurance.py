@@ -10,14 +10,9 @@ and a-due_50 = 13.2668.
 import json
 import math
 
-import matplotlib
-
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-import pytest  # noqa: E402
+import pytest
 
 from plainmetrics._calc import CalcResult  # noqa: E402
 from plainmetrics.life_insurance import (  # noqa: E402
@@ -28,6 +23,18 @@ from plainmetrics.life_insurance import (  # noqa: E402
     policy_reserve,
 )
 from plainmetrics.mortality import graduate, life_table  # noqa: E402
+
+try:  # the "oldest" CI job runs without matplotlib; chart tests are skipped there
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt  # noqa: E402
+
+    HAS_MPL = True
+except ImportError:  # pragma: no cover - only without matplotlib
+    HAS_MPL = False
+needs_mpl = pytest.mark.skipif(not HAS_MPL, reason="needs matplotlib")
+
 
 REL = 1e-9  # the Python and R tables are built with the same formula, so they agree to rounding
 SOA_REL = 1e-8  # soa08Act is the published table; it differs from the formula table by about 1e-10
@@ -65,7 +72,7 @@ def check_outputs(res, plot=True):
     assert "<div" in res._repr_html_()
     json.dumps(res.to_dict(), default=str)
     assert res.summary()
-    if plot:
+    if plot and HAS_MPL:
         ax = res.plot()
         assert ax is not None
         _, ax2 = plt.subplots()

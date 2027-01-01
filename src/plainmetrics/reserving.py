@@ -142,7 +142,7 @@ def _to_frame(data: Any, func: str) -> pd.DataFrame:
     elif isinstance(data, Sequence) and not isinstance(data, (str, bytes)):
         try:
             df = pd.DataFrame(list(data))
-        except (ValueError, TypeError) as exc:
+        except (ValueError, TypeError, AttributeError) as exc:  # pandas versions differ in which they raise
             raise ValueError(f"{func}: could not read the rows as a table ({exc}).") from exc
     else:
         raise TypeError(

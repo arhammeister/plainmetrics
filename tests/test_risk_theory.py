@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import math
 
-import matplotlib
 import numpy as np
 import pandas as pd
 import pytest
@@ -21,7 +20,15 @@ from plainmetrics._calc import CalcResult
 from plainmetrics.loss_models import aggregate_loss, fit_losses
 from plainmetrics.risk_theory import copula_sum, risk_measures, ruin_probability
 
-matplotlib.use("Agg")
+try:  # the "oldest" CI job runs without matplotlib; chart tests are skipped there
+    import matplotlib
+
+    matplotlib.use("Agg")
+    HAS_MPL = True
+except ImportError:  # pragma: no cover - only without matplotlib
+    HAS_MPL = False
+needs_mpl = pytest.mark.skipif(not HAS_MPL, reason="needs matplotlib")
+
 
 REL = 1e-6
 LV = (0.9, 0.95, 0.99, 0.995)
@@ -108,6 +115,7 @@ def test_data_matches_r_quantile_type1():
     assert by_series.values["var"] == [5272]
 
 
+@needs_mpl
 def test_aggregate_result_matches_actuar_var_cte():
     # actuar::VaR and actuar::CTE on aggregateDist("recursive"), Poisson(3) x gamma(2, 1), step 0.25.
     agg = aggregate_loss("poisson", {"lambda": 3}, "gamma", GAMMA21, step=0.25)
@@ -135,6 +143,7 @@ def test_aggregate_result_matches_actuar_var_cte():
     assert from_sim.values["var"] == risk_measures(sim.values["sample"], levels=LV).values["var"]
 
 
+@needs_mpl
 def test_fit_result_and_other_closed_form_paths():
     fit = fit_losses([141, 16, 46, 40, 351, 259, 317, 1511, 107, 567], ("exponential", "lognormal"))
     assert fit.values["best"] == "exponential"
@@ -159,6 +168,7 @@ def test_fit_result_and_other_closed_form_paths():
     assert risk_measures("normal", {"mean": 5, "sd": 2}).plot().get_xlabel() == "loss"
 
 
+@needs_mpl
 def test_thin_data_warns():
     res = risk_measures(list(range(1, 21)), levels=(0.9, 0.99))
     assert res.values["var"] == [18, 20] and math.isnan(res.values["tvar"][1])
@@ -286,6 +296,7 @@ def test_independent_and_comonotonic_totals_are_exact():
     np.testing.assert_allclose(t.loc["comonotonic", "tvar"], [7991.46454710798, 11210.34037197618], rtol=0.01)
 
 
+@needs_mpl
 def test_copula_sum_from_data():
     res = copula_sum(X40, Y40, family="gumbel", n=20_000, seed=5)
     v = res.values
@@ -388,6 +399,7 @@ def test_adjustment_coefficient_matches_actuar():
         assert rt.adjustment_coefficient(heavy, p, 0.2) is None
 
 
+@needs_mpl
 def test_exponential_ruin_matches_actuar():
     res = ruin_probability("exponential", {"scale": 1.0}, loading=0.2, initial_surplus=[0, 1, 5, 10])
     # actuar::ruin(claims = "e", wait = "e", premium.rate = 1.2).
@@ -428,6 +440,7 @@ def test_erlang_ruin_matches_actuar():
     close(float(big.values["exact"][0]), 1 / 1.1, rel=1e-12)
 
 
+@needs_mpl
 def test_finite_horizon_simulation():
     res = ruin_probability("exponential", {"scale": 1.0}, initial_surplus=[0, 1, 5, 10], horizon=50, n=20_000)
     v = res.values
@@ -457,6 +470,7 @@ def test_finite_horizon_simulation():
     assert short.values["simulated"][0] < 0.05
 
 
+@needs_mpl
 def test_ruin_lundberg_only_and_heavy_tails():
     gam = ruin_probability("gamma", {"shape": 2.5, "scale": 400}, loading=0.3, initial_surplus=[0, 5000])
     assert np.isnan(gam.values["exact"]).all() and gam.values["adjustment_coefficient"] > 0

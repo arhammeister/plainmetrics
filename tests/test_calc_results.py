@@ -4,14 +4,9 @@ The project tools test these through their results (tests/test_projects.py and
 tests/test_project_control.py); this file covers the corners no project tool reaches.
 """
 
-import matplotlib
-
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-import pytest  # noqa: E402
+import pytest
 
 import plainmetrics as pm  # noqa: E402
 from plainmetrics import _network as nw  # noqa: E402
@@ -19,13 +14,25 @@ from plainmetrics import project_control as pc  # noqa: E402
 from plainmetrics._calc import COLUMNS_ID, Figure, M, add_columns, calc, money, num, pct, unit_msgs  # noqa: E402
 from plainmetrics.projects import cpm, crash  # noqa: E402
 
+try:  # the "oldest" CI job runs without matplotlib; chart tests are skipped there
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt  # noqa: E402
+
+    HAS_MPL = True
+except ImportError:  # pragma: no cover - only without matplotlib
+    HAS_MPL = False
+needs_mpl = pytest.mark.skipif(not HAS_MPL, reason="needs matplotlib")
+
 
 @pytest.fixture(autouse=True)
 def _english():
     pm.set_options(language="en")
     yield
     pm.set_options(language="en")
-    plt.close("all")
+    if HAS_MPL:
+        plt.close("all")
 
 
 def _result(**kwargs):
@@ -54,6 +61,7 @@ def test_number_helpers():
     assert unit_msgs("s")[1].render("en") == "s"
 
 
+@needs_mpl
 def test_calc_result_without_figures_or_tables():
     r = _result(values={"label": "text first", "total": np.float64(3.0), "grid": pd.DataFrame({"a": [1]})})
     assert r.statistic == 3.0  # the first number in values
@@ -79,6 +87,7 @@ def test_calc_result_without_figures_or_tables():
     )
 
 
+@needs_mpl
 def test_calc_result_tables_figures_and_marks():
     add_columns({"widgets": "widget_id"})
     assert COLUMNS_ID["widgets"] == "widget_id"
@@ -152,6 +161,7 @@ def test_vector_passes_match_the_single_pass():
     assert single.critical().tolist() == crit[1].tolist()
 
 
+@needs_mpl
 def test_one_smoothing_sweep_and_plots_on_given_axes():
     crew = {
         "activity": ["A", "B", "C", "D"],
