@@ -45,3 +45,8 @@ ac <- matrix(c(11, 14, 6, 8, 10, 11, 9, 12, 7), nrow = 3, byrow = TRUE)
 cat("assign cost", lp.assign(ac)$objval, "\n")
 ip <- lp("max", c(5, 4), rbind(c(6, 4), c(1, 2)), c("<=", "<="), c(24, 6), int.vec = 1:2)
 cat("ip obj", ip$objval, "x", ip$solution, "\n")
+# Montgomery (2019) Example 6.2, filtration rate, two-factor-interaction model
+fr <- c(45, 71, 48, 65, 68, 60, 80, 65, 43, 100, 45, 104, 75, 86, 70, 96)
+dd <- expand.grid(A = c(-1, 1), B = c(-1, 1), C = c(-1, 1), D = c(-1, 1)); dd$y <- fr
+print(2 * coef(lm(y ~ (A + B + C + D)^2, dd)), digits = 10)
+print(summary(lm(y ~ (A + B + C + D)^2, dd))$coefficients[2:4, ], digits = 10)
