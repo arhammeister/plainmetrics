@@ -11,7 +11,23 @@ nav:
   - 'Tutorial: survival, causal designs, spatial and gravity': tutorials/survival-and-designs.md
   - 'Tutorial: categorical and limited outcomes': limited-outcomes.md
   - 'Tutorial: time series, dynamic panels, systems, filters and efficiency': tutorials/time-series-and-panels.md
+  - 'No-code app in Colab (tutorial)': tutorials/no-code-app.md
+  - "Storytelling guide: Sari's thesis, questionnaire to chapter 4": guide/coffee-shop-story.md
+  - 'Tutorial: engineering, quality, logistics and operations': tutorials/engineering-operations.md
+  - 'Tutorial: engineering fields, geology and geophysics': tutorials/fields-geoscience.md
+  - 'Tutorial: a project management story': tutorials/project-management-story.md
   - How-to recipes:
+      - Use the no-code app: how-to/no-code-app.md
+      - Add a form to the app: how-to/add-a-gui-form.md
+      - Read machine logs and exports: how-to/machine-logs.md
+      - Plan a questionnaire and read the answers: how-to/questionnaire.md
+      - Engineering, quality, logistics and operations: how-to/engineering-operations.md
+      - Engineering fields and geoscience: how-to/fields-geoscience.md
+      - Project management: how-to/project-management.md
+      - Life tables and life insurance: how-to/life-tables.md
+      - Claims reserving: how-to/reserving.md
+      - Loss models and risk: how-to/loss-models.md
+      - Insurance pricing and credibility: how-to/insurance-pricing.md
       - Analyse your own file in one call: how-to/analyze-your-file.md
       - Ask in plain words and save a Word report: how-to/ask-and-report.md
       - Find the method for your research question: how-to/which-method.md
@@ -37,6 +53,16 @@ nav:
       - Cluster analysis: how-to/cluster.md
       - Conjoint analysis: how-to/conjoint.md
   - Reference:
+      - No-code app (gui): reference/gui.md
+      - Logs, exports, describe and correlation: reference/logs.md
+      - Questionnaire helpers: reference/questionnaire.md
+      - Engineering, quality, logistics and operations: reference/engineering-operations.md
+      - Engineering fields, geology and geophysics: reference/fields-geoscience.md
+      - Project management: reference/project-management.md
+      - Life tables and life insurance: reference/life-tables.md
+      - Claims reserving: reference/reserving.md
+      - Loss models and risk: reference/loss-models.md
+      - Insurance pricing and credibility: reference/insurance-pricing.md
       - One-call entry points (load, analyze, language): reference/easy.md
       - Method picker (which_method): reference/which-method.md
       - Survival, causal designs, spatial and gravity: reference/survival-designs.md
@@ -69,6 +95,16 @@ nav:
       - Panel data (Hausman): tests/hausman.md
       - More tests (Shapiro-Wilk, Goldfeld-Quandt, Ljung-Box, Granger, IV): tests/more-tests.md
   - Explanation:
+      - The no-code app in plain words: explanation/no-code-app.md
+      - Machine logs in plain words: explanation/machine-logs.md
+      - How the questionnaire helper works: explanation/questionnaire.md
+      - Engineering and operations in plain words: explanation/engineering-operations.md
+      - Engineering fields and geoscience in plain words: explanation/fields-geoscience.md
+      - Project management in plain words: explanation/project-management.md
+      - Life tables in plain words: explanation/life-tables.md
+      - Claims reserving in plain words: explanation/reserving.md
+      - Loss models in plain words: explanation/loss-models.md
+      - Insurance pricing in plain words: explanation/insurance-pricing.md
       - How pm.analyze chooses a method: explanation/how-analyze-chooses.md
       - How pm.ask reads a question, and the Word report's numbers: explanation/how-ask-reads.md
       - Choosing a method from your research question: explanation/which-method.md
@@ -92,6 +128,17 @@ nav:
       - Cluster analysis in plain words: explanation/cluster.md
       - Conjoint analysis in plain words: explanation/conjoint.md
   - Bahasa Indonesia:
+      - Aplikasi tanpa kode: id/aplikasi-tanpa-kode.md
+      - Log mesin: id/log-mesin.md
+      - Skripsi Sari (panduan bercerita): guide/kisah-kedai-kopi.md
+      - Kuesioner: id/kuesioner.md
+      - Teknik dan operasi: id/teknik-dan-operasi.md
+      - Bidang teknik, geologi dan geofisika: id/teknik-dan-geosains.md
+      - Manajemen proyek: id/manajemen-proyek.md
+      - Tabel mortalitas: id/tabel-mortalitas.md
+      - Cadangan klaim: id/cadangan-klaim.md
+      - Model kerugian: id/model-kerugian.md
+      - Penetapan tarif asuransi: id/penetapan-tarif-asuransi.md
       - Mulai cepat: id/mulai-cepat.md
       - Memilih metode: id/memilih-metode.md
       - Survival, desain kausal, spasial dan gravitasi: id/survival-desain-spasial.md

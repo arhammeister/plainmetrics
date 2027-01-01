@@ -143,6 +143,7 @@ from .groupplots import plot_groups, plot_interaction, plot_posthoc
 from .gui import App, GuiProblem, gui, gui_modules
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
+from .insurance_pricing import credibility, pricing_glm, rate_indication
 from .inventory import (
     abc_analysis,
     bullwhip,
@@ -174,6 +175,7 @@ from .life_data import (
     system_reliability,
     weibull,
 )
+from .life_insurance import annuity, life_insurance, net_premium, pension_value, policy_reserve
 from .logs import (
     LogData,
     LogProblem,
@@ -193,10 +195,20 @@ from .longitudinal import (
     re_probit,
     working_correlation,
 )
+from .loss_models import aggregate_loss, coverage, fit_losses
 from .matching import match
 from .mcdm import ahp, ahp_group, fuzzy_ahp, saw, topsis, weight_sensitivity
 from .method_picker import which_method
 from .models import explain, model_kind
+from .mortality import (
+    actual_vs_expected,
+    cbd_model,
+    graduate,
+    lee_carter,
+    life_table,
+    multiple_decrement,
+    survival_probability,
+)
 from .msa import gage_linearity, gage_rr
 from .multicollinearity import vif
 from .multilevel import (
@@ -298,10 +310,24 @@ from .process import (
     process,
 )
 from .process_capability import capability, dpmo, sigma_level
+from .project_control import (
+    compare_projects,
+    cost_estimate,
+    critical_chain,
+    earned_value,
+    irr,
+    npv,
+    resource_plan,
+    risk_register,
+    schedule_risk,
+)
+from .projects import cpm, crash, gantt, pert
 from .proportions import beta_regression, fractional, fractional_reset, precision_test
 from .questionnaire import QuestionnairePlan, questionnaire
 from .questionnaire_read import QuestionnaireReading, read_questionnaire
 from .queueing import littles_law, queue
+from .reserving import as_triangle, bootstrap_reserve, bornhuetter_ferguson, cape_cod, chain_ladder
+from .risk_theory import copula_sum, risk_measures, ruin_probability
 from .scales import (
     ReliabilityReport,
     ave,
@@ -354,7 +380,7 @@ from .validity import aikens_v, content_validity, criterion_validity, lawshe_cvr
 from .word import word_report
 from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     # Added in 0.5.0: the no-code Colab app, describe/correlation, log and export converters
@@ -805,6 +831,46 @@ __all__ = [
     "grubbs",
     "recovery",
     "uncertainty_budget",
+    # Added in 0.5.0 (parts i and m): project management and actuarial science
+    "cpm",
+    "pert",
+    "crash",
+    "gantt",
+    "schedule_risk",
+    "earned_value",
+    "resource_plan",
+    "critical_chain",
+    "risk_register",
+    "compare_projects",
+    "npv",
+    "irr",
+    "cost_estimate",
+    "life_table",
+    "survival_probability",
+    "graduate",
+    "lee_carter",
+    "cbd_model",
+    "multiple_decrement",
+    "actual_vs_expected",
+    "annuity",
+    "life_insurance",
+    "net_premium",
+    "policy_reserve",
+    "pension_value",
+    "as_triangle",
+    "chain_ladder",
+    "bornhuetter_ferguson",
+    "cape_cod",
+    "bootstrap_reserve",
+    "fit_losses",
+    "coverage",
+    "aggregate_loss",
+    "risk_measures",
+    "copula_sum",
+    "ruin_probability",
+    "pricing_glm",
+    "rate_indication",
+    "credibility",
 ]
 
 # 0.5.0 engineering fields, geology and geophysics (parts j and l). One marked block; the
