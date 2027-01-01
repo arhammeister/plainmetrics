@@ -87,7 +87,7 @@ files = ["src/plainmetrics"]
 # Modules added in 0.4.0 are fully typed (they also pass `mypy --strict`); older modules
 # move over one at a time.
 [[tool.mypy.overrides]]
-module = ["plainmetrics.normality_more", "plainmetrics.mvnormality", "plainmetrics.collinearity", "plainmetrics.method_picker", "plainmetrics.easy", "plainmetrics._hints", "plainmetrics._dual", "plainmetrics.ask", "plainmetrics.word", "plainmetrics.validity", "plainmetrics._pls_extras", "plainmetrics._gui_registry", "plainmetrics._gui_parts", "plainmetrics.gui", "plainmetrics._gui_forms_core", "plainmetrics._gui_forms_management", "plainmetrics._gui_forms_econometrics", "plainmetrics.logs", "plainmetrics._log_word", "plainmetrics.descriptives"]
+module = ["plainmetrics.normality_more", "plainmetrics.mvnormality", "plainmetrics.collinearity", "plainmetrics.method_picker", "plainmetrics.easy", "plainmetrics._hints", "plainmetrics._dual", "plainmetrics.ask", "plainmetrics.word", "plainmetrics._gui_registry", "plainmetrics._gui_parts", "plainmetrics.gui", "plainmetrics._gui_forms_core", "plainmetrics._gui_forms_management", "plainmetrics._gui_forms_econometrics", "plainmetrics.logs", "plainmetrics._log_word", "plainmetrics.descriptives", "plainmetrics.questionnaire", "plainmetrics.questionnaire_read", "plainmetrics._questionnaire_items", "plainmetrics._gui_forms_questionnaire", "plainmetrics.validity", "plainmetrics._pls_extras"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 disallow_untyped_calls = true
