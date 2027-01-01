@@ -108,6 +108,50 @@ Next step: Refit with robust standard errors, for example
 
 (Guide links hidden here with `pm.set_options(show_guide_links=False)`.)
 
+## New in 0.5.0: an app for every field, no coding
+
+Open the module for your field in Google Colab, press ▶ once, and work with menus: upload your file, pick the
+columns, press Run, read the explained result and download a Word report. Each form also shows the one line of
+code that gives the same result. English, Bahasa Indonesia, or both.
+
+| Module | Notebook |
+|---|---|
+| Core | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_core.ipynb) |
+| Management & marketing research | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_management.ipynb) |
+| Econometrics | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_econometrics.ipynb) |
+| Engineering & quality | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_engineering.ipynb) |
+| Civil & environmental | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_civil.ipynb) |
+| Electrical & signals | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_electrical.ipynb) |
+| Mechanical & materials | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_mechanical.ipynb) |
+| Petroleum & mining | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_petroleum_mining.ipynb) |
+| Aerospace & space | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_aerospace.ipynb) |
+| Geology | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_geology.ipynb) |
+| Geophysics | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_geophysics.ipynb) |
+| Chemistry & lab | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_chemistry.ipynb) |
+| Logistics & supply chain | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_logistics.ipynb) |
+| Operations management | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_operations.ipynb) |
+| Project management | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_project_management.ipynb) |
+| Actuarial & insurance | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/arhammeister/plainmetrics/blob/main/notebooks/app_actuarial.ipynb) |
+
+In any Python: `pm.gui(modules=["management"])`. Also new in 0.5.0:
+
+- **Questionnaires:** `pm.questionnaire("pls_sem", constructs=["trust", "price", "loyalty"])` plans the
+  questionnaire with freshly written example items; `pm.read_questionnaire(file)` suggests methods from the answers;
+  `pm.content_validity`, `pm.lawshe_cvr`, `pm.aikens_v`, `pm.criterion_validity` and `pm.nomological_validity` check
+  validity.
+- **A thesis told as a story:** [Sari's coffee-shop thesis](docs/guide/coffee-shop-story.md) from the question to
+  chapter 4 ([PDF](docs/guide/coffee-shop-story.pdf), [Word](docs/guide/coffee-shop-story.docx)); in Bahasa
+  Indonesia: [Skripsi Sari](docs/guide/kisah-kedai-kopi.md) ([PDF](docs/guide/kisah-kedai-kopi.pdf),
+  [Word](docs/guide/kisah-kedai-kopi.docx)).
+- **Machine logs:** `pm.read_log("line3.csv")` turns a machine or PLC log into a neat table, shows what it read
+  and what looks wrong, then gives downtime, MTBF, event codes, trends and a one-page Word report.
+- **Engineering, quality, logistics, operations, project management, geology, geophysics and actuarial tools:**
+  control charts, capability, Weibull, DOE, EOQ, queues, AHP, CPM/PERT, earned value, kriging, extreme values,
+  stereonets, inversion, chain ladder, life tables and many more. See the
+  [engineering and operations](docs/how-to/engineering-operations.md),
+  [fields and geoscience](docs/how-to/fields-geoscience.md), [project management](docs/how-to/project-management.md)
+  and [reserving](docs/how-to/reserving.md) recipes.
+
 ## Try it in your browser
 
 Two ready-to-run Google Colab notebooks walk a student through a thesis
@@ -128,6 +172,7 @@ pip install "plainmetrics[panel]"   # adds linearmodels for panel and IV example
 pip install "plainmetrics[plots]"   # adds matplotlib for pm.plot()
 pip install "plainmetrics[bayes]"   # adds ArviZ for Bayesian leave-one-out checks
 pip install "plainmetrics[all]"     # everything above
+pip install "plainmetrics[engineering]"   # one app module and what it needs (0.5.0); see the table above
 ```
 
 Needs Python 3.10 or newer, with numpy, pandas, scipy and statsmodels 0.14 or newer.

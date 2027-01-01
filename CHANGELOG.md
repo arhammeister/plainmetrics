@@ -6,6 +6,115 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
+The "for every field" release. plainmetrics now has a no-code app in Google Colab, split into modules so each
+student opens only what their field needs, and it adds tools for engineering (including space), quality,
+laboratories, logistics, operations, project management, geology, geophysics and actuarial science. It helps plan
+a questionnaire and check its validity, reads messy machine logs, and tells one student's thesis as a story from
+the questionnaire to chapter 4. Every number is checked against R, statsmodels or SciPy, or a textbook's worked
+example, and every result explains itself in English and Bahasa Indonesia. Nothing from 0.1 to 0.4 was removed:
+existing calls give the same answers.
+
+### Added
+
+**No-code app in Google Colab**
+
+- `pm.gui(modules=[...])`: menus only (upload, column check, roles, Run, explained results and plots, Word report,
+  English/Indonesian/both). Core module plus management and marketing, econometrics, engineering and quality,
+  civil and environmental, electrical and signals, mechanical and materials, petroleum and mining, aerospace and
+  space, geology, geophysics, chemistry and lab, logistics, operations, project management, and actuarial. One
+  Open-in-Colab notebook per module (English and Indonesian) and an optional install extra per module, for example
+  `pip install "plainmetrics[engineering]"`. Each form shows the one line of code that gives the same result.
+- A "Kirim masukan / Send feedback" button and a "Give a star on GitHub" link. The feedback form's address is one
+  setting (`plainmetrics.gui.FEEDBACK_FORM_URL`) and stays empty until the Google Form is ready.
+- `pm.describe` and `pm.correlation` (Pearson, Spearman, Kendall with intervals).
+
+**Machine logs and messy exports**
+
+- `pm.read_log(file)`: CSV, TSV, fixed-width and delimited text, Excel, JSON/JSONL and key=value logs from machines
+  and PLCs. Finds the delimiter, header, time stamps, units, status codes and readings, and shows "What I read"
+  (unread rows, missing time stamps, duplicates, gaps, impossible values) before any analysis. Saveable per-machine
+  recipes (JSON or YAML), tidy long tables, downtime, MTBF, MTTR and availability, event-code Pareto, trends, and a
+  one-page Word report. `pm.read_whatsapp` and `pm.read_google_form` read chat and form exports. Files are treated
+  as untrusted: size and row limits, safe zip handling, nothing is run and nothing goes to the network.
+
+**Questionnaires and validity**
+
+- `pm.questionnaire(method, constructs=[...])`: from a method to a questionnaire: scale, items per construct, freshly
+  written example statements (never copied from published scales; the original scale is named so you can cite it),
+  minimum sample size, coding, and a Word file or Google-Forms-friendly sheet, in English, Indonesian or both.
+- `pm.read_questionnaire(file)`: from a questionnaire or its answers to the methods that fit, with what is missing.
+- Content validity from expert ratings: `pm.content_validity` (I-CVI, S-CVI/Ave, S-CVI/UA, modified kappa),
+  `pm.lawshe_cvr` (exact critical values of Ayre and Scally) and `pm.aikens_v` (score interval, exact p).
+- `pm.criterion_validity` (concurrent or predictive, incremental validity) and `pm.nomological_validity`.
+- PLS-SEM: `fit.fit_indices()` (SRMR and d_ULS, as R cSEM), `fit.blindfolding()` (Q-squared, as R semPLS) and
+  `fit.bca()` (BCa intervals for paths, total and indirect effects, as R boot).
+- Storytelling guide: Sari's coffee-shop loyalty thesis, from the research question to chapter 4, in English and
+  Indonesian, as web pages, PDF and Word; every code block runs in the tests. Practice data set `coffee_shop`.
+
+**Engineering, quality, laboratory, logistics and operations**
+
+- Control charts (X-bar R/S, I-MR, p, np, c, u, CUSUM, EWMA) with Western Electric and Nelson rules, phase I/II and
+  ARL; process capability (Cp, Cpk, Pp, Ppk, Cpm, Box-Cox and percentile methods); DPMO; gage R&R and linearity;
+  Pareto.
+- Reliability: Weibull (MLE, median ranks, 3-parameter, censoring), exponential and lognormal life, B-life, system
+  reliability (series, parallel, k-of-n), availability, Crow-AMSAA.
+- Laboratory: calibration curves with inverse prediction, LOD/LOQ, Bland-Altman, Deming and Passing-Bablok
+  regression, Grubbs, spike recovery, GUM uncertainty budget. Acceptance sampling plans with OC curves, tolerance
+  intervals. Design of experiments: full and fractional factorial, Plackett-Burman, central composite and
+  Box-Behnken designs, effects, Lenth's method and response-surface optimum.
+- Logistics: forecasting (naive to Holt-Winters and Croston) with MAD, MAPE, RMSE, bias and tracking signal; EOQ,
+  quantity discounts, production order quantity, safety stock, order-up-to, newsvendor, ABC/XYZ, risk pooling,
+  bullwhip; queues (M/M/c, M/D/1, M/G/1, M/M/c/K) and Little's law; transportation and assignment problems.
+- Operations and decisions: linear and integer programming with shadow prices, break-even, capacity, decision tables
+  (EMV, EVPI and the classic criteria), job sequencing and Johnson's rule, line balancing, learning curves, OEE,
+  FMEA, centre of gravity, time study, work sampling, overbooking, SERVQUAL; AHP (group and fuzzy), TOPSIS, SAW and
+  weight sensitivity; Monte Carlo simulation and tornado charts.
+
+**Engineering fields, including space, and geoscience**
+
+- Extreme values (Gumbel, GEV, GPD, return levels, peaks over threshold), flood frequency and IDF curves;
+  variograms, ordinary and universal kriging, IDW and cross-validation; signals (spectra, Welch, filters in Hz,
+  autocorrelation, SNR); Kalman filter and least squares for known models, trajectory fitting; uncertainty
+  propagation, Latin hypercube, Sobol indices, FORM, stress-strength, fault trees; fatigue (S-N, Basquin, Miner,
+  rainflow); decline curves, porosity and permeability; censored data below a detection limit; seasonal Kendall;
+  ROC and diagnostic tests, agreement; benchmark comparisons.
+- Geology: circular and orientation statistics with stereonets and poles, compositional data (alr, clr, ilr,
+  ternary diagrams, Folk classes), grain size, Markov facies chains, diversity, geochemical thresholds and
+  pollution indices, point counts, weighted means with MSWD and York isochrons, pumping tests (Theis,
+  Cooper-Jacob), water chemistry, grade-tonnage, b-values, Omori, recurrence, basic PSHA, probabilistic slope
+  stability.
+- Geophysics: linear and regularised inversion with roughening matrices, regional-residual separation, spectral
+  depth, upward continuation, Euler deconvolution (profile), apparent resistivity and two-layer sounding,
+  refraction, STA/LTA, event location, well logs (Archie, density and sonic porosity, shale volume), wavelet
+  energy. Seven simulated practice data sets.
+
+**Project management and actuarial science**
+
+- Project management: `pm.cpm`, `pm.pert` (chance of finishing by a date), `pm.crash`, `pm.gantt`,
+  `pm.schedule_risk` (Monte Carlo, criticality, P50/P80), `pm.earned_value` (SPI, CPI, EAC, TCPI, earned schedule),
+  `pm.resource_plan`, `pm.critical_chain`, `pm.risk_register`, `pm.compare_projects`, `pm.npv`, `pm.irr`,
+  `pm.cost_estimate`.
+- Actuarial: life tables, survival probabilities, graduation, Lee-Carter and CBD models, multiple decrements,
+  actual-versus-expected studies; annuities, life insurance values, net premiums, reserves and pensions; chain
+  ladder with Mack standard errors, Bornhuetter-Ferguson, Cape Cod and bootstrap reserving; loss distributions,
+  deductibles and limits, aggregate losses (Panjer and simulation); pricing GLMs, rate indications and credibility;
+  VaR, TVaR, copulas and ruin probability.
+
+**Quality of the package**
+
+- Property-based (fuzz) tests with Hypothesis, and a nightly run against the newest and pre-release versions of
+  numpy, pandas, SciPy and statsmodels.
+- New modules pass `mypy --strict`; test coverage stays above 90%.
+
+### Moved to 0.6.0
+
+Listed in the release notes and the coverage map: among them SRMR and blindfolding for higher-order and
+interaction PLS-SEM models, OCR of scanned logs, app forms for the remaining older methods, Taguchi and mixture
+designs, accelerated life tests, MRP and aggregate planning, vehicle routing, Bingham fabric fits, MCMC and
+multi-layer inversion, start-to-start project links, reserving tails, and Jewell and Hachemeister credibility.
+
 ## [0.4.0] - 2027-01-01
 
 The New Year release. plainmetrics now reads your study's context, covers every common mediation and
