@@ -102,3 +102,52 @@ table inconsistency), `ahp_group(matrices)`, `fuzzy_ahp(matrix)`, `topsis(scores
 - `tornado(model, base, low, high)`. Plot.
 - `draw(spec, n, rng=None)`: distributions normal, uniform, triangular, pert, lognormal, exponential, poisson,
   binomial, weibull, discrete, empirical.
+
+## Lab (`plainmetrics.lab`)
+
+Numbers are checked in `tests/test_engineering_ops_more.py` against Miller & Miller (calibration) and
+Bland & Altman (1986).
+
+- `calibration_curve(concentration, response, unknown=None, replicates=1, confidence=0.95)`: intercept, slope,
+  r_squared, residual_sd, lod, loq, unknowns (inverse prediction with its interval; table unknowns). Plot.
+- `lod_loq(blanks=None, concentration=None, response=None, k_lod=3, k_loq=10)`: lod, loq (from blanks or the line).
+- `bland_altman(method1, method2, limit=None, confidence=0.95)`: bias, sd, lower, upper, bias_p,
+  proportional_slope, proportional_p. Plot.
+- `deming_regression(method1, method2, error_ratio=1, confidence=0.95)`: intercept, slope, their CIs
+  (jackknife), se_intercept, se_slope.
+- `passing_bablok(method1, method2, confidence=0.95)`: intercept, slope, CIs, kendall_tau, kendall_p.
+- `grubbs(values, alpha=0.05)`: G, p_value, critical_G, suspect, position.
+- `recovery(measured, spiked, base=0, low=80, high=120, confidence=0.95)`: mean_recovery, ci, recoveries, rsd.
+- `uncertainty(model, values, uncertainties, coverage_k=2, monte_carlo=0, seed=12345)`: result,
+  combined_uncertainty, expanded_uncertainty, monte_carlo_uncertainty; table budget (GUM).
+
+## Acceptance sampling (`plainmetrics.acceptance`)
+
+- `sampling_plan(n, c, lot_size=None, aql=None, ltpd=None, n2=None, c2=None, r1=None)`: single or double plan;
+  aoql, and with aql/ltpd also p_accept_aql, producer_risk, p_accept_ltpd, consumer_risk; table oc (OC curve,
+  average sample number, AOQ, ATI). Plot.
+  Matches Montgomery, Introduction to Statistical Quality Control, chapter 15.
+- `find_sampling_plan(aql, ltpd, producer_risk=0.05, consumer_risk=0.10, max_n=5000)`: the smallest n and c.
+- `tolerance_interval(values, coverage=0.95, confidence=0.95, sides=2, method="normal")`: lower, upper, k,
+  mean, sd, n. Normal (one-sided exact, two-sided Howe) or nonparametric.
+
+## Design of experiments (`plainmetrics.doe`)
+
+- `factorial_design(factors, generators=None, replicates=1, center_points=0, randomize=True, seed=12345)`:
+  full or fractional 2^k; runs, resolution, defining_relation, aliases; tables design and aliases.
+- `plackett_burman(factors, runs=None, center_points=0, randomize=True, seed=12345)`: screening designs.
+- `central_composite(factors, alpha="rotatable", center_points=5, ...)`, `box_behnken(factors, center_points=3, ...)`:
+  response surface designs. `factors` may be a count, names or `{name: (low, high)}` for real units.
+- `analyze_factorial(data, response, factors, max_order=2, alpha=0.05)`: effects (2 x coefficient), t-tests or
+  Lenth's method when there is no error term; significant, r_squared, curvature. Plot. Matches Montgomery
+  Example 6.2 and R `lm`.
+- `response_surface(data, response, factors, goal="max")`: second-order model and stationary point in coded
+  and real units, with its kind (maximum, minimum or saddle).
+
+## No-code app forms (`plainmetrics._gui_forms_engineering`)
+
+Modules `engineering`, `chemistry`, `logistics` and `operations` of `pm.gui(...)` have a form for each
+tool above except `monte_carlo`, `uncertainty`, `system_reliability` and `servqual` (these take a model or
+a nested structure; use them in code). Typed tables are read by plain parsers that accept only numbers
+(`3`, `0.5`, `1/3`), names and the signs `<=`, `>=`, `=`; nothing typed is run as code.
+

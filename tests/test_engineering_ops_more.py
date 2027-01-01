@@ -8,17 +8,25 @@ ch. 15 and *Design and Analysis of Experiments* (2019) Example 6.2, with R 4.3.3
 
 from __future__ import annotations
 
+import importlib.util
 import itertools
 
-import matplotlib
 import numpy as np
 import pandas as pd
 import pytest
 from scipy import stats
 
-matplotlib.use("Agg")
+from plainmetrics import acceptance, doe, lab
 
-from plainmetrics import acceptance, doe, lab  # noqa: E402
+
+def _draw(report, **kwargs):
+    """Draw the chart when matplotlib is installed (the oldest-versions CI job has none)."""
+    if importlib.util.find_spec("matplotlib") is None:
+        return
+    import matplotlib
+
+    matplotlib.use("Agg")
+    report.plot(**kwargs)
 
 
 def _texts(rep) -> None:
@@ -45,7 +53,7 @@ def test_bland_altman_matches_the_1986_paper():
     bad = lab.bland_altman(WRIGHT, MINI, limit=20)
     assert bad.results[0].problem is True
     _texts(bad)
-    rep.plot()
+    _draw(rep)
 
 
 def test_calibration_matches_miller_and_miller():
@@ -59,7 +67,7 @@ def test_calibration_matches_miller_and_miller():
     assert u["se"].round(2).tolist() == [0.26, 0.24, 0.26]
     assert rep.results[0].problem is False
     _texts(rep)
-    rep.plot()
+    _draw(rep)
     out = lab.calibration_curve([1, 2, 3, 4], [2, 4, 6.1, 8], unknown=20)
     assert "outside" in out.explain()
     curved = lab.calibration_curve([1, 2, 3, 4, 5, 6], [1, 4, 9, 16, 25, 36])
@@ -160,7 +168,7 @@ def test_single_and_double_plans_match_montgomery():
     assert dbl.values["p_accept_ltpd"] == pytest.approx(0.290, abs=5e-4)  # Montgomery double-plan example
     for r in (rep, lot, dbl):
         _texts(r)
-        r.plot()
+        _draw(r)
     with pytest.raises(ValueError, match="smaller than n"):
         acceptance.sampling_plan(5, 5)
     with pytest.raises(ValueError, match="whole number"):
@@ -294,7 +302,7 @@ def test_analyze_factorial_matches_montgomery_and_r():
     assert full.values["pse"] == pytest.approx(pse)
     assert set(full.values["significant"]) >= {"A", "A:C", "A:D", "D", "C"}
     _texts(full)
-    full.plot()
+    _draw(full)
     two = doe.analyze_factorial(data, "y", ["A", "B", "C", "D"])
     tab = two.tables["effects"].set_index("term")
     # R: summary(lm(y ~ (A + B + C + D)^2))

@@ -100,3 +100,56 @@ profit = pm.monte_carlo(
 profit.values["percentiles"]
 pm.tornado(lambda p, q: p * q, {"p": 10, "q": 100}, low={"p": 8, "q": 80}, high={"p": 12, "q": 120})
 ```
+
+## Lab and method validation
+
+```python
+conc = [0, 2, 4, 6, 8, 10, 12]
+signal = [2.1, 5.0, 9.0, 12.6, 17.3, 21.0, 24.7]
+pm.calibration_curve(conc, signal, unknown=[2.9, 13.5])  # line, linearity check, unknown concentrations
+pm.lod_loq(concentration=conc, response=signal)  # detection and quantitation limits
+pm.lod_loq(blanks=[0.11, 0.09, 0.12, 0.10, 0.08, 0.11, 0.10])  # from blank readings
+
+ref = rng.uniform(50, 150, 30)
+new = 1.02 * ref + rng.normal(0, 2, 30)
+pm.bland_altman(ref, new)  # average difference and limits of agreement
+pm.deming_regression(ref, new)  # slope 1 and intercept 0 when both agree
+pm.passing_bablok(ref, new)  # the same, not thrown by outliers
+pm.grubbs([4.2, 4.5, 4.1, 4.4, 4.3, 4.6, 6.2])  # is 6.2 an outlier?
+pm.recovery(measured=[9.8, 10.3, 9.6], spiked=[10, 10, 10])  # percent found back
+pm.uncertainty(lambda m, v: m / v, {"m": 10.0, "v": 2.0}, {"m": 0.1, "v": 0.02})  # GUM budget
+```
+
+## Acceptance sampling and tolerance intervals
+
+```python
+pm.sampling_plan(n=89, c=2, aql=0.01, ltpd=0.06)  # check 89, accept with 2 or fewer defectives
+pm.find_sampling_plan(aql=0.01, ltpd=0.06)  # the smallest plan that protects both sides
+pm.sampling_plan(n=50, c=1, n2=100, c2=3, r1=4)  # a double plan
+pm.tolerance_interval(ref, coverage=0.95, confidence=0.95)  # holds 95% of items, 95% sure
+pm.tolerance_interval(ref, method="nonparametric")  # any shape
+```
+
+## Design of experiments
+
+```python
+pm.factorial_design(["temperature", "time", "speed"], center_points=2)  # 2^3 run sheet
+pm.factorial_design(["A", "B", "C", "D"], generators={"D": "ABC"})  # half fraction, resolution IV
+pm.plackett_burman(7)  # screen 7 factors in 8 runs
+pm.central_composite({"temperature": (150, 200), "time": (10, 30)})  # response surface, real units
+pm.box_behnken(3)
+
+levels = [[a, b, c, d] for d in (-1, 1) for c in (-1, 1) for b in (-1, 1) for a in (-1, 1)]
+filtration = pd.DataFrame(levels, columns=list("ABCD"))
+filtration["rate"] = [45, 71, 48, 65, 68, 60, 80, 65, 43, 100, 45, 104, 75, 86, 70, 96]
+pm.analyze_factorial(filtration, "rate", ["A", "B", "C", "D"])  # Montgomery Example 6.2
+```
+
+## In the no-code app
+
+The same tools have forms in the Colab app: `pm.gui(modules=["engineering"])` (quality, experiments,
+reliability, sampling), `["chemistry"]` (lab), `["logistics"]` and `["operations"]`. Small tables such as
+an AHP matrix, a payoff table, a transportation cost table or a task list are typed in a box, one row per
+line: `1 3 5`, or `1/3 1 2`. Use a dot for decimals, or separate the values with `;` to use a decimal
+comma (`0,5; 1,5`). Under every result the app shows the one line of code that gives the same result.
+

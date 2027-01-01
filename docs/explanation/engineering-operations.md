@@ -57,3 +57,27 @@ have to change to swap them.
 **Monte Carlo** simulation replaces single guesses with ranges and runs the calculation thousands of
 times. Report P10, P50 and P90 instead of one number, and look at which input moves the result most:
 that is where better information pays off.
+
+## Do two methods agree?
+
+A high correlation does not mean two methods agree: a method that always reads 10% high still correlates
+perfectly. **Bland-Altman** looks at the differences instead: their average (the bias) and the range that
+holds 95% of them (the limits of agreement). You decide whether that range is small enough for your use.
+**Deming** and **Passing-Bablok** regression ask the same question as a line: agreement means a slope of 1
+and an intercept of 0.
+
+## Checking a sample instead of the whole lot
+
+An **acceptance sampling plan** checks n items and accepts the lot when at most c are defective. No plan is
+perfect, so the **OC curve** shows the chance of accepting a lot at every quality level: good lots (at the
+AQL) should be accepted almost always, bad lots (at the LTPD) rarely. A **tolerance interval** is different
+from a confidence interval: it covers most of the items, not just the average.
+
+## Experiments that change several things at once
+
+Changing one factor at a time is slow and misses interactions, such as a temperature that only matters at
+a long time. A **factorial design** changes all factors together in a planned pattern, so every run tells
+you about every factor. When there are many factors, a **fractional** or **Plackett-Burman** design screens
+them in fewer runs, at the price of mixing (aliasing) some interactions. Once the few important factors are
+known, a **response surface** design finds the best settings when the effect curves.
+
