@@ -43,6 +43,9 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "crash_duration": ("crash_duration", "crash_time", "durasi_crash", "waktu_crash"),
     "cost": ("cost", "normal_cost", "biaya", "biaya_normal"),
     "crash_cost": ("crash_cost", "biaya_crash"),
+    "cost_low": ("cost_low", "cost_optimistic", "biaya_rendah"),
+    "cost_likely": ("cost_likely", "cost_most_likely", "biaya_mungkin"),
+    "cost_high": ("cost_high", "cost_pessimistic", "biaya_tinggi"),
 }
 
 _EMPTY = {"", "-", "--", "none", "nan", "na", "start", "mulai", "tidak_ada", "tidak ada"}
