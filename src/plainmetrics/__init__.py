@@ -9,14 +9,17 @@ the verdict, what it means and what to do next.
 """
 
 from . import (
+    acceptance,
     bayes,
     cluster,
     datasets,
+    doe,
     dynpanel,
     efficiency,
     filters,
     forecasting,
     inventory,
+    lab,
     life_data,
     mcdm,
     msa,
@@ -37,6 +40,7 @@ from ._model_report import Coefficient, ModelReport
 from ._ops_core import OpsReport
 from ._pathdiagram import path_diagram
 from ._result import Report, Result
+from .acceptance import find_sampling_plan, sampling_plan, tolerance_interval
 from .advisor import advise
 from .anova import ancova, anova, anova_oneway, bartlett, box_m, group_assumptions, levene, manova, rm_anova
 from .ask import ask
@@ -93,6 +97,14 @@ from .crosstab import (
 )
 from .diagnose import diagnose
 from .did import did, event_study
+from .doe import (
+    analyze_factorial,
+    box_behnken,
+    central_composite,
+    factorial_design,
+    plackett_burman,
+    response_surface,
+)
 from .dummies import chow_test, dummy_trap, make_dummies, seasonal_dummies
 from .dynpanel import DynamicPanelResults, ab_ar_test, arellano_bond, instrument_count, overid_test
 from .easy import Analysis, DataCheck, DataProblem, analyze, check_data, language, load, start
@@ -139,6 +151,16 @@ from .inventory import (
     safety_stock,
 )
 from .iv import diagnose_iv, endogeneity, overidentification, weak_instruments
+from .lab import (
+    bland_altman,
+    calibration_curve,
+    deming_regression,
+    grubbs,
+    lod_loq,
+    passing_bablok,
+    recovery,
+    uncertainty,
+)
 from .life_data import (
     availability,
     b_life,
@@ -720,6 +742,26 @@ __all__ = [
     "monte_carlo",
     "tornado",
     "draw",
+    "acceptance",
+    "doe",
+    "lab",
+    "sampling_plan",
+    "find_sampling_plan",
+    "tolerance_interval",
+    "factorial_design",
+    "plackett_burman",
+    "central_composite",
+    "box_behnken",
+    "analyze_factorial",
+    "response_surface",
+    "calibration_curve",
+    "lod_loq",
+    "bland_altman",
+    "deming_regression",
+    "passing_bablok",
+    "grubbs",
+    "recovery",
+    "uncertainty",
 ]
 
 # Added in 0.4.0: English and Bahasa Indonesia together (pm.language("both")). This wraps the

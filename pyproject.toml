@@ -68,7 +68,7 @@ files = ["src/plainmetrics"]
 # Modules added in 0.4.0 are fully typed (they also pass `mypy --strict`); older modules
 # move over one at a time.
 [[tool.mypy.overrides]]
-module = ["plainmetrics.normality_more", "plainmetrics.mvnormality", "plainmetrics.collinearity", "plainmetrics.method_picker", "plainmetrics.easy", "plainmetrics._hints", "plainmetrics._dual", "plainmetrics.ask", "plainmetrics.word", "plainmetrics._ops_core", "plainmetrics.spc", "plainmetrics.process_capability", "plainmetrics.msa", "plainmetrics.life_data", "plainmetrics.forecasting", "plainmetrics.inventory", "plainmetrics.queueing", "plainmetrics.mcdm", "plainmetrics.optimize", "plainmetrics.operations", "plainmetrics.simulation"]
+module = ["plainmetrics.normality_more", "plainmetrics.mvnormality", "plainmetrics.collinearity", "plainmetrics.method_picker", "plainmetrics.easy", "plainmetrics._hints", "plainmetrics._dual", "plainmetrics.ask", "plainmetrics.word", "plainmetrics._ops_core", "plainmetrics.spc", "plainmetrics.process_capability", "plainmetrics.msa", "plainmetrics.life_data", "plainmetrics.forecasting", "plainmetrics.inventory", "plainmetrics.queueing", "plainmetrics.mcdm", "plainmetrics.optimize", "plainmetrics.operations", "plainmetrics.simulation", "plainmetrics.lab", "plainmetrics.acceptance", "plainmetrics.doe"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 disallow_untyped_calls = true
