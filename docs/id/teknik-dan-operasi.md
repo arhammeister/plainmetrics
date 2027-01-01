@@ -32,6 +32,24 @@ pm.ahp([[1, 3], [1 / 3, 1]], names=["harga", "mutu"]).explain(language="id")  # 
 pm.linear_program({"meja": 7, "kursi": 5}, [([4, 3], "<=", 240), ([2, 1], "<=", 100)]).explain(language="id")
 ```
 
+## Laboratorium, sampling penerimaan dan desain eksperimen
+
+```python
+konsentrasi = [0, 2, 4, 6, 8, 10, 12]
+sinyal = [2.1, 5.0, 9.0, 12.6, 17.3, 21.0, 24.7]
+pm.calibration_curve(konsentrasi, sinyal, unknown=2.9).explain(language="id")  # kurva kalibrasi
+pm.bland_altman([10, 12, 14, 16, 18, 20], [10.4, 11.8, 14.5, 16.2, 18.9, 20.3]).explain(language="id")
+pm.sampling_plan(n=89, c=2, aql=0.01, ltpd=0.06).explain(language="id")  # rencana sampling
+pm.factorial_design(["suhu", "waktu", "kecepatan"]).explain(language="id")  # lembar percobaan 2^3
+```
+
+## Aplikasi tanpa kode
+
+Di Colab: `pm.gui(modules=["engineering"])` (mutu, eksperimen, keandalan), `["chemistry"]` (laboratorium),
+`["logistics"]` dan `["operations"]`. Tabel kecil (matriks AHP, tabel keputusan, biaya transportasi, daftar
+tugas) diketik satu baris per garis, misalnya `1 3 5` atau `1/3 1 2`. Untuk koma desimal, pisahkan nilai
+dengan titik koma: `0,5; 1,5`.
+
 ## Arti singkat
 
 - **Peta kendali**: apakah proses stabil (hanya variasi biasa) atau ada penyebab khusus yang perlu dicari.
@@ -39,6 +57,8 @@ pm.linear_program({"meja": 7, "kursi": 5}, [([4, 3], "<=", 240), ([2, 1], "<=", 
 - **Gage R&R**: seberapa besar kesalahan alat ukur dan orang yang mengukur; di atas 30% tidak dapat diterima.
 - **Weibull beta**: di bawah 1 kegagalan dini, sekitar 1 acak, di atas 1 aus.
 - **Tracking signal**: bila keluar dari +/-4, ramalan terus meleset ke satu arah.
+- **Bland-Altman**: dua metode sesuai bila selisihnya kecil dan batas kesesuaiannya masih dapat diterima.
+- **Nilai p Grubbs** di bawah 0,05: pembacaan paling ekstrem adalah pencilan; cari penyebabnya sebelum membuangnya.
 - **AHP**: rasio konsistensi di bawah 0,10 berarti penilaian berpasangan cukup selaras.
 
 Daftar lengkap fungsi ada di [referensi](../reference/engineering-operations.md) (bahasa Inggris).

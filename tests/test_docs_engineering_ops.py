@@ -35,5 +35,6 @@ def test_reference_lists_every_function():
 
     ref = (DOCS / "reference/engineering-operations.md").read_text(encoding="utf-8")
     for name in ["control_chart", "capability", "gage_rr", "weibull", "forecast", "eoq", "queue", "ahp", "topsis",
-                 "linear_program", "transportation", "line_balancing", "oee", "fmea", "monte_carlo", "servqual"]:  # fmt: skip
+                 "linear_program", "transportation", "line_balancing", "oee", "fmea", "monte_carlo", "servqual", "calibration_curve", "bland_altman", "grubbs",
+                 "sampling_plan", "tolerance_interval", "factorial_design", "analyze_factorial", "response_surface"]:  # fmt: skip
         assert name in ref and hasattr(pm, name)
