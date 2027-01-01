@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib.util
+
 import plainmetrics as pm
 from plainmetrics._gui_registry import form, run_form
 
@@ -22,7 +24,8 @@ def test_plan_form_runs_without_data(tmp_path):
     assert out.result.sample_size == 155
     assert out.result.items[0].en == "Staff at this coffee shop serve me quickly."
     # The app's "Make a Word report" button calls result.save_word: for a plan that is the questionnaire.
-    assert out.result.save_word(str(tmp_path / "report.docx")).exists()
+    if importlib.util.find_spec("docx") is not None:  # python-docx is an optional extra
+        assert out.result.save_word(str(tmp_path / "report.docx")).exists()
     assert (
         "pm.questionnaire('pls_sem', 'service quality, price, loyalty', target='this coffee shop')"
         in out.code
