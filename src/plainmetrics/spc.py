@@ -416,7 +416,9 @@ def _chart_report(
     extra_lines: list[Msg] | None = None,
 ) -> OpsReport:
     m = len(names)
-    signals = pd.concat([_signals(p, names) for p in panels], ignore_index=True)
+    parts = [_signals(p, names) for p in panels]
+    found = [t for t in parts if not t.empty]  # pandas 2.x warns when empty tables join the concat
+    signals = pd.concat(found, ignore_index=True) if found else parts[0]
     sig1 = signals[signals["position"] <= phase1]
     sig2 = signals[signals["position"] > phase1]
     points = pd.DataFrame({"subgroup": names})

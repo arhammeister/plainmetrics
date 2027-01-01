@@ -12,16 +12,14 @@ Reference numbers come from three places, named next to each test:
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
-import matplotlib
 import numpy as np
 import pandas as pd
 import pytest
 
-matplotlib.use("Agg")
-
-from plainmetrics import (  # noqa: E402
+from plainmetrics import (
     forecasting,
     inventory,
     life_data,
@@ -40,6 +38,16 @@ DATA = Path(__file__).parent / "data"
 # Montgomery (2019), Table 9.1: 30 observations, target 10, sigma 1 (CUSUM and EWMA examples).
 MONTGOMERY_9_1 = [9.45, 7.99, 9.29, 11.66, 12.16, 10.18, 8.04, 11.46, 9.20, 10.34, 9.03, 11.47, 10.51, 9.40, 10.08,
                   9.37, 10.62, 10.31, 8.52, 10.84, 10.90, 9.33, 12.29, 11.50, 10.60, 11.08, 10.38, 11.62, 11.31, 10.52]  # fmt: skip
+
+
+def _draw(report, **kwargs):
+    """Draw the chart when matplotlib is installed (the oldest-versions CI job has none)."""
+    if importlib.util.find_spec("matplotlib") is None:
+        return
+    import matplotlib
+
+    matplotlib.use("Agg")
+    report.plot(**kwargs)
 
 
 def _texts(rep) -> None:
@@ -85,7 +93,7 @@ def test_cusum_matches_montgomery_example_9_1():
     assert rep.values["out_of_control"] == ["29", "30"]
     assert rep.results[0].problem is True
     _texts(rep)
-    rep.plot()
+    _draw(rep)
 
 
 def test_ewma_matches_montgomery_example_9_2():
@@ -121,7 +129,7 @@ def test_xbar_r_chart_limits_and_inputs():
     assert spc.xbar_r_chart(x.ravel(), size=5).values["ucl"] == pytest.approx(ucl, rel=1e-4)
     assert spc.control_chart(x).method[0].startswith("X-bar and R")
     _texts(rep)
-    rep.plot(language="id")
+    _draw(rep, language="id")
 
 
 def test_xbar_chart_flags_a_shift_and_phase_two():
@@ -192,7 +200,7 @@ def test_attribute_charts():
     assert spc.p_chart(d, 50, p=0.2).values["center"] == 0.2
     for rep_ in (rep, np_rep, c, u):
         _texts(rep_)
-        rep_.plot()
+        _draw(rep_)
     with pytest.raises(ValueError, match="sizes"):
         spc.control_chart(d, chart="p")
     with pytest.raises(ValueError, match="whole numbers"):
@@ -236,14 +244,14 @@ def test_chart_arl_and_pareto():
         0.7775, abs=1e-4
     )  # Phi(3 - sqrt(5)) - Phi(-3 - sqrt(5)), Montgomery eq. 6.19
     assert row["arl"] == pytest.approx(4.4953, abs=1e-3)
-    arl.plot()
+    _draw(arl)
     _texts(arl)
     p = spc.pareto({"scratch": 50, "dent": 30, "crack": 10, "stain": 6, "other": 4})
     assert p.values["vital_few"] == ["scratch", "dent"]
     assert p.values["vital_share"] == pytest.approx(80)
     assert spc.pareto(pd.Series([1, 9], index=["a", "b"])).values["vital_few"] == ["b"]
     assert spc.pareto([3, 1], names=["x", "y"]).values["total"] == 4
-    p.plot()
+    _draw(p)
     _texts(p)
     with pytest.raises(ValueError, match="cutoff"):
         spc.pareto([1, 2], cutoff=1.5)
@@ -310,7 +318,7 @@ def test_capability_formulas():
     assert rep.values["ppm_overall"] == pytest.approx(ppm)
     assert rep.results[0].outcome == "marginal"
     _texts(rep)
-    rep.plot()
+    _draw(rep)
 
 
 def test_capability_variants():
@@ -340,7 +348,7 @@ def test_capability_variants():
     assert "pooled" in pooled.explain()
     for r in (bc, pct, bad):
         _texts(r)
-        r.plot()
+        _draw(r)
 
 
 def test_capability_errors():
@@ -403,7 +411,7 @@ def test_gage_rr_matches_r_aov():
     )
     assert rep.results[0].outcome == "marginal"
     _texts(rep)
-    rep.plot()
+    _draw(rep)
 
 
 def test_gage_rr_pooled_and_errors():
@@ -477,7 +485,7 @@ def test_weibull_mle_matches_survreg():
     assert rel.loc[1000, "reliability"] == pytest.approx(np.exp(-((1000 / e) ** b)))
     assert rep.results[0].outcome == "wear_out"
     _texts(rep)
-    rep.plot()
+    _draw(rep)
 
 
 def test_weibull_complete_rank_and_three_parameter():
@@ -608,7 +616,7 @@ def test_holt_and_holt_winters_match_r():
     assert np.nansum(mult.tables["fitted"]["error"] ** 2) == pytest.approx(5365.18554857, rel=1e-9)
     assert mult.values["forecast"][11] == pytest.approx(251.574498576, rel=1e-9)
     _texts(mult)
-    mult.plot()
+    _draw(mult)
 
 
 def test_ses_croston_match_r_and_textbook_methods():
@@ -1252,7 +1260,7 @@ def test_monte_carlo_and_draws():
     )
     assert same.values["mean"] == rep.values["mean"]  # fixed seed
     _texts(rep)
-    rep.plot()
+    _draw(rep)
     rng = np.random.default_rng(0)
     for spec, mean in [
         (("uniform", 0, 10), 5),
@@ -1313,7 +1321,7 @@ def test_tornado():
     assert tab.set_index("input").loc["q", "swing"] == pytest.approx(4 * 40)
     assert rep.values["base"] == pytest.approx(400)
     _texts(rep)
-    rep.plot()
+    _draw(rep)
     with pytest.raises(ValueError, match="base, low and high"):
         simulation.tornado(lambda a: a, {"a": 1}, {"b": 0}, {"b": 2})
     with pytest.raises(ValueError, match="at least one"):
