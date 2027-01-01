@@ -1,0 +1,8 @@
+Synthetic annual maximum daily rainfall at one gauge, 1965-2024.
+
+Source: simulated for plainmetrics 0.5.0 from a GEV distribution (location 80 mm, scale 20 mm,
+shape 0.1 in the hydrology sign convention, a heavy upper tail), seed 20270107. Not real data; free to use for any purpose (MIT, like the package).
+Columns:
+  year     calendar year
+  rain_mm  largest one-day rainfall of the year in millimetres
+Used for: pm.fit_gev, pm.fit_gumbel, pm.flood_frequency, pm.return_levels.

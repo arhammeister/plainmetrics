@@ -118,8 +118,9 @@ Bland & Altman (1986).
 - `passing_bablok(method1, method2, confidence=0.95)`: intercept, slope, CIs, kendall_tau, kendall_p.
 - `grubbs(values, alpha=0.05)`: G, p_value, critical_G, suspect, position.
 - `recovery(measured, spiked, base=0, low=80, high=120, confidence=0.95)`: mean_recovery, ci, recoveries, rsd.
-- `uncertainty(model, values, uncertainties, coverage_k=2, monte_carlo=0, seed=12345)`: result,
-  combined_uncertainty, expanded_uncertainty, monte_carlo_uncertainty; table budget (GUM).
+- `uncertainty_budget(model, values, uncertainties, coverage_k=2, monte_carlo=0, seed=12345)`: result,
+  combined_uncertainty, expanded_uncertainty, monte_carlo_uncertainty; table budget (GUM). The same first-order
+  rule as `propagate(..., method="taylor")` (module `plainmetrics.uncertainty`), shown as a lab budget with k and U.
 
 ## Acceptance sampling (`plainmetrics.acceptance`)
 
@@ -147,7 +148,7 @@ Bland & Altman (1986).
 ## No-code app forms (`plainmetrics._gui_forms_engineering`)
 
 Modules `engineering`, `chemistry`, `logistics` and `operations` of `pm.gui(...)` have a form for each
-tool above except `monte_carlo`, `uncertainty`, `system_reliability` and `servqual` (these take a model or
+tool above except `monte_carlo`, `uncertainty_budget`, `system_reliability` and `servqual` (these take a model or
 a nested structure; use them in code). Typed tables are read by plain parsers that accept only numbers
 (`3`, `0.5`, `1/3`), names and the signs `<=`, `>=`, `=`; nothing typed is run as code.
 

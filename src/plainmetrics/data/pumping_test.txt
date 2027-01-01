@@ -1,0 +1,9 @@
+Synthetic constant-rate pumping test: drawdown in an observation well 30 m from the pumped well.
+
+Source: simulated for plainmetrics 0.5.0 from the Theis solution with pumping rate 500 m3/day,
+transmissivity 400 m2/day and storativity 0.00017, plus 2 mm of reading noise, seed 20270105. Not real data; free to use for any purpose (MIT, like the package).
+Columns:
+  time_min    minutes since pumping started
+  time_day    the same time in days (use this with m3/day and m2/day)
+  drawdown_m  drawdown in metres
+Used for: pm.pumping_test(time_day, drawdown_m, rate=500, distance=30).

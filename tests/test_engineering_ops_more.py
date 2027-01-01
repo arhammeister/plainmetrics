@@ -135,16 +135,26 @@ def test_grubbs_recovery_uncertainty():
     assert rec.values["mean_recovery"] == pytest.approx(98.3333, abs=1e-3)
     assert lab.recovery([5.0, 5.5], 10).results[0].problem is True
     _texts(rec)
-    u = lab.uncertainty(lambda m, v: m / v, {"m": 10, "v": 2}, {"m": 0.1, "v": 0.02}, monte_carlo=20_000)
+    u = lab.uncertainty_budget(
+        lambda m, v: m / v, {"m": 10, "v": 2}, {"m": 0.1, "v": 0.02}, monte_carlo=20_000
+    )
     assert u.values["combined_uncertainty"] == pytest.approx(5 * np.sqrt(0.01**2 + 0.01**2), rel=1e-6)
     assert u.values["monte_carlo_uncertainty"] == pytest.approx(u.values["combined_uncertainty"], rel=0.03)
-    curved = lab.uncertainty(lambda x: x**2, {"x": 0.1}, {"x": 1.0}, monte_carlo=5000)
+    # One technique: the same first-order GUM rule as pm.propagate(method="taylor").
+    import plainmetrics as pm
+
+    taylor = pm.propagate(
+        lambda m, v: m / v, {"m": ("normal", 10, 0.1), "v": ("normal", 2, 0.02)}, method="taylor"
+    )
+    assert taylor.values["sd"] == pytest.approx(u.values["combined_uncertainty"], rel=1e-5)
+    assert pm.uncertainty_budget is lab.uncertainty_budget
+    curved = lab.uncertainty_budget(lambda x: x**2, {"x": 0.1}, {"x": 1.0}, monte_carlo=5000)
     assert "clearly different" in " ".join(curved.explain().split())
     _texts(u)
     with pytest.raises(ValueError, match="no value"):
-        lab.uncertainty(lambda a: a, {"a": 1}, {"b": 1})
+        lab.uncertainty_budget(lambda a: a, {"a": 1}, {"b": 1})
     with pytest.raises(TypeError):
-        lab.uncertainty(1, {}, {})
+        lab.uncertainty_budget(1, {}, {})
 
 
 # ---------------------------------------------------------------------------------------------

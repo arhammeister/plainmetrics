@@ -117,7 +117,7 @@ pm.deming_regression(ref, new)  # slope 1 and intercept 0 when both agree
 pm.passing_bablok(ref, new)  # the same, not thrown by outliers
 pm.grubbs([4.2, 4.5, 4.1, 4.4, 4.3, 4.6, 6.2])  # is 6.2 an outlier?
 pm.recovery(measured=[9.8, 10.3, 9.6], spiked=[10, 10, 10])  # percent found back
-pm.uncertainty(lambda m, v: m / v, {"m": 10.0, "v": 2.0}, {"m": 0.1, "v": 0.02})  # GUM budget
+pm.uncertainty_budget(lambda m, v: m / v, {"m": 10.0, "v": 2.0}, {"m": 0.1, "v": 0.02})  # GUM budget
 ```
 
 ## Acceptance sampling and tolerance intervals

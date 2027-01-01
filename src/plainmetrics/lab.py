@@ -41,7 +41,7 @@ __all__ = [
     "passing_bablok",
     "grubbs",
     "recovery",
-    "uncertainty",
+    "uncertainty_budget",
 ]
 
 add_labels({"G": "G", "bias": "bias", "mean recovery %": "rata-rata recovery %"})
@@ -819,7 +819,7 @@ def recovery(
     )
 
 
-def uncertainty(
+def uncertainty_budget(
     model: Callable[..., Any],
     values: Mapping[str, float],
     uncertainties: Mapping[str, float],
@@ -828,6 +828,9 @@ def uncertainty(
     seed: int | None = 12345,
 ) -> OpsReport:
     """Measurement uncertainty budget by the GUM law of propagation of uncertainty.
+
+    For uncertain inputs given as distributions, sampling designs and sensitivity indices,
+    see :func:`plainmetrics.propagate` and :func:`plainmetrics.sobol_indices`.
 
     Parameters
     ----------

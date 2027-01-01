@@ -1,0 +1,11 @@
+Synthetic gold grades (g/t) at 150 drill-hole collars in a 1000 m x 800 m prospect.
+
+Source: made up for plainmetrics 0.5.0 (a simulated spatially correlated Gaussian field: exponential
+covariance with a 150 m range parameter and a 10% nugget, then exponentiated), seed 20270101.
+Not real data; free to use for any purpose (MIT, like the package).
+Columns:
+  x       easting in metres
+  y       northing in metres
+  grade   gold grade in grams per tonne
+Used for: variograms, kriging, IDW, cross-validation and grade-tonnage curves (pm.variogram, pm.krige,
+pm.idw, pm.cross_validate, pm.grade_tonnage).
