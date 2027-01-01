@@ -261,7 +261,7 @@ def test_word_report_regression_both_languages(tmp_path, cars):
         "Tabel hasil",
         "Regresi linear sederhana dijalankan",
         "Penjelasan dalam bahasa sehari-hari",
-        "Made with plainmetrics 0.4.0",
+        f"Made with plainmetrics {pm.__version__}",
     ):
         assert part in text, part
     assert len(d.inline_shapes) == 2  # the check plots, once in each language
