@@ -22,6 +22,7 @@ References: PMBOK Guide (7th ed.) and the PMI Practice Standard for Earned Value
 
 from __future__ import annotations
 
+import heapq
 import math
 from typing import Any
 
@@ -31,7 +32,18 @@ from scipy import optimize, stats
 
 from ._advice_core import Msg
 from ._calc import CalcResult, Figure, M, add_columns, calc, money, need_matplotlib, num, pct, unit_msgs
-from ._network import as_frame, build_network, find_column, numbers, passes, path_text, vector_critical, vector_forward
+from ._network import (
+    as_frame,
+    build_network,
+    critical_paths,
+    find_column,
+    finite_number,
+    numbers,
+    passes,
+    path_text,
+    vector_critical,
+    vector_forward,
+)
 
 __all__ = [
     "schedule_risk",
@@ -47,6 +59,9 @@ __all__ = [
 
 #: The most simulated runs one call may ask for (keeps memory use safe).
 MAX_DRAWS = 1_000_000
+
+#: The most random activity times one simulation may draw (runs x activities).
+MAX_CELLS = 10_000_000
 
 add_columns(
     {
@@ -105,7 +120,9 @@ add_columns(
 # --------------------------------------------------------------------------------------------------
 # Monte Carlo schedule and cost risk
 # --------------------------------------------------------------------------------------------------
-def _draw(rng: np.random.Generator, a: np.ndarray, m: np.ndarray, b: np.ndarray, n: int, dist: str) -> np.ndarray:
+def _draw(
+    rng: np.random.Generator, a: np.ndarray, m: np.ndarray, b: np.ndarray, n: int, dist: str
+) -> np.ndarray:
     """Draws (n x activities) from beta-PERT or triangular distributions; fixed where a == b."""
     width = b - a
     out = np.repeat(a[None, :], n, axis=0).astype(float)
@@ -151,6 +168,9 @@ def schedule_risk(
     activity: str | None = None,
     predecessors: str | None = None,
     unit: str = "days",
+    optimistic: str | None = None,
+    most_likely: str | None = None,
+    pessimistic: str | None = None,
 ) -> CalcResult:
     """Monte Carlo schedule (and cost) risk: simulate the project many times.
 
@@ -173,6 +193,8 @@ def schedule_risk(
         Fixes the random numbers so the answer repeats. ``None`` gives new numbers each time.
     budget : float, optional
         With cost columns: the chance of staying within this budget.
+    activity, predecessors, optimistic, most_likely, pessimistic : str, optional
+        Your own column names, if they differ.
     unit : str, default "days"
 
     Returns
@@ -197,12 +219,19 @@ def schedule_risk(
         raise ValueError(f"{func}: distribution must be 'pert' or 'triangular'; got {distribution!r}.")
     df = as_frame(activities, func)
     net = build_network(df, func, activity, predecessors)
-    a = numbers(df, find_column(df, "optimistic", func) or "", func)
-    m = numbers(df, find_column(df, "most_likely", func) or "", func)
-    b = numbers(df, find_column(df, "pessimistic", func) or "", func)
+    if n * net.size > MAX_CELLS:
+        raise ValueError(
+            f"{func}: {n:,} runs x {net.size:,} activities is too many random draws (the limit is "
+            f"{MAX_CELLS:,}). Use fewer runs, for example n={max(100, MAX_CELLS // net.size):,}."
+        )
+    a = numbers(df, optimistic or find_column(df, "optimistic", func) or "", func)
+    m = numbers(df, most_likely or find_column(df, "most_likely", func) or "", func)
+    b = numbers(df, pessimistic or find_column(df, "pessimistic", func) or "", func)
     if ((a > m) | (m > b)).any():
         bad = ", ".join(net.names[i] for i in np.flatnonzero((a > m) | (m > b))[:5])
-        raise ValueError(f"{func}: each activity needs optimistic <= most likely <= pessimistic; not true for {bad}.")
+        raise ValueError(
+            f"{func}: each activity needs optimistic <= most likely <= pessimistic; not true for {bad}."
+        )
     rng = np.random.default_rng(seed)
     d = _draw(rng, a, m, b, n, distribution)
     ef = vector_forward(net, d)
@@ -223,7 +252,15 @@ def schedule_risk(
         }
     ).sort_values("criticality_index", ascending=False, kind="stable")
     finish = pd.DataFrame({"probability": [0.1, 0.5, 0.8, 0.9, 0.95], "finish_time": list(qs.values())})
-    values: dict[str, Any] = {"mean": mean, "sd": sd, **qs, "planned": planned, "draws": total, "unit": unit, "n": n}
+    values: dict[str, Any] = {
+        "mean": mean,
+        "sd": sd,
+        **qs,
+        "planned": planned,
+        "draws": total,
+        "unit": unit,
+        "n": n,
+    }
     figures = [
         Figure(M("P50", "P50"), qs["p50"], M("{x} {u}", "{x} {u}", x=num(qs["p50"]), u=U)),
         Figure(M("P80", "P80"), qs["p80"], M("{x} {u}", "{x} {u}", x=num(qs["p80"]), u=U)),
@@ -232,7 +269,7 @@ def schedule_risk(
     warning: bool | None = None
     chance_en, chance_id = "", ""
     if deadline is not None:
-        deadline = float(deadline)
+        deadline = finite_number(deadline, "deadline", func)
         prob = float((total <= deadline + 1e-12).mean())
         values.update(deadline=deadline, probability=prob)
         figures.append(Figure(M("chance by {d}", "peluang pada {d}", d=num(deadline)), prob, pct(prob)))
@@ -242,9 +279,14 @@ def schedule_risk(
     cost_cols = [find_column(df, r, func, required=False) for r in ("cost_low", "cost_likely", "cost_high")]
     cost_en, cost_id = "", ""
     if all(c is None for c in cost_cols):
-        pass
+        if budget is not None:
+            raise ValueError(
+                f"{func}: budget needs cost columns (cost_low, cost_likely and cost_high) to simulate the cost."
+            )
     elif any(c is None for c in cost_cols):
-        raise ValueError(f"{func}: for a cost simulation give all three columns cost_low, cost_likely and cost_high.")
+        raise ValueError(
+            f"{func}: for a cost simulation give all three columns cost_low, cost_likely and cost_high."
+        )
     else:
         lo, li, hi = (numbers(df, str(c), func) for c in cost_cols)
         if ((lo > li) | (li > hi)).any():
@@ -257,10 +299,11 @@ def schedule_risk(
         cost_en = f" Cost: P50 {money(cq['cost_p50'])}, P80 {money(cq['cost_p80'])}."
         cost_id = f" Biaya: P50 {money(cq['cost_p50'])}, P80 {money(cq['cost_p80'])}."
         if budget is not None:
-            pb = float((cost <= float(budget)).mean())
-            values.update(budget=float(budget), budget_probability=pb)
-            cost_en += f" The chance of staying within {money(float(budget))} is {pct(pb)}."
-            cost_id += f" Peluang tidak melebihi {money(float(budget))} adalah {pct(pb)}."
+            budget = finite_number(budget, "budget", func)
+            pb = float((cost <= budget).mean())
+            values.update(budget=budget, budget_probability=pb)
+            cost_en += f" The chance of staying within {money(budget)} is {pct(pb)}."
+            cost_id += f" Peluang tidak melebihi {money(budget)} adalah {pct(pb)}."
     top = acts.iloc[0]
     near = acts[(acts["criticality_index"] > 0.05) & (acts["criticality_index"] < 0.95)]
     if len(near):
@@ -316,7 +359,9 @@ def schedule_risk(
         figures=figures,
         tables=tables,
         table_titles={
-            "finish_times": M("Finish time for each level of confidence", "Waktu selesai untuk tiap tingkat keyakinan"),
+            "finish_times": M(
+                "Finish time for each level of confidence", "Waktu selesai untuk tiap tingkat keyakinan"
+            ),
             "activities": M("How often each activity is critical", "Seberapa sering setiap aktivitas kritis"),
             "costs": M("Total cost for each level of confidence", "Biaya total untuk tiap tingkat keyakinan"),
         },
@@ -348,9 +393,16 @@ def _evm_column(df: pd.DataFrame, role: str) -> np.ndarray:
 
 
 def _as_series(x: Any, name: str) -> np.ndarray:
-    arr = np.atleast_1d(np.asarray(x, dtype=float))
+    try:
+        arr = np.atleast_1d(np.asarray(x, dtype=float))
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"earned_value: {name} must hold numbers (leave periods not reached yet empty or None)."
+        ) from None
     if arr.ndim != 1 or arr.size == 0:
-        raise ValueError(f"earned_value: {name} must be one number or a list of cumulative amounts per period.")
+        raise ValueError(
+            f"earned_value: {name} must be one number or a list of cumulative amounts per period."
+        )
     if arr.size > 100_000:
         raise ValueError(f"earned_value: {name} is too long (more than 100,000 periods).")
     return arr
@@ -431,6 +483,10 @@ def earned_value(
         if ev is None or ac is None:
             raise ValueError("earned_value needs pv, ev and ac (or one table with all three).")
         pv_s, ev_s, ac_s = _as_series(pv, "pv"), _as_series(ev, "ev"), _as_series(ac, "ac")
+    if ev_s.size != ac_s.size:
+        raise ValueError(
+            f"earned_value: ev and ac must cover the same periods; got {ev_s.size} EV and {ac_s.size} AC amounts."
+        )
     if not np.isfinite(pv_s).all():
         raise ValueError("earned_value: every planned value (PV) must be a number.")
     if (pv_s < 0).any() or (np.nan_to_num(ev_s) < 0).any() or (np.nan_to_num(ac_s) < 0).any():
@@ -443,7 +499,9 @@ def earned_value(
         raise ValueError("earned_value: the plan (PV) must cover at least as many periods as EV and AC.")
     series = pv_s.size > 1
     if series and (np.diff(pv_s) < -1e-9).any():
-        raise ValueError("earned_value: PV must be cumulative (never going down from one period to the next).")
+        raise ValueError(
+            "earned_value: PV must be cumulative (never going down from one period to the next)."
+        )
     PV, EV, AC = float(pv_s[now]), float(ev_s[now]), float(ac_s[now])
     if bac is None:
         if not series:
@@ -489,7 +547,9 @@ def earned_value(
     if series:
         at = now + 1
         pd_len = int(np.flatnonzero(pv_s >= pv_s[-1] - 1e-9)[0]) + 1
-        es = _earned_schedule(pv_s, EV)
+        # Once all the planned work is earned, ES is the planned duration (Lipke), even if the plan
+        # has flat periods after it.
+        es = min(_earned_schedule(pv_s, EV), float(pd_len))
         spi_t = es / at
         ieac_t = pd_len / spi_t if spi_t > 0 else float("inf")
         rows += [
@@ -498,7 +558,9 @@ def earned_value(
             ("spi_t", spi_t, "time-based schedule index"),
             ("ieac_t", ieac_t, "forecast total duration in periods"),
         ]
-        values.update(es=es, sv_t=es - at, spi_t=spi_t, ieac_t=ieac_t, planned_duration=pd_len, actual_time=at)
+        values.update(
+            es=es, sv_t=es - at, spi_t=spi_t, ieac_t=ieac_t, planned_duration=pd_len, actual_time=at
+        )
         k = min(pv_s.size, ev_s.size, ac_s.size)
         per = pd.DataFrame({"period": np.arange(1, pv_s.size + 1), "pv": pv_s})
         per["ev"] = np.concatenate([ev_s[:k], np.full(pv_s.size - k, np.nan)])
@@ -507,9 +569,42 @@ def earned_value(
             per["spi"] = per["ev"] / per["pv"]
             per["cpi"] = per["ev"] / per["ac"]
         tables["periods"] = per
-        late_en = f" By earned schedule it is {num(abs(es - at), 2)} {unit} {'behind' if es < at else 'ahead'}, heading for about {num(ieac_t, 3)} {unit} instead of {pd_len}."
-        late_id = f" Menurut jadwal hasil (earned schedule) proyek {'terlambat' if es < at else 'lebih cepat'} {num(abs(es - at), 2)} {U.render('id')}, menuju sekitar {num(ieac_t, 3)} {U.render('id')}, bukan {pd_len}."
+        if abs(es - at) < 1e-9:
+            late_en = f" By earned schedule it is on time, heading for about {num(ieac_t, 3)} {unit}."
+            late_id = (
+                f" Menurut jadwal hasil (earned schedule) proyek tepat waktu, menuju sekitar {num(ieac_t, 3)} "
+                f"{U.render('id')}."
+            )
+        else:
+            late_en = (
+                f" By earned schedule it is {num(abs(es - at), 2)} {unit} {'behind' if es < at else 'ahead'}, "
+                f"heading for about {num(ieac_t, 3)} {unit} instead of {pd_len}."
+            )
+            late_id = (
+                f" Menurut jadwal hasil (earned schedule) proyek {'terlambat' if es < at else 'lebih cepat'} "
+                f"{num(abs(es - at), 2)} {U.render('id')}, menuju sekitar {num(ieac_t, 3)} {U.render('id')}, "
+                f"bukan {pd_len}."
+            )
     measures = pd.DataFrame(rows, columns=["measure", "value", "reading"])
+    if bac > AC:
+        evm_meaning = M(
+            "Every 1 spent so far bought {cpi} of planned work. To finish on budget, the rest must be done at a CPI "
+            "of {tcpi}; anything above about 1.1 is rarely achieved in practice, so the budget may need to change.",
+            "Setiap 1 yang dibelanjakan sejauh ini menghasilkan {cpi} pekerjaan terencana. Agar selesai sesuai "
+            "anggaran, sisa pekerjaan harus dikerjakan dengan CPI {tcpi}; angka di atas sekitar 1,1 jarang tercapai, "
+            "jadi anggaran mungkin perlu diubah.",
+            cpi=num(cpi),
+            tcpi=num(tcpi),
+        )
+    else:
+        evm_meaning = M(
+            "Every 1 spent so far bought {cpi} of planned work. The whole budget is already spent, so finishing "
+            "on budget is no longer possible (TCPI has no meaning); agree a new budget based on EAC.",
+            "Setiap 1 yang dibelanjakan sejauh ini menghasilkan {cpi} pekerjaan terencana. Seluruh anggaran sudah "
+            "habis, jadi selesai sesuai anggaran tidak mungkin lagi (TCPI tidak bermakna); sepakati anggaran baru "
+            "berdasarkan EAC.",
+            cpi=num(cpi),
+        )
     tables = {"measures": measures, **tables}
     time_en = "behind schedule" if spi < 1 else ("ahead of schedule" if spi > 1 else "on schedule")
     time_id = "terlambat" if spi < 1 else ("lebih cepat dari jadwal" if spi > 1 else "tepat jadwal")
@@ -538,15 +633,7 @@ def earned_value(
             vac=money(vac),
             late=Msg(late_en, late_id),
         ),
-        meaning=M(
-            "Every 1 spent so far bought {cpi} of planned work. To finish on budget, the rest must be done at a CPI "
-            "of {tcpi}; anything above about 1.1 is rarely achieved in practice, so the budget may need to change.",
-            "Setiap 1 yang dibelanjakan sejauh ini menghasilkan {cpi} pekerjaan terencana. Agar selesai sesuai "
-            "anggaran, sisa pekerjaan harus dikerjakan dengan CPI {tcpi}; angka di atas sekitar 1,1 jarang tercapai, "
-            "jadi anggaran mungkin perlu diubah.",
-            cpi=num(cpi),
-            tcpi=num(tcpi),
-        ),
+        meaning=evm_meaning,
         next_step=M(
             "Find the activities behind the variance and agree corrective actions; report EAC rather than BAC to "
             "sponsors. result.plot() draws the S-curve when you give amounts for each period.",
@@ -582,7 +669,7 @@ def _loading(starts: np.ndarray, d: np.ndarray, r: np.ndarray, length: int) -> n
 def _whole(values: np.ndarray, what: str) -> np.ndarray:
     if not np.allclose(values, np.round(values)):
         raise ValueError(f"resource_plan works in whole periods; every {what} must be a whole number.")
-    return np.round(values).astype(int)
+    return np.asarray(np.round(values), dtype=int)
 
 
 def _resource_plot(result: CalcResult, ax: Any = None, **kwargs: Any) -> Any:
@@ -644,7 +731,9 @@ def resource_plan(
     net = build_network(df, func, activity, predecessors)
     d = _whole(numbers(df, duration or find_column(df, "duration", func) or "", func), "duration")
     if resource not in df.columns:
-        raise ValueError(f"{func}: there is no column {resource!r}. Your columns are: {', '.join(map(str, df.columns))}.")
+        raise ValueError(
+            f"{func}: there is no column {resource!r}. Your columns are: {', '.join(map(str, df.columns))}."
+        )
     r = numbers(df, resource, func)
     if d.sum() > 200_000:
         raise ValueError(f"{func}: the plan is too long to level (more than 200,000 periods of work).")
@@ -653,12 +742,14 @@ def resource_plan(
     length0 = int(round(p.duration))
     before = _loading(es, d, r, max(length0, 1))
     if limit is not None:
-        limit = float(limit)
+        limit = finite_number(limit, "limit", func)
         if limit <= 0:
             raise ValueError(f"{func}: limit must be above 0.")
         if (r > limit).any():
             bad = ", ".join(net.names[i] for i in np.flatnonzero(r > limit)[:5])
-            raise ValueError(f"{func}: {bad} alone needs more than the limit of {num(limit)}, so no plan can work.")
+            raise ValueError(
+                f"{func}: {bad} alone needs more than the limit of {num(limit)}, so no plan can work."
+            )
         starts = _serial_schedule(net, d, r, limit, p.total_float, p.ls)
         method_en, method_id = "levelled to the limit", "diratakan sesuai batas"
     else:
@@ -688,9 +779,10 @@ def resource_plan(
         name=M("Resource loading and levelling", "Pembebanan dan perataan sumber daya"),
         key="resource_plan",
         works_out=M(
-            "How much {res} the plan needs in each period, and when to start activities so the need fits.",
-            "Berapa banyak {res} yang dibutuhkan rencana di setiap periode, dan kapan aktivitas dimulai agar "
-            "kebutuhannya muat.",
+            "How much of the resource '{res}' the plan needs in each period, and when to start activities so "
+            "the need fits.",
+            "Berapa banyak sumber daya '{res}' yang dibutuhkan rencana di setiap periode, dan kapan aktivitas "
+            "dimulai agar kebutuhannya muat.",
             res=resource,
         ),
         answer=M(
@@ -734,8 +826,14 @@ def resource_plan(
             "loading": M("Resource used in each period", "Sumber daya terpakai di setiap periode"),
         },
         values={
-            "peak_before": peak0, "peak_after": peak1, "length": length, "original_length": length0,
-            "limit": limit, "resource": resource, "unit": unit, "starts": dict(zip(net.names, starts.tolist(), strict=True)),
+            "peak_before": peak0,
+            "peak_after": peak1,
+            "length": length,
+            "original_length": length0,
+            "limit": limit,
+            "resource": resource,
+            "unit": unit,
+            "starts": dict(zip(net.names, starts.tolist(), strict=True)),
         },  # fmt: skip
         warning=bool(longer > 0) if limit is not None else None,
         plotter=_resource_plot,
@@ -745,47 +843,68 @@ def resource_plan(
 def _serial_schedule(
     net: Any, d: np.ndarray, r: np.ndarray, limit: float, tf: np.ndarray, ls: np.ndarray
 ) -> np.ndarray:
-    """Serial schedule generation: take ready activities by least late start, then least float."""
+    """Serial schedule generation: take ready activities by least late start, then least float.
+
+    "Ready" means every predecessor is already scheduled. A heap keeps the ready activities in
+    order, so each step is fast even for thousands of activities.
+    """
     n = net.size
     horizon = int(d.sum()) + 1
     load = np.zeros(horizon + int(d.max()) + 1)
     start = np.full(n, -1)
-    done: set[int] = set()
-    while len(done) < n:
-        ready = [i for i in range(n) if i not in done and all(p in done for p in net.preds[i])]
-        i = min(ready, key=lambda k: (ls[k], tf[k], k))
+    waiting = [len(net.preds[i]) for i in range(n)]
+    ready = [(float(ls[i]), float(tf[i]), i) for i in range(n) if waiting[i] == 0]
+    heapq.heapify(ready)
+    while ready:
+        i = heapq.heappop(ready)[2]
         t = max((start[p] + d[p] for p in net.preds[i]), default=0)
         while d[i] > 0 and (load[t : t + d[i]] + r[i] > limit + 1e-9).any():
             t += 1
         start[i] = t
         load[t : t + d[i]] += r[i]
-        done.add(i)
+        for s in net.succs[i]:
+            waiting[s] -= 1
+            if waiting[s] == 0:
+                heapq.heappush(ready, (float(ls[s]), float(tf[s]), s))
     return start
 
 
-def _smooth(net: Any, d: np.ndarray, r: np.ndarray, es: np.ndarray, ls: np.ndarray) -> np.ndarray:
-    """Burgess: move each activity (last first) to the start in its window that minimises sum of squares."""
+def _smooth(
+    net: Any, d: np.ndarray, r: np.ndarray, es: np.ndarray, ls: np.ndarray, sweeps: int = 3
+) -> np.ndarray:
+    """Burgess: move each activity (last first) to the start in its window that minimises sum of squares.
+
+    Moving activity i (using r per period for d periods) to start t changes the sum of squares by
+    2 r x (load of the others over [t, t + d)) + d r^2, so only running sums of the others' load are
+    needed, not a new loading for every trial start. Ties go to the earliest start.
+    """
     n = net.size
     start = es.copy()
     length = int((es + d).max())
-    for _ in range(3):  # a few sweeps; each one can only lower the sum of squares
+    load = _loading(start, d, r, length)
+    for _ in range(sweeps):  # a few sweeps; each one can only lower the sum of squares
         changed = False
         for i in sorted(range(n), key=lambda k: -es[k]):
-            lo = max((start[p] + d[p] for p in net.preds[i]), default=0)
-            hi = min((start[s] for s in net.succs[i]), default=length) - d[i]
+            lo = int(max((start[p] + d[p] for p in net.preds[i]), default=0))
+            hi = int(min((start[s] for s in net.succs[i]), default=length) - d[i])
+            dur, use = int(d[i]), float(r[i])
+            others = load.copy()
+            others[start[i] : start[i] + dur] -= use
+            run = np.concatenate([[0.0], np.cumsum(others)])
+            ts = np.arange(lo, hi + 1)
+            change = 2 * use * (run[ts + dur] - run[ts]) + dur * use**2
             best, best_ss = start[i], math.inf
-            for t in range(int(lo), int(hi) + 1):
-                trial = start.copy()
-                trial[i] = t
-                ss = float((_loading(trial, d, r, length) ** 2).sum())
+            for t, ss in zip(ts.tolist(), change.tolist(), strict=True):
                 if ss < best_ss - 1e-9:
                     best, best_ss = t, ss
             if best != start[i]:
                 start[i] = best
+                others[best : best + dur] += use
+                load = others
                 changed = True
         if not changed:
             break
-    return start
+    return np.asarray(start, dtype=int)
 
 
 # --------------------------------------------------------------------------------------------------
@@ -844,13 +963,18 @@ def critical_chain(
         s = safety[idx]
         return float(s.sum() / 2 if buffer == "half" else np.sqrt((s**2).sum()))
 
-    from ._network import critical_paths
-
     chain_names = critical_paths(net, p, limit=1)[0]
     index = {nm: i for i, nm in enumerate(net.names)}
     chain = [index[x] for x in chain_names]
     project_buffer = size(chain)
-    rows = [{"buffer": "project", "feeds_into": "end", "size": project_buffer, "activities": " -> ".join(chain_names)}]
+    rows = [
+        {
+            "buffer": "project",
+            "feeds_into": "end",
+            "size": project_buffer,
+            "activities": " -> ".join(chain_names),
+        }
+    ]
     for j in chain:
         for i in net.preds[j]:
             if crit[i]:
@@ -923,7 +1047,11 @@ def critical_chain(
         ),
         figures=[
             Figure(M("chain", "rantai"), chain_len, M("{x} {u}", "{x} {u}", x=num(chain_len), u=U)),
-            Figure(M("project buffer", "penyangga proyek"), project_buffer, M("{x} {u}", "{x} {u}", x=num(project_buffer), u=U)),
+            Figure(
+                M("project buffer", "penyangga proyek"),
+                project_buffer,
+                M("{x} {u}", "{x} {u}", x=num(project_buffer), u=U),
+            ),
             Figure(M("promised finish", "janji selesai"), total, M("{x} {u}", "{x} {u}", x=num(total), u=U)),
         ],
         tables={"activities": acts, "buffers": buffers},
@@ -931,7 +1059,14 @@ def critical_chain(
             "activities": M("Activities with safety removed", "Aktivitas setelah pengaman dibuang"),
             "buffers": M("Buffers", "Penyangga"),
         },
-        values={"chain_length": chain_len, "project_buffer": project_buffer, "finish": total, "usual_length": usual, "chain": chain_names, "unit": unit},
+        values={
+            "chain_length": chain_len,
+            "project_buffer": project_buffer,
+            "finish": total,
+            "usual_length": usual,
+            "chain": chain_names,
+            "unit": unit,
+        },
     )
 
 
@@ -952,10 +1087,21 @@ def _heat_plot(result: CalcResult, ax: Any = None, **kwargs: Any) -> Any:
     colours = np.where(score <= low, 0, np.where(score <= high, 1, 2))
     from matplotlib.colors import ListedColormap
 
-    ax.imshow(colours, origin="lower", cmap=ListedColormap(["#bbf7d0", "#fde68a", "#fca5a5"]), extent=(0.5, scale + 0.5, 0.5, scale + 0.5))
+    ax.imshow(
+        colours,
+        origin="lower",
+        cmap=ListedColormap(["#bbf7d0", "#fde68a", "#fca5a5"]),
+        extent=(0.5, scale + 0.5, 0.5, scale + 0.5),
+    )
     tab = result.tables["register"]
     for _, row in tab.iterrows():
-        ax.annotate(str(row["risk"]), (row["impact_level"], row["probability_level"]), ha="center", va="center", fontsize=8)
+        ax.annotate(
+            str(row["risk"]),
+            (row["impact_level"], row["probability_level"]),
+            ha="center",
+            va="center",
+            fontsize=8,
+        )
     ax.set_xlabel("impact")
     ax.set_ylabel("probability")
     ax.set_title("Probability-impact matrix")
@@ -1010,19 +1156,23 @@ def risk_register(
         raise ValueError(f"{func}: cuts must be two numbers with 0 < low < high, for example (4, 12).")
     df = as_frame(risks, func)
     name_col = risk or find_column(df, "activity", func, required=False) or str(df.columns[0])
-    for col in (probability, impact):
+    for col in (name_col, probability, impact):
         if col not in df.columns:
-            raise ValueError(f"{func}: there is no column {col!r}. Your columns are: {', '.join(map(str, df.columns))}.")
+            raise ValueError(
+                f"{func}: there is no column {col!r}. Your columns are: {', '.join(map(str, df.columns))}."
+            )
     p_raw = numbers(df, probability, func)
     imp = numbers(df, impact, func)
-    if ((imp < 1) | (imp > scale)).any():
-        raise ValueError(f"{func}: impact levels must be from 1 to {scale}.")
+    if ((imp < 1) | (imp > scale)).any() or not np.allclose(imp, np.round(imp)):
+        raise ValueError(f"{func}: impact levels must be whole numbers from 1 to {scale}.")
     if (p_raw <= 1).all() and not (p_raw == 1).all():
         p_level = np.clip(np.ceil(p_raw * scale), 1, scale)
         p_share = p_raw
     else:
-        if ((p_raw < 1) | (p_raw > scale)).any():
-            raise ValueError(f"{func}: probability must be a share from 0 to 1 or a level from 1 to {scale}.")
+        if ((p_raw < 1) | (p_raw > scale)).any() or not np.allclose(p_raw, np.round(p_raw)):
+            raise ValueError(
+                f"{func}: probability must be a share from 0 to 1 or a whole-number level from 1 to {scale}."
+            )
         p_level = p_raw
         p_share = (p_raw - 0.5) / scale
     score = p_level * imp
@@ -1038,7 +1188,13 @@ def risk_register(
         }
     )
     values: dict[str, Any] = {"scale": scale, "cuts": (low, high)}
-    figures = [Figure(M("high risks", "risiko tinggi"), float((rating == "high").sum()), str(int((rating == "high").sum())))]
+    figures = [
+        Figure(
+            M("high risks", "risiko tinggi"),
+            float((rating == "high").sum()),
+            str(int((rating == "high").sum())),
+        )
+    ]
     emv_en = emv_id = ""
     if cost is not None:
         if cost not in df.columns:
@@ -1064,7 +1220,9 @@ def risk_register(
     matrix.columns = ["probability"] + [f"impact_{c}" for c in range(1, scale + 1)]
     n_high = int((rating == "high").sum())
     top = tab.iloc[0]
-    values.update(high=n_high, medium=int((rating == "medium").sum()), low=int((rating == "low").sum()), top=top["risk"])
+    values.update(
+        high=n_high, medium=int((rating == "medium").sum()), low=int((rating == "low").sum()), top=top["risk"]
+    )
     return calc(
         name=M("Risk register", "Daftar risiko"),
         key="risk_register",
@@ -1154,15 +1312,27 @@ def irr(cash_flows: Any) -> float:
     if not ((cf > 0).any() and (cf < 0).any()):
         return float("nan")
     # Roots of the polynomial in v = 1 / (1 + r).
+    periods = np.arange(cf.size)
+
+    def f(x: float) -> float:
+        return float(np.sum(cf / (1 + x) ** periods))
+
     roots = np.roots(cf[::-1])
     real = roots[np.isclose(roots.imag, 0, atol=1e-10)].real
     rates = 1 / real[real > 0] - 1
     rates = rates[rates > -1]
-    if rates.size == 0:  # pragma: no cover - a sign change always gives a positive root
-        return float("nan")
+    if rates.size == 0:
+        # Very long cash flows can make the polynomial roots inaccurate (a real root then looks
+        # slightly complex). Fall back to scanning for a sign change of NPV and solving there.
+        grid = np.concatenate([np.linspace(-0.99, 0, 100, endpoint=False), np.geomspace(1e-6, 9.99, 400)])
+        vals = np.array([f(x) for x in grid])
+        cross = np.flatnonzero(np.sign(vals[:-1]) * np.sign(vals[1:]) <= 0)
+        if cross.size == 0:
+            return float("nan")
+        found = [float(optimize.brentq(f, grid[k], grid[k + 1], xtol=1e-14)) for k in cross]
+        return min(found, key=abs)
     best = float(rates[np.argmin(np.abs(rates))])
     # Polish with a root finder for full accuracy.
-    f = lambda x: float(np.sum(cf / (1 + x) ** np.arange(cf.size)))  # noqa: E731
     lo, hi = best - 1e-4, best + 1e-4
     if f(lo) * f(hi) < 0:
         best = float(optimize.brentq(f, lo, hi, xtol=1e-14))
@@ -1182,10 +1352,16 @@ def _payback(cf: np.ndarray) -> float:
 
 
 def _weights(weights: Any, criteria: list[str]) -> np.ndarray:
-    if hasattr(weights, "values") and isinstance(getattr(weights, "values", None), dict) and "weights" in weights.values:
+    if (
+        hasattr(weights, "values")
+        and isinstance(getattr(weights, "values", None), dict)
+        and "weights" in weights.values
+    ):
         weights = weights.values["weights"]
     elif hasattr(weights, "weights"):
         weights = weights.weights
+    if isinstance(weights, pd.Series):
+        weights = {str(k): v for k, v in weights.items()}
     if isinstance(weights, dict):
         missing = [c for c in criteria if c not in weights]
         if missing:
@@ -1197,7 +1373,7 @@ def _weights(weights: Any, criteria: list[str]) -> np.ndarray:
             raise ValueError(f"compare_projects: give one weight per criterion ({len(criteria)}).")
     if (w < 0).any() or w.sum() <= 0:
         raise ValueError("compare_projects: weights must be 0 or more and not all 0.")
-    return w / w.sum()
+    return np.asarray(w / w.sum(), dtype=float)
 
 
 def compare_projects(
@@ -1237,11 +1413,20 @@ def compare_projects(
     better guide to added value (Brealey, Myers & Allen ch. 5).
     """
     if isinstance(cash_flows, pd.DataFrame):
-        table = {str(c): cash_flows[c].to_numpy(dtype=float) for c in cash_flows.columns}
+        # Projects of different lengths leave empty cells at the bottom of a table: drop those.
+        table = {}
+        for c in cash_flows.columns:
+            col = pd.to_numeric(cash_flows[c], errors="coerce")
+            last = col.last_valid_index()
+            table[str(c)] = (
+                col.loc[:last].to_numpy(dtype=float) if last is not None else col.to_numpy(dtype=float)
+            )
     elif isinstance(cash_flows, dict):
         table = {str(k): np.asarray(v, dtype=float) for k, v in cash_flows.items()}
     else:
-        raise TypeError("compare_projects needs a table or a dict: one column of yearly cash flows per project.")
+        raise TypeError(
+            "compare_projects needs a table or a dict: one column of yearly cash flows per project."
+        )
     if not table:
         raise ValueError("compare_projects needs at least one project.")
     r = _check_rate(rate)
@@ -1264,7 +1449,11 @@ def compare_projects(
     proj["rank"] = proj["npv"].rank(ascending=False, method="min").astype(int)
     proj = proj.sort_values("rank", kind="stable").reset_index(drop=True)
     best = proj.iloc[0]
-    values: dict[str, Any] = {"rate": r, "best": best["project"], "npv": dict(zip(proj["project"], proj["npv"], strict=True))}
+    values: dict[str, Any] = {
+        "rate": r,
+        "best": best["project"],
+        "npv": dict(zip(proj["project"], proj["npv"], strict=True)),
+    }
     tables = {"projects": proj}
     score_en = score_id = ""
     if scores is not None:
@@ -1274,7 +1463,9 @@ def compare_projects(
         sc.index = sc.index.astype(str)
         criteria = [str(c) for c in sc.columns]
         if weights is None:
-            raise ValueError("compare_projects: give weights for the scores (a dict, a list, or a pm.ahp result).")
+            raise ValueError(
+                "compare_projects: give weights for the scores (a dict, a list, or a pm.ahp result)."
+            )
         w = _weights(weights, criteria)
         vals = sc.apply(pd.to_numeric, errors="coerce")
         if vals.isna().any().any():
@@ -1382,7 +1573,11 @@ def cost_estimate(
         raise TypeError(f"{func} needs a table of past projects (a pandas DataFrame).")
     for col in (cost, size):
         if col not in data.columns:
-            raise ValueError(f"{func}: there is no column {col!r}. Your columns are: {', '.join(map(str, data.columns))}.")
+            raise ValueError(
+                f"{func}: there is no column {col!r}. Your columns are: {', '.join(map(str, data.columns))}."
+            )
+    if cost == size:
+        raise ValueError(f"{func}: cost and size must be two different columns.")
     if not 0 < float(level) < 1:
         raise ValueError(f"{func}: level must be between 0 and 1, for example 0.8.")
     sub = data[[cost, size]].apply(pd.to_numeric, errors="coerce").dropna()
@@ -1390,7 +1585,7 @@ def cost_estimate(
         raise ValueError(f"{func}: costs and sizes must be above 0 (logarithms are used).")
     if len(sub) < 4:
         raise ValueError(f"{func} needs at least 4 past projects with both cost and size.")
-    new_size = float(new_size)
+    new_size = finite_number(new_size, "new_size", func)
     if not new_size > 0:
         raise ValueError(f"{func}: new_size must be above 0.")
     import statsmodels.api as sm
@@ -1407,10 +1602,21 @@ def cost_estimate(
     a, b = float(math.exp(fit.params[0])), float(fit.params[1])
     outside = not (x.min() <= math.log(new_size) <= x.max())
     table = pd.DataFrame(
-        {"measure": ["a", "b", "r_squared", "estimate", "low", "high"], "value": [a, b, fit.rsquared, centre, low, high]}
+        {
+            "measure": ["a", "b", "r_squared", "estimate", "low", "high"],
+            "value": [a, b, fit.rsquared, centre, low, high],
+        }
     )
-    scale_en = "economies of scale (bigger projects cost less per unit)" if b < 1 else "diseconomies of scale (bigger projects cost more per unit)"
-    scale_id = "skala ekonomis (proyek lebih besar lebih murah per unit)" if b < 1 else "skala tidak ekonomis (proyek lebih besar lebih mahal per unit)"
+    scale_en = (
+        "economies of scale (bigger projects cost less per unit)"
+        if b < 1
+        else "diseconomies of scale (bigger projects cost more per unit)"
+    )
+    scale_id = (
+        "skala ekonomis (proyek lebih besar lebih murah per unit)"
+        if b < 1
+        else "skala tidak ekonomis (proyek lebih besar lebih mahal per unit)"
+    )
     return calc(
         name=M("Parametric cost estimate", "Perkiraan biaya parametrik"),
         key="cost_estimate",
@@ -1436,8 +1642,12 @@ def cost_estimate(
             scale=Msg(scale_en, scale_id),
             r2=pct(float(fit.rsquared)),
             out=Msg(
-                "The new size is outside the past range, so treat the estimate with extra care." if outside else "",
-                "Ukuran baru berada di luar rentang data lama, jadi pakai perkiraan ini dengan sangat hati-hati." if outside else "",
+                "The new size is outside the past range, so treat the estimate with extra care."
+                if outside
+                else "",
+                "Ukuran baru berada di luar rentang data lama, jadi pakai perkiraan ini dengan sangat hati-hati."
+                if outside
+                else "",
             ),
         ),
         next_step=M(
@@ -1454,8 +1664,15 @@ def cost_estimate(
         tables={"model": table},
         table_titles={"model": M("Cost model and estimate", "Model biaya dan perkiraan")},
         values={
-            "estimate": centre, "mean_estimate": centre * smear, "low": low, "high": high, "a": a, "b": b,
-            "r_squared": float(fit.rsquared), "level": float(level), "outside_range": outside,
+            "estimate": centre,
+            "mean_estimate": centre * smear,
+            "low": low,
+            "high": high,
+            "a": a,
+            "b": b,
+            "r_squared": float(fit.rsquared),
+            "level": float(level),
+            "outside_range": outside,
         },  # fmt: skip
         warning=True if outside else None,
     )

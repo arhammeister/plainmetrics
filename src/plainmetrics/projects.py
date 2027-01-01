@@ -31,6 +31,7 @@ from ._network import (
     build_network,
     critical_paths,
     find_column,
+    finite_number,
     numbers,
     passes,
     path_text,
@@ -150,7 +151,16 @@ def cpm(
     table = _schedule_table(net, d, p)
     noncrit = table.loc[~table["critical"]].sort_values("total_float")
     n_crit = int(table["critical"].sum())
-    if len(noncrit):
+    if len(noncrit) == 1:
+        most = noncrit.iloc[-1]
+        slack_msg = M(
+            "The other activity, {name}, can slip up to {tf} {unit} without delaying the end.",
+            "Satu aktivitas lainnya, {name}, boleh terlambat hingga {tf} {unit} tanpa memundurkan akhir proyek.",
+            name=most["activity"],
+            tf=num(float(most["total_float"])),
+            unit=U,
+        )
+    elif len(noncrit):
         most = noncrit.iloc[-1]
         slack_msg = M(
             "The other {k} activities can slip a little without delaying the end; {name} has the most room "
@@ -291,7 +301,7 @@ def pert(
     warning: bool | None = None
     tables = {"schedule": table}
     if deadline is not None:
-        deadline = float(deadline)
+        deadline = finite_number(deadline, "deadline", func)
         if sd > 0:
             z = (deadline - p.duration) / sd
             prob = float(stats.norm.cdf(z))
@@ -299,7 +309,11 @@ def pert(
             z = float("inf") if deadline >= p.duration else float("-inf")
             prob = 1.0 if deadline >= p.duration else 0.0
         values.update(deadline=deadline, z=z, probability=prob)
-        figures.append(Figure(M("chance of finishing by {d}", "peluang selesai pada {d}", d=num(deadline)), prob, pct(prob)))
+        figures.append(
+            Figure(
+                M("chance of finishing by {d}", "peluang selesai pada {d}", d=num(deadline)), prob, pct(prob)
+            )
+        )
         warning = prob < 0.5
         quantiles = [0.5, 0.8, 0.9, 0.95]
         tables["finish_times"] = pd.DataFrame(
@@ -332,7 +346,11 @@ def pert(
                 p80=num(p.duration + sd * stats.norm.ppf(0.8)),
                 unit=U,
             )
-        tables_titles = {"finish_times": M("Finish time for each level of confidence", "Waktu selesai untuk tiap tingkat keyakinan")}
+        tables_titles = {
+            "finish_times": M(
+                "Finish time for each level of confidence", "Waktu selesai untuk tiap tingkat keyakinan"
+            )
+        }
     else:
         answer = M(
             "The project is expected to take {dur} {unit}, give or take {sd} (one standard deviation). Critical path: "
@@ -370,7 +388,10 @@ def pert(
         ),
         figures=figures,
         tables=tables,
-        table_titles={"schedule": M("PERT times for every activity", "Waktu PERT setiap aktivitas"), **tables_titles},
+        table_titles={
+            "schedule": M("PERT times for every activity", "Waktu PERT setiap aktivitas"),
+            **tables_titles,
+        },
         values=values,
         warning=warning,
         plotter=_gantt_plot,
@@ -462,17 +483,24 @@ def crash(
         Figure(M("fastest length", "lama tercepat"), fastest, _with(fastest, U)),
     ]
     if indirect_cost is not None:
+        indirect_cost = finite_number(indirect_cost, "indirect_cost", func)
         if indirect_cost < 0:
             raise ValueError("crash: indirect_cost must be 0 or more (overhead per period).")
         tradeoff["indirect_cost"] = indirect_cost * tradeoff["project_length"]
         tradeoff["total_cost"] = tradeoff["direct_cost"] + tradeoff["indirect_cost"]
         best = tradeoff.loc[tradeoff["total_cost"].idxmin()]
         values.update(best_length=float(best["project_length"]), best_total_cost=float(best["total_cost"]))
-        figures.append(Figure(M("cheapest total at", "total termurah pada"), best["project_length"], _with(float(best['project_length']), U)))
+        figures.append(
+            Figure(
+                M("cheapest total at", "total termurah pada"),
+                best["project_length"],
+                _with(float(best["project_length"]), U),
+            )
+        )
         if target is None:
             target = float(best["project_length"])
     if target is not None:
-        target = float(target)
+        target = finite_number(target, "target", func)
         if target < fastest - 1e-9:
             raise ValueError(
                 f"crash: the project cannot be shorter than {num(fastest)} {unit}, even with every activity crashed."
@@ -494,7 +522,12 @@ def crash(
         )
         cut_names = [f"{net.names[i]} by {num(y[i])}" for i in range(net.size) if y[i] > 0]
         cut_names_id = [f"{net.names[i]} sebanyak {num(y[i])}" for i in range(net.size) if y[i] > 0]
-        values.update(target=target, extra_cost=extra, total_direct_cost=normal_cost + extra, cuts=dict(zip(net.names, y.tolist(), strict=True)))
+        values.update(
+            target=target,
+            extra_cost=extra,
+            total_direct_cost=normal_cost + extra,
+            cuts=dict(zip(net.names, y.tolist(), strict=True)),
+        )
         figures.append(Figure(M("extra cost", "biaya tambahan"), extra, money(extra)))
         if cut_names:
             answer = M(
@@ -558,7 +591,9 @@ def crash(
     )
 
 
-def _crash_lp(net: Network, d: np.ndarray, max_cut: np.ndarray, slope: np.ndarray, length: float) -> np.ndarray:
+def _crash_lp(
+    net: Network, d: np.ndarray, max_cut: np.ndarray, slope: np.ndarray, length: float
+) -> np.ndarray:
     """Least-cost cuts y for a project length, by linear programming.
 
     Variables: y (cut per activity) then s (start per activity). Minimise slope @ y subject to
@@ -596,8 +631,10 @@ def gantt(schedule: Any, ax: Any = None, *, title: str | None = None) -> Any:
     Parameters
     ----------
     schedule : CalcResult or activity table
-        A result of :func:`cpm`, :func:`pert` or :func:`crash`'s new durations, or an activity
-        table (then :func:`cpm` runs first).
+        A result of :func:`cpm` or :func:`pert` (bars from the early start, critical activities in
+        red and float in grey), a result of :func:`plainmetrics.resource_plan` (bars from the new
+        starts, moved activities in orange), or an activity table (then :func:`cpm` runs first).
+        For a crashed plan, run :func:`cpm` on the new durations first.
     ax : matplotlib Axes, optional
     title : str, optional
 
@@ -608,20 +645,29 @@ def gantt(schedule: Any, ax: Any = None, *, title: str | None = None) -> Any:
     plt = need_matplotlib()
     if not isinstance(schedule, CalcResult):
         schedule = cpm(schedule)
-    if "schedule" not in schedule.tables:
-        raise ValueError("gantt needs a schedule from pm.cpm or pm.pert.")
-    tab = schedule.tables["schedule"]
-    dur_col = "duration" if "duration" in tab.columns else "expected"
+    tab = schedule.tables.get("schedule")
+    levelled = tab is not None and {"start", "shift", "duration"} <= set(tab.columns)
+    needed = {"activity", "early_start", "early_finish", "total_float", "critical"}
+    if tab is None or not (levelled or needed <= set(tab.columns)):
+        raise ValueError(
+            "gantt needs a schedule from pm.cpm, pm.pert or pm.resource_plan, or an activity table."
+        )
     if ax is None:
         _, ax = plt.subplots(figsize=(8, max(2.5, 0.4 * len(tab) + 1)))
     ypos = np.arange(len(tab))[::-1]
+    unit = schedule.values.get("unit", "")
+    ax.set_xlabel(f"time ({unit})" if unit else "time")
+    ax.set_yticks(ypos)
+    ax.set_yticklabels(tab["activity"])
+    if levelled:
+        moved = ["#d97706" if s > 0 else "#2563eb" for s in tab["shift"]]
+        ax.barh(ypos, tab["duration"], left=tab["start"], color=moved, height=0.6)
+        ax.set_title(title or "Gantt chart after levelling (orange = moved)")
+        return ax
+    dur_col = "duration" if "duration" in tab.columns else "expected"
     colours = ["#b91c1c" if c else "#2563eb" for c in tab["critical"]]
     ax.barh(ypos, tab[dur_col], left=tab["early_start"], color=colours, height=0.6)
     floats = tab["total_float"].to_numpy(dtype=float)
     ax.barh(ypos, floats, left=tab["early_finish"], color="#cbd5e1", height=0.25)
-    ax.set_yticks(ypos)
-    ax.set_yticklabels(tab["activity"])
-    unit = schedule.values.get("unit", "")
-    ax.set_xlabel(f"time ({unit})" if unit else "time")
     ax.set_title(title or "Gantt chart (red = critical, grey = float)")
     return ax

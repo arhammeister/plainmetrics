@@ -15,7 +15,7 @@ import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from html import escape
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -127,8 +127,10 @@ class Figure:
         return {"label": self.label.render("en"), "value": self.value, "shown": self._text("en")}
 
 
-def _cell(v: Any) -> str:
+def _cell(v: Any, language: str = "en") -> str:
     if isinstance(v, (bool, np.bool_)):
+        if language == "id":
+            return "ya" if v else "tidak"
         return "yes" if v else "no"
     if isinstance(v, (float, np.floating)):
         return num(float(v))
@@ -140,7 +142,7 @@ def _cell(v: Any) -> str:
 def _shown(df: pd.DataFrame, language: str) -> pd.DataFrame:
     out = df.copy()
     for col in out.columns:
-        out[col] = [_cell(v) for v in out[col]]
+        out[col] = [_cell(v, language) for v in out[col]]
     if language == "id":
         out = out.rename(columns={c: COLUMNS_ID.get(str(c), str(c)) for c in out.columns})
     return out
@@ -181,7 +183,8 @@ class CalcResult(TestResult):
     def _rows(self, level: str | None = None, language: str | None = None) -> list[tuple[str, str]]:
         from . import _config
 
-        level = _config.check_level(level or _config.level)
+        check_level = cast(Callable[[str], str], _config.check_level)  # _config is not annotated yet
+        level = check_level(level or _config.level)
         language = lang(language)
         rows = []
         if level != "researcher":

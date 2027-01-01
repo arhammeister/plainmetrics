@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -24,7 +25,18 @@ MAX_ACTIVITIES = 5000
 
 #: Column names that are understood, in English and Bahasa Indonesia (lower case, spaces as "_").
 ALIASES: dict[str, tuple[str, ...]] = {
-    "activity": ("activity", "activities", "task", "name", "id", "code", "aktivitas", "kegiatan", "tugas", "kode"),
+    "activity": (
+        "activity",
+        "activities",
+        "task",
+        "name",
+        "id",
+        "code",
+        "aktivitas",
+        "kegiatan",
+        "tugas",
+        "kode",
+    ),
     "predecessors": (
         "predecessors",
         "predecessor",
@@ -36,7 +48,17 @@ ALIASES: dict[str, tuple[str, ...]] = {
         "kegiatan_pendahulu",
         "setelah",
     ),
-    "duration": ("duration", "time", "days", "weeks", "durasi", "waktu", "lama", "normal_time", "normal_duration"),
+    "duration": (
+        "duration",
+        "time",
+        "days",
+        "weeks",
+        "durasi",
+        "waktu",
+        "lama",
+        "normal_time",
+        "normal_duration",
+    ),
     "optimistic": ("optimistic", "a", "o", "optimis", "tercepat"),
     "most_likely": ("most_likely", "m", "likely", "paling_mungkin", "mungkin"),
     "pessimistic": ("pessimistic", "b", "p", "pesimis", "terlama"),
@@ -95,18 +117,26 @@ def parse_predecessors(value: Any) -> list[str]:
     """ "A, B" or "A;B" or ["A", "B"] or "" -> list of names."""
     if value is None:
         return []
-    if isinstance(value, float) and math.isnan(value):
-        return []
+    if isinstance(value, (float, np.floating)):
+        if math.isnan(value):
+            return []
+        # A column of numbers with some empty cells becomes floats in pandas: 3.0 means activity "3".
+        if float(value).is_integer():
+            return [str(int(value))]
     if isinstance(value, (list, tuple, set)):
         items = [str(v).strip() for v in value]
     else:
         items = [p.strip() for p in re.split(r"[,;/]+", str(value))]
-    return [p for p in items if p and _norm(p) not in _EMPTY]
+    return [p for p in items if p and p.lower() not in _EMPTY and _norm(p) not in _EMPTY]
 
 
 def numbers(df: pd.DataFrame, col: str, func: str, *, allow_zero: bool = True) -> np.ndarray:
     """A column as floats, with a clear error for text, missing or negative values."""
-    vals = pd.to_numeric(df[col], errors="coerce").to_numpy(dtype=float)
+    if col not in df.columns:
+        raise ValueError(
+            f"{func}: there is no column {col!r}. Your columns are: {', '.join(map(str, df.columns))}."
+        )
+    vals = np.asarray(pd.to_numeric(df[col], errors="coerce"), dtype=float)
     bad = ~np.isfinite(vals)
     if bad.any():
         rows = ", ".join(str(i + 1) for i in np.flatnonzero(bad)[:5])
@@ -115,6 +145,17 @@ def numbers(df: pd.DataFrame, col: str, func: str, *, allow_zero: bool = True) -
         word = "above 0" if not allow_zero else "0 or more"
         raise ValueError(f"{func}: every value in {col!r} must be {word}.")
     return vals
+
+
+def finite_number(value: Any, name: str, func: str) -> float:
+    """One ordinary number (not text, not NaN, not infinite), with a clear error otherwise."""
+    try:
+        x = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{func}: {name} must be a number; got {value!r}.") from None
+    if not math.isfinite(x):
+        raise ValueError(f"{func}: {name} must be an ordinary number (not NaN or infinite); got {value!r}.")
+    return x
 
 
 @dataclass
@@ -131,15 +172,22 @@ class Network:
         return len(self.names)
 
 
-def build_network(df: pd.DataFrame, func: str, activity: str | None = None, predecessors: str | None = None) -> Network:
+def build_network(
+    df: pd.DataFrame, func: str, activity: str | None = None, predecessors: str | None = None
+) -> Network:
     """Read names and predecessors, check them, and sort the activities so predecessors come first."""
+    for given in (activity, predecessors):
+        if given is not None and given not in df.columns:
+            raise ValueError(
+                f"{func}: there is no column {given!r}. Your columns are: {', '.join(map(str, df.columns))}."
+            )
     act_col = activity or find_column(df, "activity", func)
     pred_col = predecessors or find_column(df, "predecessors", func, required=False)
     assert act_col is not None  # noqa: S101 - find_column raises when required
     names = [str(v).strip() for v in df[act_col]]
     if any(n == "" or _norm(n) in ("nan", "none") for n in names):
         raise ValueError(f"{func}: every activity needs a name; some names are empty.")
-    dupes = sorted({n for n in names if names.count(n) > 1})
+    dupes = sorted(n for n, k in Counter(names).items() if k > 1)
     if dupes:
         raise ValueError(f"{func}: activity names must be different; repeated: {', '.join(dupes)}.")
     index = {n: i for i, n in enumerate(names)}
@@ -159,8 +207,8 @@ def build_network(df: pd.DataFrame, func: str, activity: str | None = None, pred
         preds.append(row)
     succs: list[list[int]] = [[] for _ in names]
     for i, row in enumerate(preds):
-        for p in row:
-            succs[p].append(i)
+        for q in row:
+            succs[q].append(i)
     # Kahn's method: a safe order, or a clear message about a loop.
     waiting = [len(r) for r in preds]
     ready = [i for i, w in enumerate(waiting) if w == 0]
@@ -205,7 +253,7 @@ def passes(net: Network, d: np.ndarray, finish: float | None = None) -> Passes:
     for i in net.order:
         es[i] = max((ef[p] for p in net.preds[i]), default=0.0)
         ef[i] = es[i] + d[i]
-    duration = float(ef.max())
+    duration = float(np.max(ef))
     end = duration if finish is None else float(finish)
     lf = np.full(n, end)
     ls = np.zeros(n)
@@ -226,20 +274,18 @@ def critical_paths(net: Network, p: Passes, limit: int = 20) -> list[list[str]]:
     tol = 1e-9 * max(1.0, p.duration)
     starts = [i for i in net.order if crit[i] and not any(crit[q] for q in net.preds[i]) and p.es[i] <= tol]
     out: list[list[str]] = []
-
-    def walk(i: int, path: list[int]) -> None:
-        if len(out) >= limit:
-            return
+    # Depth-first walk with an explicit stack (a long chain of activities would overflow Python's
+    # recursion limit). Paths come out in the same order as a recursive walk would give them.
+    stack: list[list[int]] = [[s] for s in reversed(starts)]
+    while stack and len(out) < limit:
+        path = stack.pop()
+        i = path[-1]
         nxt = [s for s in net.succs[i] if crit[s] and abs(p.es[s] - p.ef[i]) <= tol]
         if not nxt:
             if abs(p.ef[i] - p.duration) <= tol:
                 out.append([net.names[k] for k in path])
-            return
-        for s in nxt:
-            walk(s, [*path, s])
-
-    for s in starts:
-        walk(s, [s])
+            continue
+        stack.extend([*path, s] for s in reversed(nxt))
     return out
 
 
@@ -251,10 +297,7 @@ def vector_forward(net: Network, d: np.ndarray) -> np.ndarray:
     """Forward pass for many draws at once: ``d`` has shape (draws, activities); returns early finishes."""
     ef = np.zeros_like(d)
     for i in net.order:
-        if net.preds[i]:
-            start = ef[:, net.preds[i]].max(axis=1)
-        else:
-            start = np.zeros(d.shape[0])
+        start = ef[:, net.preds[i]].max(axis=1) if net.preds[i] else np.zeros(d.shape[0])
         ef[:, i] = start + d[:, i]
     return ef
 
