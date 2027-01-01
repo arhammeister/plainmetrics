@@ -1,0 +1,12 @@
+Synthetic well log over 1500-1700 m: shale with a gas sand (1560-1585 m) and a water sand (1620-1650 m).
+
+Source: simulated for plainmetrics 0.5.0, seed 20270104, with Archie a = 1, m = n = 2 and
+formation water resistivity 0.05 ohm m; matrix density 2.65 g/cc, fluid 1.0 g/cc; sonic matrix
+55.5 and fluid 189 microseconds per foot. Not real data; free to use for any purpose (MIT, like the package).
+Columns:
+  depth   measured depth in metres
+  gr      gamma ray in API units (clean sand about 30, shale about 100)
+  rhob    bulk density in g/cc
+  dt      sonic slowness in microseconds per foot
+  rt      deep resistivity in ohm m
+Used for: pm.well_log (net pay), pm.shale_volume, pm.porosity_density, pm.porosity_sonic, pm.archie.

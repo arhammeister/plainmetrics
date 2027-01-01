@@ -214,6 +214,8 @@ from .process import (
     process,
 )
 from .proportions import beta_regression, fractional, fractional_reset, precision_test
+from .questionnaire import QuestionnairePlan, questionnaire
+from .questionnaire_read import QuestionnaireReading, read_questionnaire
 from .scales import (
     ReliabilityReport,
     ave,
@@ -268,6 +270,11 @@ __all__ = [
     "Recipe",
     "LogData",
     "LogProblem",
+    # Added in 0.5.0: questionnaire helpers, both directions
+    "questionnaire",
+    "QuestionnairePlan",
+    "read_questionnaire",
+    "QuestionnaireReading",
     # Added in 0.4.0: the easiest way in (load a file, analyse it in one call)
     "start",
     "load",
@@ -598,6 +605,13 @@ __all__ = [
     "paired_ttest",
     "ttest",
 ]
+
+# 0.5.0 engineering fields, geology and geophysics (parts j and l). One marked block; the
+# integrator may move these names into the list above.
+from ._exports_fields_geo import *  # noqa: E402, F403
+from ._exports_fields_geo import __all__ as _fields_geo_all  # noqa: E402
+
+__all__ += _fields_geo_all
 
 # Added in 0.4.0: English and Bahasa Indonesia together (pm.language("both")). This wraps the
 # text methods of every class above, so it stays the last line.
