@@ -94,6 +94,15 @@ disallow_untyped_calls = true
 check_untyped_defs = true
 warn_return_any = true
 
+# Project management and actuarial modules (added in 0.5.0) are fully typed and pass `mypy --strict`.
+[[tool.mypy.overrides]]
+module = ["plainmetrics._calc", "plainmetrics._network", "plainmetrics.projects", "plainmetrics.project_control", "plainmetrics.mortality", "plainmetrics.life_insurance", "plainmetrics.reserving", "plainmetrics.loss_models", "plainmetrics.risk_theory", "plainmetrics.insurance_pricing", "plainmetrics._gui_calc", "plainmetrics._gui_forms_pm", "plainmetrics._gui_forms_actuarial"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+check_untyped_defs = true
+warn_return_any = true
+
 [tool.coverage.run]
 source = ["plainmetrics"]
 branch = true

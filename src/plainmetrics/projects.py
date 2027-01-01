@@ -37,7 +37,7 @@ from ._network import (
     path_text,
 )
 
-__all__ = ["cpm", "pert", "crash", "gantt"]
+__all__ = ["cpm", "pert", "crash", "gantt", "parse_activities"]
 
 add_columns(
     {
@@ -671,3 +671,63 @@ def gantt(schedule: Any, ax: Any = None, *, title: str | None = None) -> Any:
     ax.barh(ypos, floats, left=tab["early_finish"], color="#cbd5e1", height=0.25)
     ax.set_title(title or "Gantt chart (red = critical, grey = float)")
     return ax
+
+
+#: Column names for each count of numbers on a typed line (see :func:`parse_activities`).
+_TYPED_COLUMNS: dict[int, tuple[str, ...]] = {
+    1: ("duration",),
+    3: ("optimistic", "most_likely", "pessimistic"),
+    4: ("duration", "crash_duration", "cost", "crash_cost"),
+}
+
+
+def parse_activities(text: str) -> pd.DataFrame:
+    """Turn typed lines into an activity table, for people who do not have a spreadsheet.
+
+    One line per activity: ``name; numbers; predecessors``. The numbers are one duration, three
+    time guesses (optimistic, most likely, pessimistic) or four crashing values (normal time, crash
+    time, normal cost, crash cost), separated by spaces or commas. Predecessors are separated by
+    commas; leave them out or write ``-`` for none. Empty lines and lines starting with ``#`` are
+    skipped.
+
+    >>> parse_activities("A; 2; -\nB; 3; A")["duration"].tolist()
+    [2.0, 3.0]
+    """
+    if not isinstance(text, str):
+        raise TypeError("parse_activities needs text: one line per activity, like 'B; 3; A'.")
+    if len(text) > 500_000:
+        raise ValueError("parse_activities: the text is too long (more than 500,000 characters).")
+    rows: list[dict[str, Any]] = []
+    width: int | None = None
+    for number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [p.strip() for p in line.split(";")]
+        if len(parts) not in (2, 3) or not parts[0]:
+            raise ValueError(
+                f"parse_activities: line {number} should look like 'name; numbers; predecessors' "
+                f"(for example 'C; 2; A'); got {raw!r}."
+            )
+        try:
+            vals = [float(v) for v in parts[1].replace(",", " ").split()]
+        except ValueError:
+            raise ValueError(
+                f"parse_activities: line {number} has something that is not a number: {parts[1]!r}."
+            ) from None
+        if len(vals) not in _TYPED_COLUMNS:
+            raise ValueError(
+                f"parse_activities: line {number} needs 1, 3 or 4 numbers (duration; or optimistic, most likely, "
+                f"pessimistic; or time, crash time, cost, crash cost); got {len(vals)}."
+            )
+        if width is not None and len(vals) != width:
+            raise ValueError(
+                f"parse_activities: every line needs the same count of numbers; line {number} differs."
+            )
+        width = len(vals)
+        row: dict[str, Any] = {"activity": parts[0], "predecessors": parts[2] if len(parts) == 3 else ""}
+        row.update(dict(zip(_TYPED_COLUMNS[width], vals, strict=True)))
+        rows.append(row)
+    if not rows:
+        raise ValueError("parse_activities: no activities found. Type one line per activity, like 'A; 2; -'.")
+    return as_frame(rows, "parse_activities")
