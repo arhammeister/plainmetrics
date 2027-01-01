@@ -321,6 +321,12 @@ class PLSSEMResult:
     first_stage: PLSSEMResult | None = None
     _x: np.ndarray | None = field(default=None, repr=False)
     _spec: Spec | None = field(default=None, repr=False)
+    #: Q-squared by blindfolding, after :meth:`blindfolding` has run (added in 0.5.0).
+    q2: pd.DataFrame | None = None
+    #: Paths, total and indirect effects with BCa interval columns, after :meth:`bca` has run (added in 0.5.0).
+    bca_paths: pd.DataFrame | None = None
+    bca_total: pd.DataFrame | None = None
+    bca_indirect: pd.DataFrame | None = None
 
     # -- accessors ---------------------------------------------------------------------------------
     @property
@@ -485,6 +491,76 @@ class PLSSEMResult:
             ) from err
         self.prediction = _prediction_result(self, pr, tech, seed)
         return self.prediction
+
+    def fit_indices(self) -> Any:
+        """Model fit: SRMR and d_ULS of the saturated and the estimated model (added in 0.5.0).
+
+        The SRMR compares the observed indicator correlations with the ones
+        the model implies (reflective constructs as common factors,
+        formative blocks as observed), as R cSEM's ``calculateSRMR``. Below
+        0.08 is good and below 0.10 acceptable (Henseler et al., 2016). In
+        PLS-SEM it supports, but does not replace, the other checks.
+
+        Returns
+        -------
+        MsgResult
+            Print it for the reading; ``details["table"]`` holds SRMR and
+            d_ULS for both models.
+
+        Raises
+        ------
+        ValueError
+            For models with higher-order constructs or interaction terms.
+        """
+        from ._pls_extras import fit_indices
+
+        return fit_indices(self)
+
+    def blindfolding(self, omission: int = 7, by: str = "data points") -> Any:
+        """Q-squared (Stone-Geisser) by blindfolding for each reflective outcome (added in 0.5.0).
+
+        Every ``omission``-th answer of the outcome's items is hidden in turn
+        and replaced by the item mean, the model is re-estimated, and the
+        hidden answers are predicted from the construct's predictors
+        (cross-validated redundancy). Q-squared above 0 means predictive
+        relevance; 0.25 and 0.50 mark medium and large (Hair et al., 2019).
+        Numbers match R semPLS ``qSquared`` with mean replacement.
+
+        Parameters
+        ----------
+        omission : int, default 7
+            Omission distance D (5 to 12 is usual).
+        by : {"data points", "cases"}, default "data points"
+            Hide single answers counted through the item columns, or whole
+            rows of the construct's items.
+
+        Returns
+        -------
+        MsgResult
+            Print it for the reading; ``details["table"]`` (also ``fit.q2``)
+            holds Q-squared, SSE and SSO per construct.
+        """
+        from ._pls_extras import blindfolding
+
+        return blindfolding(self, omission, by)
+
+    def bca(self, ci: float | None = None) -> Any:
+        """BCa bootstrap intervals for paths, total and indirect effects (added in 0.5.0).
+
+        Uses the bootstrap draws already made plus a jackknife (one refit
+        per case) for the acceleration, as R ``boot::boot.ci(type = "bca")``.
+        The tables with ``bca_low``, ``bca_high`` and ``bca_significant``
+        are stored as ``fit.bca_paths``, ``fit.bca_total`` and
+        ``fit.bca_indirect``.
+
+        Parameters
+        ----------
+        ci : float or None
+            Coverage; ``None`` uses the ``ci`` of the fit.
+        """
+        from ._pls_extras import bca
+
+        return bca(self, ci)
 
     def plot(self, kind: str = "paths", ax: Any = None, figsize: tuple[float, float] | None = None) -> Any:
         """Draw a standard PLS-SEM plot and return the matplotlib Figure.

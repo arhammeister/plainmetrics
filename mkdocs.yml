@@ -20,6 +20,7 @@ nav:
       - Decide what to do when checks disagree: how-to/advise.md
       - Compare groups (t-tests, ANOVA, nonparametric, post-hoc): how-to/group-tests.md
       - Check questionnaire scales (reliability): how-to/reliability.md
+      - Check validity (content, criterion, nomological): how-to/validity.md
       - Test mediation and moderation: how-to/mediation-moderation.md
       - Give your study's context: how-to/context.md
       - Dummy variables and sample size: how-to/dummies-power.md
@@ -43,6 +44,7 @@ nav:
       - Decision advisor: reference/advise.md
       - Group, nonparametric and post-hoc tests: reference/group-tests.md
       - Scale reliability: reference/reliability.md
+      - Validity: reference/validity.md
       - Mediation and moderation (PROCESS models): reference/process.md
       - Study context: reference/context.md
       - Dummies, Chow test and power: reference/dummies-power.md
@@ -76,6 +78,7 @@ nav:
       - How the advisor weighs mixed results: explanation/advisor.md
       - Choosing a test for group comparisons: explanation/choosing-tests.md
       - Why there are so many reliability numbers: explanation/reliability.md
+      - Validity in plain words: explanation/validity.md
       - Mediation and moderation in plain words: explanation/mediation-moderation.md
       - Why context changes the meaning of a number: explanation/context.md
       - Dummy variables and power in plain words: explanation/dummies-power.md
@@ -96,6 +99,7 @@ nav:
       - Penasihat keputusan: id/penasihat-keputusan.md
       - Membandingkan kelompok: id/membandingkan-kelompok.md
       - Reliabilitas skala: id/reliabilitas.md
+      - Validitas kuesioner: id/validitas.md
       - Mediasi dan moderasi: id/mediasi-moderasi.md
       - Konteks penelitian: id/konteks-penelitian.md
       - Dummy dan daya uji: id/dummy-dan-daya-uji.md

@@ -95,6 +95,9 @@ from .crosstab import (
     mcnemar,
     stuart_maxwell,
 )
+
+# Added in 0.5.0 (part g/k): the no-code Colab app, describe/correlation, log and export converters
+from .descriptives import Correlation, Descriptives, correlation, describe
 from .diagnose import diagnose
 from .did import did, event_study
 from .doe import (
@@ -137,6 +140,7 @@ from .filters import (
 from .forecasting import forecast, forecast_accuracy
 from .gravity import ppml
 from .groupplots import plot_groups, plot_interaction, plot_posthoc
+from .gui import App, GuiProblem, gui, gui_modules
 from .heteroskedasticity import breusch_pagan, goldfeld_quandt, white
 from .influence import influence
 from .inventory import (
@@ -169,6 +173,15 @@ from .life_data import (
     lognormal_life,
     system_reliability,
     weibull,
+)
+from .logs import (
+    LogData,
+    LogProblem,
+    Recipe,
+    read_google_form,
+    read_log,
+    read_whatsapp,
+    whatsapp_readings,
 )
 from .longitudinal import (
     fe_logit,
@@ -286,6 +299,8 @@ from .process import (
 )
 from .process_capability import capability, dpmo, sigma_level
 from .proportions import beta_regression, fractional, fractional_reset, precision_test
+from .questionnaire import QuestionnairePlan, questionnaire
+from .questionnaire_read import QuestionnaireReading, read_questionnaire
 from .queueing import littles_law, queue
 from .scales import (
     ReliabilityReport,
@@ -335,12 +350,34 @@ from .tsmodels import (
     var_normality,
 )
 from .ttests import independent_ttest, one_sample_ttest, paired_ttest, ttest
+from .validity import aikens_v, content_validity, criterion_validity, lawshe_cvr, nomological_validity
 from .word import word_report
 from .zeros import hurdle, vuong, zero_inflated, zero_overdispersion
 
 __version__ = "0.4.0"
 
 __all__ = [
+    # Added in 0.5.0: the no-code Colab app, describe/correlation, log and export converters
+    "gui",
+    "gui_modules",
+    "App",
+    "GuiProblem",
+    "describe",
+    "correlation",
+    "Descriptives",
+    "Correlation",
+    "read_log",
+    "read_google_form",
+    "read_whatsapp",
+    "whatsapp_readings",
+    "Recipe",
+    "LogData",
+    "LogProblem",
+    # Added in 0.5.0: questionnaire helpers, both directions
+    "questionnaire",
+    "QuestionnairePlan",
+    "read_questionnaire",
+    "QuestionnaireReading",
     # Added in 0.4.0: the easiest way in (load a file, analyse it in one call)
     "start",
     "load",
@@ -430,6 +467,12 @@ __all__ = [
     "rho_a",
     "ave",
     "htmt",
+    # Added in 0.5.0: content, criterion and nomological validity
+    "content_validity",
+    "lawshe_cvr",
+    "aikens_v",
+    "criterion_validity",
+    "nomological_validity",
     # Added in 0.4.0: dynamic panel GMM
     "dynpanel",
     "DynamicPanelResults",
