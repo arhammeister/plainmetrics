@@ -266,7 +266,9 @@ def test_markov_facies_match_loglin():
 
 def test_diversity_matches_vegan():
     r = ref()["diversity"]
-    rep = se.diversity({"a": 25, "b": 10, "c": 8, "d": 5, "e": 3, "f": 2, "g": 1, "h": 1, "i": 0}, rarefy_to=50)
+    rep = se.diversity(
+        {"a": 25, "b": 10, "c": 8, "d": 5, "e": 3, "f": 2, "g": 1, "h": 1, "i": 0}, rarefy_to=50
+    )
     assert rep.values["shannon"] == pytest.approx(r["shannon"], rel=1e-12)
     assert rep.values["simpson"] == pytest.approx(r["simpson"], rel=1e-12)
     assert rep.values["inverse_simpson"] == pytest.approx(r["inv"], rel=1e-12)
@@ -302,7 +304,9 @@ def test_pollution_and_point_count():
     _both(rep)
     pc = gc.point_count({"quartz": 120, "feldspar": 60, "lithics": 20})
     p = pc.tables["percentages"].set_index("mineral")
-    assert [p.loc["quartz", "lower"] / 100, p.loc["quartz", "upper"] / 100] == pytest.approx([0.5285357, 0.6684537], abs=1e-7)
+    assert [p.loc["quartz", "lower"] / 100, p.loc["quartz", "upper"] / 100] == pytest.approx(
+        [0.5285357, 0.6684537], abs=1e-7
+    )
     assert p.loc["quartz", "two_sigma"] == pytest.approx(2 * np.sqrt(60 * 40 / 200))
     _both(pc)
 
@@ -360,12 +364,28 @@ def test_pumping_test_recovers_theis(agg):
     assert rep.values["T_cj"] == pytest.approx(400, rel=0.01)
     rep.plot()
     _both(rep)
-    early = hg.pumping_test(np.geomspace(1e-5, 1e-3, 10), hg.theis_drawdown(np.geomspace(1e-5, 1e-3, 10), 500, 30, 400, 1.7e-4), 500, 30, method="cooper-jacob")
+    early = hg.pumping_test(
+        np.geomspace(1e-5, 1e-3, 10),
+        hg.theis_drawdown(np.geomspace(1e-5, 1e-3, 10), 500, 30, 400, 1.7e-4),
+        500,
+        30,
+        method="cooper-jacob",
+    )
     assert "not yet valid" in early.explain()
 
 
 def test_water_chemistry(agg):
-    d = pd.DataFrame({"Ca": [80, 20], "Mg": [15, 10], "Na": [20, 250], "K": [3, 8], "HCO3": [300, 250], "Cl": [30, 300], "SO4": [25, 40]})
+    d = pd.DataFrame(
+        {
+            "Ca": [80, 20],
+            "Mg": [15, 10],
+            "Na": [20, 250],
+            "K": [3, 8],
+            "HCO3": [300, 250],
+            "Cl": [30, 300],
+            "SO4": [25, 40],
+        }
+    )
     rep = hg.water_chemistry(d)
     t = rep.tables["samples"]
     assert t["ca"].iloc[0] == pytest.approx(80 / (40.078 / 2))
@@ -392,7 +412,9 @@ def test_b_value_and_recurrence(agg):
     b = np.log10(np.e) / (sel.mean() - 1.95)
     assert rep.values["b"] == pytest.approx(b)
     assert rep.values["b"] == pytest.approx(1.0, abs=0.04)
-    assert rep.values["b_se"] == pytest.approx(2.30 * b**2 * np.sqrt(np.sum((sel - sel.mean()) ** 2) / (sel.size * (sel.size - 1))))
+    assert rep.values["b_se"] == pytest.approx(
+        2.30 * b**2 * np.sqrt(np.sum((sel - sel.mean()) ** 2) / (sel.size * (sel.size - 1)))
+    )
     auto = hz.b_value(m)
     assert auto.values["mc"] == pytest.approx(2.2)
     rep.plot()
@@ -444,7 +466,9 @@ def test_psha_closed_form(agg):
 
 def test_slope_stability(agg):
     b = np.deg2rad(30)
-    fs = (10 + (19 * 3 * np.cos(b) ** 2 - 0.3 * 9.81 * 3 * np.cos(b) ** 2) * np.tan(np.deg2rad(30))) / (19 * 3 * np.sin(b) * np.cos(b))
+    fs = (10 + (19 * 3 * np.cos(b) ** 2 - 0.3 * 9.81 * 3 * np.cos(b) ** 2) * np.tan(np.deg2rad(30))) / (
+        19 * 3 * np.sin(b) * np.cos(b)
+    )
     det = hz.slope_stability(10, 30, 19, 3, 30, 0.3)
     assert det.values["fs_mean"] == pytest.approx(fs)
     unc = hz.slope_stability((10, 2), (30, 3), 19, (3, 0.3), (30, 1.5), 0.3)
@@ -471,7 +495,9 @@ def test_linear_inversion(agg):
     g2 = rng.normal(size=(8, 20))
     lmat = inv.roughening_matrix(20, 2)
     ref_m = np.linalg.solve(g2.T @ g2 + 0.25 * lmat.T @ lmat, g2.T @ (g2 @ np.ones(20)))
-    np.testing.assert_allclose(inv.linear_inversion(g2, g2 @ np.ones(20), alpha=0.5, order=2).values["model"], ref_m)
+    np.testing.assert_allclose(
+        inv.linear_inversion(g2, g2 @ np.ones(20), alpha=0.5, order=2).values["model"], ref_m
+    )
     auto = inv.linear_inversion(g2, g2 @ np.ones(20), order=1)
     assert auto.values["alpha"] > 0 and (auto.values["resolution"] < 1).any()
     auto.plot()
@@ -532,7 +558,9 @@ def test_resistivity(agg):
     assert s.values["K"][0] == pytest.approx(np.pi * (100 - 1) / 2)
     dd = gp.apparent_resistivity([0.1], [0.5], "dipole-dipole", [5], n=[2])
     assert dd.values["K"][0] == pytest.approx(np.pi * 5 * 2 * 3 * 4)
-    assert gp.apparent_resistivity([1], [1], "pole-dipole", [5], n=[1]).values["K"][0] == pytest.approx(2 * np.pi * 5 * 2)
+    assert gp.apparent_resistivity([1], [1], "pole-dipole", [5], n=[1]).values["K"][0] == pytest.approx(
+        2 * np.pi * 5 * 2
+    )
     assert gp.apparent_resistivity([1], [1], "pole-pole", [5]).values["K"][0] == pytest.approx(2 * np.pi * 5)
     _both(w)
     with pytest.raises(pm.DataProblem, match="mn="):
@@ -545,7 +573,9 @@ def test_resistivity(agg):
     spacing = np.geomspace(1, 300, 25)
     for array, (r1, r2, h) in (("schlumberger", (50, 500, 8)), ("wenner", (100, 20, 5))):
         fit = gp.resistivity_sounding(spacing, gp._two_layer(spacing, r1, r2, h, array), array)
-        assert (fit.values["rho1"], fit.values["rho2"], fit.values["thickness"]) == pytest.approx((r1, r2, h), rel=1e-6)
+        assert (fit.values["rho1"], fit.values["rho2"], fit.values["thickness"]) == pytest.approx(
+            (r1, r2, h), rel=1e-6
+        )
     fit.plot()
     _both(fit)
 
@@ -567,7 +597,9 @@ def test_refraction_and_location(agg):
     src = np.array([4, 6, 3.0])
     arr = 1.0 + np.linalg.norm(st - src, axis=1) / 6
     loc = gp.locate_event(st, arr, 6)
-    assert (loc.values["x"], loc.values["y"], loc.values["z"], loc.values["t0"]) == pytest.approx((4, 6, 3, 1), abs=1e-6)
+    assert (loc.values["x"], loc.values["y"], loc.values["z"], loc.values["t0"]) == pytest.approx(
+        (4, 6, 3, 1), abs=1e-6
+    )
     noisy = gp.locate_event(st, arr + np.random.default_rng(1).normal(scale=0.01, size=6), 6)
     assert noisy.values["z_se"] > 0
     _both(noisy)

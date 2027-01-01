@@ -163,7 +163,7 @@ def upward_continuation(
     g = _grid(field)
     dy, dx = (
         (float(spacing), float(spacing)) if np.isscalar(spacing) else (float(spacing[0]), float(spacing[1]))
-    )  # type: ignore[index]
+    )
     positive_number(dx, "spacing")
     positive_number(dy, "spacing")
     h = positive_number(height, "height", allow_zero=True)

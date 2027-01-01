@@ -117,10 +117,10 @@ class Distribution:
 def _parse(name: str, spec: Any) -> Distribution:
     """Turn a user's description of an input into a :class:`Distribution`."""
     bad = problem(
-        f"Input {name!r}: describe it as a number (fixed), (mean, sd) for a bell curve, or a dict such as "
-        "{'dist': 'uniform', 'low': 1, 'high': 2}. Kinds: normal, lognormal, uniform, triangular, gumbel.",
-        f"Input {name!r}: jelaskan sebagai angka (tetap), (rata-rata, sd) untuk kurva lonceng, atau dict seperti "
-        "{'dist': 'uniform', 'low': 1, 'high': 2}. Jenis: normal, lognormal, uniform, triangular, gumbel.",
+        f"Input {name!r}: describe it as a number (fixed), (mean, sd) for a bell curve, a tuple such as "
+        "('uniform', 1, 2) or a dict such as {'dist': 'uniform', 'low': 1, 'high': 2}. Kinds: normal, lognormal, uniform, triangular, gumbel.",
+        f"Input {name!r}: jelaskan sebagai angka (tetap), (rata-rata, sd) untuk kurva lonceng, tuple seperti "
+        "('uniform', 1, 2) atau dict seperti {'dist': 'uniform', 'low': 1, 'high': 2}. Jenis: normal, lognormal, uniform, triangular, gumbel.",
     )
     if isinstance(spec, Distribution):
         return spec
@@ -128,6 +128,15 @@ def _parse(name: str, spec: Any) -> Distribution:
         if not np.isfinite(spec):
             raise bad
         return Distribution("constant", float(spec))
+    if isinstance(spec, (tuple, list)) and spec and isinstance(spec[0], str):
+        # The tuple form shared with pm.monte_carlo: ("normal", mean, sd), ("uniform", low, high),
+        # ("triangular", low, mode, high), ("lognormal", mean, sd), ("gumbel", mean, sd).
+        keys = {"uniform": ("low", "high"), "triangular": ("low", "mode", "high")}.get(
+            spec[0].lower(), ("mean", "sd")
+        )
+        if len(spec) != len(keys) + 1:
+            raise bad
+        return _parse(name, {"dist": spec[0], **dict(zip(keys, spec[1:], strict=True))})
     if isinstance(spec, (tuple, list)) and len(spec) == 2:
         try:
             return Distribution("normal", float(spec[0]), positive_number(spec[1], f"sd of {name}"))

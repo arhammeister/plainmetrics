@@ -182,8 +182,8 @@ def omori(times: Any, start: float = 0.0, end: float | None = None) -> FieldRepo
 
     def integral(k: float, c: float, p: float, a: float, b: float) -> float:
         if abs(p - 1) < 1e-9:
-            return k * (np.log(b + c) - np.log(a + c))
-        return k * ((a + c) ** (1 - p) - (b + c) ** (1 - p)) / (p - 1)
+            return float(k * (np.log(b + c) - np.log(a + c)))
+        return float(k * ((a + c) ** (1 - p) - (b + c) ** (1 - p)) / (p - 1))
 
     def nll(theta: np.ndarray) -> float:
         lk, lc, p = theta

@@ -75,7 +75,10 @@ def _parts(
     if (x < 0).any():
         raise problem("Parts of a composition cannot be negative.", "Bagian komposisi tidak boleh negatif.")
     if (x.sum(axis=1) <= 0).any():
-        raise problem("Each row needs at least one part above 0.", "Setiap baris memerlukan paling sedikit satu bagian di atas 0.")
+        raise problem(
+            "Each row needs at least one part above 0.",
+            "Setiap baris memerlukan paling sedikit satu bagian di atas 0.",
+        )
     if (x == 0).any() and zeros != "keep":
         if zeros == "replace":
             # Multiplicative replacement (Martin-Fernandez et al., 2003) with delta = 0.65 x smallest positive.

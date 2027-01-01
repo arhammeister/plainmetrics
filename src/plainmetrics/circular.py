@@ -50,7 +50,7 @@ def _radians(angles: Any, unit: str, axial: bool, name: str = "angles") -> np.nd
         raise problem("unit must be 'degrees' or 'radians'.", "unit harus 'degrees' atau 'radians'.")
     if axial:
         r = 2 * r
-    return np.mod(r, 2 * np.pi)
+    return np.asarray(np.mod(r, 2 * np.pi))
 
 
 def _back(theta: float, unit: str, axial: bool) -> float:
@@ -205,8 +205,8 @@ def circular_stats(
         pax.set_theta_zero_location("N")
         pax.set_theta_direction(-1)
         edges = np.linspace(0, 2 * np.pi, int(bins) + 1)
-        vals = np.concatenate([raw, raw + np.pi]) if axial else raw
-        counts, _ = np.histogram(np.mod(vals, 2 * np.pi), bins=edges)
+        petals = np.concatenate([raw, raw + np.pi]) if axial else raw
+        counts, _ = np.histogram(np.mod(petals, 2 * np.pi), bins=edges)
         pax.bar(edges[:-1], np.sqrt(counts), width=edges[1] - edges[0], align="edge", edgecolor="k")
         pax.set_title("Rose diagram (petal radius ~ sqrt(count))")
         plt.sca(pax)

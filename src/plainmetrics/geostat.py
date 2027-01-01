@@ -83,7 +83,7 @@ class VariogramModel:
             f = 1 - np.exp(-r)
         else:
             f = 1 - np.exp(-(r**2))
-        return np.where(h > 0, self.nugget + self.psill * f, 0.0)
+        return np.asarray(np.where(h > 0, self.nugget + self.psill * f, 0.0))
 
     def covariance(self, h: np.ndarray) -> np.ndarray:
         return self.sill - self.gamma(h)

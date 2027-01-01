@@ -423,7 +423,7 @@ def _report(
 ) -> FieldReport:
     table = _level_table(fit, periods, level, rate_uncertainty)
     dense = _level_table(
-        fit, np.unique(np.geomspace(1.01, max(max(periods), 100) * 2, 60)), level, rate_uncertainty
+        fit, np.unique(np.geomspace(1.01, max(max(periods), 100) * 2, 60)).tolist(), level, rate_uncertainty
     )
     u = f" {unit}" if unit else ""
     p = fit.params
@@ -840,7 +840,8 @@ def flood_frequency(
 
 
 def _sherman(d: np.ndarray, c: float, b: float, e: float) -> np.ndarray:
-    return np.asarray(c / (d + b) ** e)
+    with np.errstate(invalid="ignore", over="ignore", divide="ignore"):  # the optimiser may try d + b < 0
+        return np.asarray(c / (d + b) ** e)
 
 
 def idf_curves(

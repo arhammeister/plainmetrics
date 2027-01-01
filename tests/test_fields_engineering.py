@@ -202,7 +202,9 @@ def test_miner():
     assert rep.values["years"] == pytest.approx(1 / d / 52)
     ab = fa.miner([100], [10], (1000.0, -0.1))
     assert ab.values["damage"] == pytest.approx(10 / (0.1) ** (-10))
-    assert fa.miner([300], [100], curve.fitted).values["damage"] == pytest.approx(100 / curve.fitted.life([300])[0])
+    assert fa.miner([300], [100], curve.fitted).values["damage"] == pytest.approx(
+        100 / curve.fitted.life([300])[0]
+    )
     _both(rep)
     with pytest.raises(pm.DataProblem, match="sn_curve"):
         fa.miner([1], [1], "x")
@@ -237,7 +239,9 @@ def test_censored_stats_match_survfit():
         d = csv(name)
         rep = en.censored_stats(d.v, d.d.astype(bool))
         assert [rep.values["mean"], rep.values["median"]] == pytest.approx(ref()[name], rel=1e-10)
-    text = en.censored_stats(["<0.5", "<0.5", "1.2", "0.8", "2.5", "<1", "3.1", "0.7", "1.5", "4.2", "0.6", "1.9"])
+    text = en.censored_stats(
+        ["<0.5", "<0.5", "1.2", "0.8", "2.5", "<1", "3.1", "0.7", "1.5", "4.2", "0.6", "1.9"]
+    )
     assert text.values["mean"] == pytest.approx(ref()["censored"][0])
     assert text.values["mean_is_upper_bound"] is True
     many = en.censored_stats(["<1", "<1", "<1", "<1", "2", "3", "4"])
@@ -342,7 +346,9 @@ def test_roc_matches_proc(agg):
     assert rep.values["auc"] == pytest.approx(r["auc"], rel=1e-12)
     assert [rep.values["lower"], rep.values["upper"]] == pytest.approx(r["ci"], rel=1e-10)
     assert rep.values["se"] == pytest.approx(r["se"], rel=1e-10)
-    assert [rep.values["best_cutoff"], rep.values["sensitivity"], rep.values["specificity"]] == pytest.approx(r["best"])
+    assert [rep.values["best_cutoff"], rep.values["sensitivity"], rep.values["specificity"]] == pytest.approx(
+        r["best"]
+    )
     assert rep.values["z"] == pytest.approx(r["z"], rel=1e-8)
     assert rep.values["p_value"] == pytest.approx(r["p"], rel=1e-8)
     low = dg.roc_curve(-d.s1, d.y)
@@ -359,7 +365,9 @@ def test_diagnostic_test_clopper_pearson():
     rep = dg.diagnostic_test(45, 10, 5, 40)
     m = rep.tables["measures"].set_index("measure")
     assert m.loc["sensitivity", "estimate"] == 0.9
-    assert [m.loc["sensitivity", "lower"], m.loc["sensitivity", "upper"]] == pytest.approx(ref()["binom"], rel=1e-8)
+    assert [m.loc["sensitivity", "lower"], m.loc["sensitivity", "upper"]] == pytest.approx(
+        ref()["binom"], rel=1e-8
+    )
     assert rep.values["lr_positive"] == pytest.approx(0.9 / 0.2)
     prev = dg.diagnostic_test(45, 10, 5, 40, prevalence=0.01)
     assert prev.values["ppv"] == pytest.approx(0.9 * 0.01 / (0.9 * 0.01 + 0.2 * 0.99))
@@ -393,7 +401,12 @@ def test_benchmark_matches_t_test_on_logs():
     r = ref()["bench"]
     a, b = csv("bench_a").x, csv("bench_b").z
     rep = dg.benchmark(a, b)
-    assert [rep.values["ratio"], rep.values["lower"], rep.values["upper"], rep.values["p_value"]] == pytest.approx(r, rel=1e-8)
+    assert [
+        rep.values["ratio"],
+        rep.values["lower"],
+        rep.values["upper"],
+        rep.values["p_value"],
+    ] == pytest.approx(r, rel=1e-8)
     paired = dg.benchmark(a, b[:20], paired=True)
     assert paired.values["df"] == 19
     _both(rep)

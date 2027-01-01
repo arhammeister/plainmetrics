@@ -65,7 +65,10 @@ def anomaly_threshold(values: Any, log: bool = True, unit: str = "") -> FieldRep
     """
     x = numbers(values, "values", min_n=10, positive=log)
     y = np.log10(x) if log else x
-    back = (lambda v: 10**v) if log else (lambda v: v)  # noqa: E731
+
+    def back(v: float) -> float:
+        return float(10**v) if log else float(v)
+
     q1, med, q3 = np.quantile(y, [0.25, 0.5, 0.75])
     mad = 1.4826 * float(np.median(np.abs(y - med)))
     rules = {
