@@ -38,7 +38,9 @@ __all__ = ["SNCurve", "miner", "rainflow", "sn_curve"]
 class SNCurve:
     """A fitted Basquin line: log10(N) = c + m log10(S), with its standard errors."""
 
-    def __init__(self, c: float, m: float, cov: np.ndarray, s2: float, df: int, xbar: float, sxx: float, n: int) -> None:
+    def __init__(
+        self, c: float, m: float, cov: np.ndarray, s2: float, df: int, xbar: float, sxx: float, n: int
+    ) -> None:
         self.c, self.m, self.cov, self.s2, self.df = c, m, cov, s2, df
         self.xbar, self.sxx, self.n = xbar, sxx, n
 
@@ -87,7 +89,9 @@ def sn_curve(stress: Any, cycles: Any, runout: Any = None, level: float = 0.95) 
     same_length(stress=s, cycles=n)
     ro = np.zeros(s.size, bool) if runout is None else np.asarray(runout, dtype=bool)
     if ro.size != s.size:
-        raise problem("runout must have one True/False per test.", "runout harus berisi satu True/False per pengujian.")
+        raise problem(
+            "runout must have one True/False per test.", "runout harus berisi satu True/False per pengujian."
+        )
     x, y = np.log10(s[~ro]), np.log10(n[~ro])
     if x.size < 3 or np.ptp(x) == 0:
         raise problem(
@@ -110,7 +114,8 @@ def sn_curve(stress: Any, cycles: Any, runout: Any = None, level: float = 0.95) 
     a_coef = 10 ** (-curve.c / curve.m)
     s6, s7 = curve.strength(1e6), curve.strength(1e7)
     params = pd.DataFrame(
-        {"estimate": [curve.c, curve.m], "se": np.sqrt(np.diag(cov))}, index=["intercept (log10 N)", "slope (log10 N per log10 S)"]
+        {"estimate": [curve.c, curve.m], "se": np.sqrt(np.diag(cov))},
+        index=["intercept (log10 N)", "slope (log10 N per log10 S)"],
     )
 
     def draw(ax: Any, **_: Any) -> None:
@@ -232,8 +237,15 @@ def rainflow(history: Any, bins: int | None = None) -> FieldReport:
     cyc = pd.DataFrame(_rainflow_cycles(x), columns=["range", "mean", "count"])
     cyc = cyc[cyc["range"] > 0].reset_index(drop=True)
     if cyc.empty:
-        raise problem("The history has no ups and downs, so there are no cycles.", "Riwayat beban tidak naik turun, sehingga tidak ada siklus.")
-    summary = cyc.groupby("range", as_index=False)["count"].sum().sort_values("range", ascending=False, ignore_index=True)
+        raise problem(
+            "The history has no ups and downs, so there are no cycles.",
+            "Riwayat beban tidak naik turun, sehingga tidak ada siklus.",
+        )
+    summary = (
+        cyc.groupby("range", as_index=False)["count"]
+        .sum()
+        .sort_values("range", ascending=False, ignore_index=True)
+    )
     tables = {"cycles": cyc, "by_range": summary}
     if bins is not None:
         nb = int(bins)
@@ -241,13 +253,22 @@ def rainflow(history: Any, bins: int | None = None) -> FieldReport:
             raise problem("bins must be at least 1.", "bins harus paling sedikit 1.")
         edges = np.linspace(0, float(cyc["range"].max()), nb + 1)
         idx = np.clip(np.digitize(cyc["range"], edges[1:-1], right=True), 0, nb - 1)
-        hist = pd.DataFrame({"range_from": edges[:-1], "range_to": edges[1:], "range_mid": (edges[:-1] + edges[1:]) / 2, "count": np.bincount(idx, weights=cyc["count"], minlength=nb)})
+        hist = pd.DataFrame(
+            {
+                "range_from": edges[:-1],
+                "range_to": edges[1:],
+                "range_mid": (edges[:-1] + edges[1:]) / 2,
+                "count": np.bincount(idx, weights=cyc["count"], minlength=nb),
+            }
+        )
         tables["histogram"] = hist
     total = float(cyc["count"].sum())
     big = summary.iloc[0]
 
     def draw(ax: Any, **_: Any) -> None:
-        ax.bar(summary["range"].astype(str), summary["count"]) if len(summary) <= 30 else ax.hist(cyc["range"], weights=cyc["count"], bins=30)
+        ax.bar(summary["range"].astype(str), summary["count"]) if len(summary) <= 30 else ax.hist(
+            cyc["range"], weights=cyc["count"], bins=30
+        )
         ax.set_xlabel("Cycle range")
         ax.set_ylabel("Count")
 
@@ -314,7 +335,10 @@ def miner(stress: Any, counts: Any, curve: Any, repeats_per_year: float | None =
     elif isinstance(curve, (tuple, list)) and len(curve) == 2:
         a_coef, b = float(curve[0]), float(curve[1])
         if a_coef <= 0 or b >= 0:
-            raise problem("Give the S-N curve as (A, b) with A above 0 and b below 0.", "Berikan kurva S-N sebagai (A, b) dengan A di atas 0 dan b di bawah 0.")
+            raise problem(
+                "Give the S-N curve as (A, b) with A above 0 and b below 0.",
+                "Berikan kurva S-N sebagai (A, b) dengan A di atas 0 dan b di bawah 0.",
+            )
         life = (s / a_coef) ** (1 / b)
     else:
         raise problem(

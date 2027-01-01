@@ -18,6 +18,7 @@ log columns).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -35,6 +36,7 @@ from ._field_core import (
     positive_number,
     problem,
     same_length,
+    trapezoid,
 )
 
 __all__ = [
@@ -57,6 +59,14 @@ def _rate(t: np.ndarray, qi: float, d: float, b: float) -> np.ndarray:
     if b < 1e-6:
         return np.asarray(qi * np.exp(-d * t))
     return np.asarray(qi / (1 + b * d * t) ** (1 / b))
+
+
+def _rate_exponential(t: np.ndarray, qi: float, d: float) -> np.ndarray:
+    return _rate(t, qi, d, 0.0)
+
+
+def _rate_harmonic(t: np.ndarray, qi: float, d: float) -> np.ndarray:
+    return _rate(t, qi, d, 1.0)
 
 
 def _cum(t: np.ndarray | float, qi: float, d: float, b: float) -> np.ndarray:
@@ -119,9 +129,13 @@ def decline_curve(
     q = numbers(rate, "rate", positive=True, drop_missing=False)
     same_length(time=t, rate=q)
     if t.size < 4:
-        raise problem("Decline curves need at least 4 points.", "Kurva penurunan memerlukan paling sedikit 4 titik.")
+        raise problem(
+            "Decline curves need at least 4 points.", "Kurva penurunan memerlukan paling sedikit 4 titik."
+        )
     if np.any(np.diff(t) <= 0):
-        raise problem("time must increase from row to row.", "time harus terus bertambah dari baris ke baris.")
+        raise problem(
+            "time must increase from row to row.", "time harus terus bertambah dari baris ke baris."
+        )
     model = choice(model, ("auto", "exponential", "hyperbolic", "harmonic"), "model")
     t0 = t - t[0]
     slope = -np.polyfit(t0, np.log(q), 1)[0]
@@ -130,14 +144,15 @@ def decline_curve(
     fits: dict[str, tuple[float, float, float, float]] = {}
     tried = ("exponential", "hyperbolic", "harmonic") if model == "auto" else (model,)
     for m in tried:
+        f: Callable[..., np.ndarray]
         if m == "exponential":
-            f = lambda tt, qi, d: _rate(tt, qi, d, 0.0)  # noqa: E731
+            f = _rate_exponential
             p0, lo, hi = [q0, d0], [0, 1e-9], [np.inf, np.inf]
         elif m == "harmonic":
-            f = lambda tt, qi, d: _rate(tt, qi, d, 1.0)  # noqa: E731
+            f = _rate_harmonic
             p0, lo, hi = [q0, d0], [0, 1e-9], [np.inf, np.inf]
         else:
-            f = _rate  # type: ignore[assignment]
+            f = _rate
             p0, lo, hi = [q0, d0, 0.5], [0, 1e-9, 1e-6], [np.inf, np.inf, 2.0]
         try:
             popt, _ = optimize.curve_fit(f, t0, q, p0=p0, bounds=(lo, hi), maxfev=20000)
@@ -158,7 +173,9 @@ def decline_curve(
     remaining = max(eur_decline - cum_now, 0.0)
     eur = eur_decline + (float(produced) if produced is not None else 0.0)
     grid = np.linspace(0, max(t_lim, now) if np.isfinite(t_lim) else now * 3, 60)
-    fc = pd.DataFrame({"time": grid + t[0], "rate": _rate(grid, qi, di, b), "cumulative": _cum(grid, qi, di, b)})
+    fc = pd.DataFrame(
+        {"time": grid + t[0], "rate": _rate(grid, qi, di, b), "cumulative": _cum(grid, qi, di, b)}
+    )
     comp = pd.DataFrame(
         [{"model": m, "qi": v[0], "Di": v[1], "b": v[2], "sse": v[3]} for m, v in fits.items()]
     )
@@ -225,7 +242,17 @@ def decline_curve(
                 ],
             ),
         ],
-        values={"model": best, "qi": qi, "Di": di, "b": b, "economic_limit": qlim, "time_to_limit": t_lim, "remaining": remaining, "eur": eur, "r_squared": r2},
+        values={
+            "model": best,
+            "qi": qi,
+            "Di": di,
+            "b": b,
+            "economic_limit": qlim,
+            "time_to_limit": t_lim,
+            "remaining": remaining,
+            "eur": eur,
+            "r_squared": r2,
+        },
         tables={"models": comp, "forecast": fc},
         plotter=draw,
     )
@@ -245,7 +272,10 @@ def porosity_density(rhob: Any, matrix: float = 2.65, fluid: float = 1.0) -> np.
     r = numbers(rhob, "rhob", drop_missing=False)
     m, f = positive_number(matrix, "matrix"), positive_number(fluid, "fluid")
     if m <= f:
-        raise problem("The matrix density must be above the fluid density.", "Densitas matriks harus di atas densitas fluida.")
+        raise problem(
+            "The matrix density must be above the fluid density.",
+            "Densitas matriks harus di atas densitas fluida.",
+        )
     return np.asarray((m - r) / (m - f))
 
 
@@ -258,11 +288,16 @@ def porosity_sonic(dt: Any, matrix: float = 55.5, fluid: float = 189.0) -> np.nd
     d = numbers(dt, "dt", drop_missing=False)
     m, f = positive_number(matrix, "matrix"), positive_number(fluid, "fluid")
     if f <= m:
-        raise problem("The fluid travel time must be above the matrix travel time.", "Waktu tempuh fluida harus di atas waktu tempuh matriks.")
+        raise problem(
+            "The fluid travel time must be above the matrix travel time.",
+            "Waktu tempuh fluida harus di atas waktu tempuh matriks.",
+        )
     return np.asarray((d - m) / (f - m))
 
 
-def shale_volume(gr: Any, clean: float | None = None, shale: float | None = None, method: str = "linear") -> np.ndarray:
+def shale_volume(
+    gr: Any, clean: float | None = None, shale: float | None = None, method: str = "linear"
+) -> np.ndarray:
     """Shale volume from the gamma-ray log.
 
     The gamma-ray index I = (GR - clean) / (shale - clean); ``clean`` and ``shale``
@@ -275,7 +310,10 @@ def shale_volume(gr: Any, clean: float | None = None, shale: float | None = None
     lo = float(np.nanpercentile(g, 5)) if clean is None else float(clean)
     hi = float(np.nanpercentile(g, 95)) if shale is None else float(shale)
     if hi <= lo:
-        raise problem("The shale gamma-ray value must be above the clean value.", "Nilai gamma-ray serpih harus di atas nilai bersih.")
+        raise problem(
+            "The shale gamma-ray value must be above the clean value.",
+            "Nilai gamma-ray serpih harus di atas nilai bersih.",
+        )
     i = np.clip((g - lo) / (hi - lo), 0, 1)
     if method == "larionov_tertiary":
         v = 0.083 * (2 ** (3.7 * i) - 1)
@@ -299,7 +337,9 @@ def archie(rt: Any, porosity: Any, rw: float, a: float = 1.0, m: float = 2.0, n:
     same_length(rt=r, porosity=phi)
     rw = positive_number(rw, "rw")
     with np.errstate(divide="ignore", invalid="ignore"):
-        sw = (positive_number(a, "a") * rw / (np.clip(phi, 1e-6, 1) ** positive_number(m, "m") * r)) ** (1 / positive_number(n, "n"))
+        sw = (positive_number(a, "a") * rw / (np.clip(phi, 1e-6, 1) ** positive_number(m, "m") * r)) ** (
+            1 / positive_number(n, "n")
+        )
     return np.asarray(np.clip(sw, 0, 1))
 
 
@@ -342,7 +382,9 @@ def well_log(
         the pay.
     """
     if not isinstance(data, pd.DataFrame):
-        raise problem("well_log needs a table (DataFrame) of logs.", "well_log memerlukan tabel (DataFrame) log.")
+        raise problem(
+            "well_log needs a table (DataFrame) of logs.", "well_log memerlukan tabel (DataFrame) log."
+        )
     from ._hints import did_you_mean
 
     for col in [c for c in (depth, gr, rhob, dt, rt) if c is not None]:
@@ -352,15 +394,22 @@ def well_log(
                 f"Tidak ada kolom {col!r}.{did_you_mean(col, data.columns)}",
             )
     if rhob is None and dt is None:
-        raise problem("Give rhob= (density) or dt= (sonic) for porosity.", "Berikan rhob= (densitas) atau dt= (sonik) untuk porositas.")
+        raise problem(
+            "Give rhob= (density) or dt= (sonic) for porosity.",
+            "Berikan rhob= (densitas) atau dt= (sonik) untuk porositas.",
+        )
     if rt is None:
-        raise problem("Water saturation needs the resistivity log rt=.", "Saturasi air memerlukan log resistivitas rt=.")
+        raise problem(
+            "Water saturation needs the resistivity log rt=.", "Saturasi air memerlukan log resistivitas rt=."
+        )
     matrix = choice(matrix, ("sandstone", "limestone", "dolomite"), "matrix")
     cut = {"vsh": 0.4, "porosity": 0.08, "sw": 0.6, **(cutoffs or {})}
     d = data.copy()
     dep = numbers(d[depth], "depth", drop_missing=False)
     if np.any(np.diff(dep) <= 0):
-        raise problem("depth must increase from row to row.", "depth harus terus bertambah dari baris ke baris.")
+        raise problem(
+            "depth must increase from row to row.", "depth harus terus bertambah dari baris ke baris."
+        )
     out = pd.DataFrame({"depth": dep})
     out["vsh"] = shale_volume(d[gr]) if gr is not None else 0.0
     if rhob is not None:
@@ -379,7 +428,9 @@ def well_log(
     net = float(np.sum(step[out["pay"].to_numpy()]))
     gross = float(np.sum(step))
     pay = out[out["pay"]]
-    avg_phi = float(np.average(pay["porosity"], weights=step[out["pay"].to_numpy()])) if len(pay) else float("nan")
+    avg_phi = (
+        float(np.average(pay["porosity"], weights=step[out["pay"].to_numpy()])) if len(pay) else float("nan")
+    )
     avg_sw = float(np.average(pay["sw"], weights=step[out["pay"].to_numpy()])) if len(pay) else float("nan")
 
     def draw(ax: Any, **_: Any) -> None:
@@ -439,7 +490,13 @@ def well_log(
                 ],
             ),
         ],
-        values={"net_pay": net, "gross": gross, "net_to_gross": net / gross if gross else 0.0, "mean_porosity_pay": avg_phi, "mean_sw_pay": avg_sw},
+        values={
+            "net_pay": net,
+            "gross": gross,
+            "net_to_gross": net / gross if gross else 0.0,
+            "mean_porosity_pay": avg_phi,
+            "mean_sw_pay": avg_sw,
+        },
         tables={"log": out},
         plotter=draw,
     )
@@ -466,7 +523,11 @@ def permeability_stats(permeability: Any, thickness: Any = None, porosity: Any =
         ``lorenz`` and, with porosity, ``slope`` and ``intercept``.
     """
     k = numbers(permeability, "permeability", min_n=3, positive=True, drop_missing=False)
-    h = np.ones_like(k) if thickness is None else numbers(thickness, "thickness", positive=True, drop_missing=False)
+    h = (
+        np.ones_like(k)
+        if thickness is None
+        else numbers(thickness, "thickness", positive=True, drop_missing=False)
+    )
     same_length(permeability=k, thickness=h)
     w = h / h.sum()
     arith = float(np.sum(w * k))
@@ -476,16 +537,26 @@ def permeability_stats(permeability: Any, thickness: Any = None, porosity: Any =
     sd_ln = float(np.sqrt(np.sum(w * (lnk - np.sum(w * lnk)) ** 2) * k.size / (k.size - 1)))
     vdp = float(1 - np.exp(-sd_ln))
     # Lorenz: sort by k/phi (or k) descending, cumulative flow capacity vs storage.
-    phi = np.ones_like(k) if porosity is None else numbers(porosity, "porosity", positive=True, drop_missing=False)
+    phi = (
+        np.ones_like(k)
+        if porosity is None
+        else numbers(porosity, "porosity", positive=True, drop_missing=False)
+    )
     same_length(permeability=k, porosity=phi)
     order = np.argsort(-(k / phi))
     kh = np.cumsum((k * h)[order])
     ph = np.cumsum((phi * h)[order])
     fx = np.concatenate([[0], ph / ph[-1]])
     fy = np.concatenate([[0], kh / kh[-1]])
-    trap = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
-    lorenz = float((trap(fy, fx) - 0.5) / 0.5)
-    values: dict[str, Any] = {"arithmetic": arith, "geometric": geo, "harmonic": harm, "dykstra_parsons": vdp, "lorenz": lorenz, "sd_ln_k": sd_ln}
+    lorenz = float((trapezoid(fy, fx) - 0.5) / 0.5)
+    values: dict[str, Any] = {
+        "arithmetic": arith,
+        "geometric": geo,
+        "harmonic": harm,
+        "dykstra_parsons": vdp,
+        "lorenz": lorenz,
+        "sd_ln_k": sd_ln,
+    }
     lines = [
         line(
             "Arithmetic mean {a} mD (flow along layers), geometric {g} mD (random mix), harmonic {hm} mD (flow across layers).",
@@ -499,14 +570,24 @@ def permeability_stats(permeability: Any, thickness: Any = None, porosity: Any =
             "Dykstra-Parsons V = {v} dan koefisien Lorenz = {lc}: {word_id}.",
             v=fmt(vdp, 2),
             lc=fmt(lorenz, 2),
-            word_en="fairly uniform" if vdp < 0.5 else ("varied" if vdp < 0.75 else "very varied: expect early water breakthrough in a waterflood"),
-            word_id="cukup seragam" if vdp < 0.5 else ("bervariasi" if vdp < 0.75 else "sangat bervariasi: perkirakan air menerobos lebih awal pada injeksi air"),
+            word_en="fairly uniform"
+            if vdp < 0.5
+            else ("varied" if vdp < 0.75 else "very varied: expect early water breakthrough in a waterflood"),
+            word_id="cukup seragam"
+            if vdp < 0.5
+            else (
+                "bervariasi"
+                if vdp < 0.75
+                else "sangat bervariasi: perkirakan air menerobos lebih awal pada injeksi air"
+            ),
         ),
     ]
     tables: dict[str, pd.DataFrame] = {"lorenz": pd.DataFrame({"storage": fx, "flow_capacity": fy})}
     if porosity is not None:
         fit = stats.linregress(phi, np.log10(k))
-        values.update({"intercept": float(fit.intercept), "slope": float(fit.slope), "r_squared": float(fit.rvalue**2)})
+        values.update(
+            {"intercept": float(fit.intercept), "slope": float(fit.slope), "r_squared": float(fit.rvalue**2)}
+        )
         lines.append(
             line(
                 "log10(k) = {a} + {b} x porosity (R-squared {r2}). Use it to estimate permeability from log porosity where there is no core.",

@@ -128,7 +128,9 @@ def orientation_stats(
         pl = numbers(b, "plunge", drop_missing=False)
         same_length(trend=tr, plunge=pl)
         if np.any((pl < 0) | (pl > 90)):
-            raise problem("Plunges must be between 0 and 90 degrees.", "Penunjaman harus antara 0 dan 90 derajat.")
+            raise problem(
+                "Plunges must be between 0 and 90 degrees.", "Penunjaman harus antara 0 dan 90 derajat."
+            )
     n = tr.size
     if n < 3:
         raise problem("Need at least 3 measurements.", "Perlu paling sedikit 3 pengukuran.")
@@ -148,7 +150,11 @@ def orientation_stats(
     w, vec = w[order], vec[:, order]
     e_tr, e_pl = _to_trend_plunge(vec.T)
     eps = 1e-12
-    k_wood = float(np.log((w[0] + eps) / (w[1] + eps)) / np.log((w[1] + eps) / (w[2] + eps))) if w[1] > w[2] + eps else float("inf")
+    k_wood = (
+        float(np.log((w[0] + eps) / (w[1] + eps)) / np.log((w[1] + eps) / (w[2] + eps)))
+        if w[1] > w[2] + eps
+        else float("inf")
+    )
     c_wood = float(np.log((w[0] + eps) / (w[2] + eps)))
     eig = pd.DataFrame({"eigenvalue": w, "trend": e_tr, "plunge": e_pl}, index=["S1", "S2", "S3"])
     values: dict[str, Any] = {
@@ -179,7 +185,13 @@ def orientation_stats(
     ]
     if kind == "planes":
         mp = pole_to_plane([mean_tr], [mean_pl]).iloc[0]
-        values.update({"mean_strike": float(mp["strike"]), "mean_dip": float(mp["dip"]), "mean_dip_direction": float(mp["dip_direction"])})
+        values.update(
+            {
+                "mean_strike": float(mp["strike"]),
+                "mean_dip": float(mp["dip"]),
+                "mean_dip_direction": float(mp["dip_direction"]),
+            }
+        )
         lines.append(
             line(
                 "Mean plane: strike {s} / dip {d} (right-hand rule), dipping toward {dd}.",
@@ -189,7 +201,14 @@ def orientation_stats(
                 dd=fmt(float(mp["dip_direction"]), 0),
             )
         )
-    shape = ("a cluster (one main direction)", "kluster (satu arah utama)") if k_wood > 1 else ("a girdle (spread along a great circle, as in folded layers)", "sabuk (tersebar sepanjang lingkaran besar, seperti lapisan terlipat)")
+    shape = (
+        ("a cluster (one main direction)", "kluster (satu arah utama)")
+        if k_wood > 1
+        else (
+            "a girdle (spread along a great circle, as in folded layers)",
+            "sabuk (tersebar sepanjang lingkaran besar, seperti lapisan terlipat)",
+        )
+    )
     lines += [
         line(
             "Eigenvalues {e1}, {e2}, {e3}; Woodcock K = {kk} and C = {cc}: the fabric is {s_en}.",
@@ -241,7 +260,10 @@ def orientation_stats(
         ax.legend(loc="lower left", fontsize=8)
 
     return make_report(
-        ("Orientation statistics (" + kind + ")", "Statistik orientasi (" + ("bidang" if kind == "planes" else "garis") + ")"),
+        (
+            "Orientation statistics (" + kind + ")",
+            "Statistik orientasi (" + ("bidang" if kind == "planes" else "garis") + ")",
+        ),
         (
             "Finds the average orientation of planes or lines in 3-D, how tightly they cluster, and whether they spread along a great circle.",
             "Mencari orientasi rata-rata bidang atau garis dalam 3-D, seberapa rapat pengelompokannya, dan apakah tersebar sepanjang lingkaran besar.",

@@ -37,7 +37,9 @@ from ._field_core import (
 __all__ = ["pumping_test", "theis_drawdown", "water_chemistry"]
 
 
-def theis_drawdown(time: Any, rate: float, distance: float, transmissivity: float, storativity: float) -> np.ndarray:
+def theis_drawdown(
+    time: Any, rate: float, distance: float, transmissivity: float, storativity: float
+) -> np.ndarray:
     """Theis drawdown s = Q / (4 pi T) W(u), u = r^2 S / (4 T t), with W(u) = E1(u).
 
     Use consistent units (for example m, m3/day, days, m2/day).
@@ -111,7 +113,10 @@ def pumping_test(
         tr, st = 10**log_t, 10**log_s
         return np.asarray(q / (4 * np.pi * tr) * special.exp1(r**2 * st / (4 * tr * tt)))
 
-    start = [np.log10(t_cj) if np.isfinite(t_cj) and t_cj > 0 else 0.0, np.log10(s_cj) if np.isfinite(s_cj) and s_cj > 0 else -4.0]
+    start = [
+        np.log10(t_cj) if np.isfinite(t_cj) and t_cj > 0 else 0.0,
+        np.log10(s_cj) if np.isfinite(s_cj) and s_cj > 0 else -4.0,
+    ]
     try:
         popt, pcov = optimize.curve_fit(model, t, s, p0=start, maxfev=20000)
         t_th, s_th = float(10 ** popt[0]), float(10 ** popt[1])
@@ -119,7 +124,15 @@ def pumping_test(
         se_log = np.sqrt(np.diag(pcov))
     except RuntimeError:  # pragma: no cover - Theis fits converge for real test data
         t_th, s_th, rmse, se_log = float("nan"), float("nan"), float("nan"), np.array([np.nan, np.nan])
-    values.update({"T_theis": t_th, "S_theis": s_th, "rmse_theis": rmse, "se_log10_T": float(se_log[0]), "se_log10_S": float(se_log[1])})
+    values.update(
+        {
+            "T_theis": t_th,
+            "S_theis": s_th,
+            "rmse_theis": rmse,
+            "se_log10_T": float(se_log[0]),
+            "se_log10_S": float(se_log[1]),
+        }
+    )
     lu, ut = unit_length, unit_time
     if method in ("both", "theis"):
         lines.append(
@@ -164,7 +177,9 @@ def pumping_test(
         ax.semilogx(t, s, "o", label="measured")
         g = np.geomspace(t.min(), t.max(), 100)
         if np.isfinite(t_th):
-            ax.semilogx(g, q / (4 * np.pi * t_th) * special.exp1(r**2 * s_th / (4 * t_th * g)), "-", label="Theis fit")
+            ax.semilogx(
+                g, q / (4 * np.pi * t_th) * special.exp1(r**2 * s_th / (4 * t_th * g)), "-", label="Theis fit"
+            )
         ax.semilogx(g, slope * np.log10(g) + inter, "--", label="Cooper-Jacob line")
         ax.set_xlabel(f"Time ({ut})")
         ax.set_ylabel(f"Drawdown ({lu})")
@@ -215,7 +230,9 @@ def water_chemistry(data: pd.DataFrame, unit: str = "mg/L") -> FieldReport:
         example "Ca-HCO3").
     """
     if not isinstance(data, pd.DataFrame):
-        raise problem("water_chemistry needs a table (DataFrame).", "water_chemistry memerlukan tabel (DataFrame).")
+        raise problem(
+            "water_chemistry needs a table (DataFrame).", "water_chemistry memerlukan tabel (DataFrame)."
+        )
     from ._field_core import choice
 
     unit = choice(unit, ("mg/l", "meq/l"), "unit")
@@ -235,7 +252,9 @@ def water_chemistry(data: pd.DataFrame, unit: str = "mg/L") -> FieldReport:
                 f"Kolom {ion.upper()} tidak ada. Diperlukan: Ca, Mg, Na, HCO3, Cl, SO4 (K dan CO3 boleh tidak ada).",
             )
     if meq.isna().any().any():
-        raise problem("Some ion values are missing or not numbers.", "Sebagian nilai ion kosong atau bukan angka.")
+        raise problem(
+            "Some ion values are missing or not numbers.", "Sebagian nilai ion kosong atau bukan angka."
+        )
     cat = meq[["ca", "mg", "na", "k"]].sum(axis=1)
     an = meq[["hco3", "co3", "cl", "so4"]].sum(axis=1)
     cbe = 100 * (cat - an) / (cat + an)
@@ -256,7 +275,9 @@ def water_chemistry(data: pd.DataFrame, unit: str = "mg/L") -> FieldReport:
         top = int(np.argmax(p))
         return str(names[top]) if p[top] >= 50 else "mixed"
 
-    out["water_type"] = [f"{label(c_, cat_names)}-{label(a_, an_names)}" for c_, a_ in zip(ci, ai, strict=True)]
+    out["water_type"] = [
+        f"{label(c_, cat_names)}-{label(a_, an_names)}" for c_, a_ in zip(ci, ai, strict=True)
+    ]
     bad = int(np.sum(np.abs(cbe) > 5))
     common = out["water_type"].value_counts()
 
@@ -301,7 +322,15 @@ def water_chemistry(data: pd.DataFrame, unit: str = "mg/L") -> FieldReport:
             "Converts major ions to milliequivalents, checks the analysis balances, and names each water type.",
             "Mengubah ion utama menjadi miliekuivalen, memeriksa keseimbangan analisis, dan menamai tipe setiap air.",
         ),
-        [Section(("Result", "Hasil"), lines, out[["charge_balance_error", "Ca%", "Mg%", "Na+K%", "HCO3+CO3%", "SO4%", "Cl%", "water_type"]].head(10))],
+        [
+            Section(
+                ("Result", "Hasil"),
+                lines,
+                out[
+                    ["charge_balance_error", "Ca%", "Mg%", "Na+K%", "HCO3+CO3%", "SO4%", "Cl%", "water_type"]
+                ].head(10),
+            )
+        ],
         values={"n_bad_balance": bad, "types": common.to_dict()},
         tables={"samples": out},
         plotter=draw,

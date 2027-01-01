@@ -139,13 +139,21 @@ def _wavenumbers(ny: int, nx: int, dy: float, dx: float) -> tuple[np.ndarray, np
 def _grid(field: Any) -> np.ndarray:
     g = np.asarray(field, dtype=float)
     if g.ndim != 2 or min(g.shape) < 8:
-        raise problem("Give a 2-D grid of at least 8 x 8 values (rows = y, columns = x).", "Berikan grid 2-D paling sedikit 8 x 8 nilai (baris = y, kolom = x).")
+        raise problem(
+            "Give a 2-D grid of at least 8 x 8 values (rows = y, columns = x).",
+            "Berikan grid 2-D paling sedikit 8 x 8 nilai (baris = y, kolom = x).",
+        )
     if not np.all(np.isfinite(g)):
-        raise problem("The grid has missing values; fill gaps (for example with pm.krige) first.", "Grid memiliki nilai kosong; isi celah (misalnya dengan pm.krige) terlebih dahulu.")
+        raise problem(
+            "The grid has missing values; fill gaps (for example with pm.krige) first.",
+            "Grid memiliki nilai kosong; isi celah (misalnya dengan pm.krige) terlebih dahulu.",
+        )
     return g
 
 
-def upward_continuation(field: Any, spacing: float | tuple[float, float], height: float, pad: bool = True) -> FieldReport:
+def upward_continuation(
+    field: Any, spacing: float | tuple[float, float], height: float, pad: bool = True
+) -> FieldReport:
     """Upward continuation of a gridded gravity or magnetic field: what it would look like ``height`` higher.
 
     Multiplies the spectrum by exp(-|k| h) (Blakely, 1995, eq. 12.4). Shallow,
@@ -153,7 +161,9 @@ def upward_continuation(field: Any, spacing: float | tuple[float, float], height
     (or (dy, dx)); ``height`` uses the same unit.
     """
     g = _grid(field)
-    dy, dx = (float(spacing), float(spacing)) if np.isscalar(spacing) else (float(spacing[0]), float(spacing[1]))  # type: ignore[index]
+    dy, dx = (
+        (float(spacing), float(spacing)) if np.isscalar(spacing) else (float(spacing[0]), float(spacing[1]))
+    )  # type: ignore[index]
     positive_number(dx, "spacing")
     positive_number(dy, "spacing")
     h = positive_number(height, "height", allow_zero=True)
@@ -202,12 +212,15 @@ def upward_continuation(field: Any, spacing: float | tuple[float, float], height
     )
 
 
-def spectral_depth(field: Any, spacing: float, k_range: tuple[float, float] | None = None, n_bins: int = 30) -> FieldReport:
+def spectral_depth(
+    field: Any, spacing: float, k_range: tuple[float, float] | None = None, n_bins: int = 30
+) -> FieldReport:
     """Depth to the top of sources from the slope of the radially averaged power spectrum.
 
     For an ensemble of sources at depth h, ln P(k) falls as -2 h k (Spector &
     Grant, 1970), with k in radians per unit length. ``k_range`` picks the straight
-    part of the spectrum to fit (default: the lower half of the wavenumbers).
+    part of the spectrum to fit (default: the lower half of the wavenumbers, above
+    the numerical noise floor).
     """
     g = _grid(field)
     dx = positive_number(spacing, "spacing")
@@ -225,9 +238,13 @@ def spectral_depth(field: Any, spacing: float, k_range: tuple[float, float] | No
             pr.append(float(p.ravel()[sel].mean()))
     kr_a, pr_a = np.array(kr), np.array(pr)
     lo, hi = (edges[1], kmax / 2) if k_range is None else (float(k_range[0]), float(k_range[1]))
-    m = (kr_a >= lo) & (kr_a <= hi) & (pr_a > 0)
+    # Leave out the rounding-noise floor (power below 1e-10 of the peak), where the line flattens.
+    m = (kr_a >= lo) & (kr_a <= hi) & (pr_a > 1e-10 * pr_a.max())
     if m.sum() < 3:
-        raise problem("Too few spectrum points in k_range; widen it.", "Titik spektrum dalam k_range terlalu sedikit; perlebar.")
+        raise problem(
+            "Too few spectrum points in k_range; widen it.",
+            "Titik spektrum dalam k_range terlalu sedikit; perlebar.",
+        )
     fit = stats.linregress(kr_a[m], np.log(pr_a[m]))
     depth = -fit.slope / 2
     tab = pd.DataFrame({"k": kr_a, "power": pr_a, "ln_power": np.log(np.maximum(pr_a, 1e-300)), "used": m})
@@ -288,8 +305,8 @@ def euler_deconvolution(
     field : array-like
         The anomaly (gravity or magnetic) at each position.
     vertical_gradient : array-like, optional
-        Measured dT/dz; if not given it is computed from the profile by the
-        Hilbert-transform relation for 2-D fields.
+        Measured dT/dz (z down); if not given it is computed from the profile
+        in the wavenumber domain (exact for 2-D sources, edges less reliable).
     structural_index : float, default 1
         N: 0 contact, 1 dyke or sill edge (magnetics), 2 horizontal cylinder
         (pipe), 3 sphere (magnetics). For gravity use N - 1.
@@ -308,14 +325,19 @@ def euler_deconvolution(
     t = numbers(field, "field", drop_missing=False)
     same_length(x=xs, field=t)
     if xs.size < max(int(window), 8) or np.any(np.diff(xs) <= 0):
-        raise problem("Need increasing, equally spaced positions and more points than the window.", "Perlu posisi yang naik dan berjarak sama, serta titik lebih banyak dari jendela.")
+        raise problem(
+            "Need increasing, equally spaced positions and more points than the window.",
+            "Perlu posisi yang naik dan berjarak sama, serta titik lebih banyak dari jendela.",
+        )
     dx = float(np.mean(np.diff(xs)))
     dtdx = np.gradient(t, dx)
     if vertical_gradient is None:
-        # For 2-D fields dT/dz is the Hilbert transform of dT/dx (Nabighian, 1972), z down.
+        # Vertical derivative (z down) of a 2-D potential field: multiply the spectrum by |k|
+        # (Blakely, 1995, eq. 12.5); the profile is mirrored first to soften edge effects.
         n = t.size
-        k = np.fft.fftfreq(n, d=dx)
-        dtdz = np.real(np.fft.ifft(np.fft.fft(dtdx) * (-1j * np.sign(k)))) * -1.0
+        ext = np.concatenate([t[::-1], t, t[::-1]]) - t.mean()
+        k = 2 * np.pi * np.abs(np.fft.fftfreq(ext.size, d=dx))
+        dtdz = np.real(np.fft.ifft(np.fft.fft(ext) * k))[n : 2 * n]
     else:
         dtdz = numbers(vertical_gradient, "vertical_gradient", drop_missing=False)
         same_length(x=xs, vertical_gradient=dtdz)
@@ -334,11 +356,24 @@ def euler_deconvolution(
             continue
         pred = a @ sol
         r2 = 1 - float(np.sum((b - pred) ** 2) / max(np.sum((b - b.mean()) ** 2), 1e-300))
-        rows.append({"window_centre": float(xs[sl].mean()), "x0": float(sol[0]), "depth": float(sol[1]), "background": float(sol[2]), "r_squared": r2})
+        rows.append(
+            {
+                "window_centre": float(xs[sl].mean()),
+                "x0": float(sol[0]),
+                "depth": float(sol[1]),
+                "background": float(sol[2]),
+                "r_squared": r2,
+            }
+        )
     tab = pd.DataFrame(rows)
     if tab.empty:
-        raise problem("No window could be solved; check the profile.", "Tidak ada jendela yang dapat diselesaikan; periksa profil.")
-    good = tab[(tab["r_squared"] > 0.9) & (tab["depth"] > 0) & (tab["x0"] >= xs.min()) & (tab["x0"] <= xs.max())]
+        raise problem(
+            "No window could be solved; check the profile.",
+            "Tidak ada jendela yang dapat diselesaikan; periksa profil.",
+        )
+    good = tab[
+        (tab["r_squared"] > 0.9) & (tab["depth"] > 0) & (tab["x0"] >= xs.min()) & (tab["x0"] <= xs.max())
+    ]
     best = good if len(good) else tab
     x0, z0 = float(best["x0"].median()), float(best["depth"].median())
 
@@ -418,13 +453,14 @@ def apparent_resistivity(
     i = numbers(current, "current", positive=True, drop_missing=False)
     aa = numbers(a, "a", positive=True, drop_missing=False)
     same_length(voltage=v, current=i, a=aa)
-    if array == "wenner":
-        k = 2 * np.pi * aa
-    elif array == "pole-pole":
+    if array == "wenner" or array == "pole-pole":
         k = 2 * np.pi * aa
     elif array == "schlumberger":
         if mn is None:
-            raise problem("Schlumberger needs mn= (the potential-electrode spacing).", "Schlumberger memerlukan mn= (jarak elektroda potensial).")
+            raise problem(
+                "Schlumberger needs mn= (the potential-electrode spacing).",
+                "Schlumberger memerlukan mn= (jarak elektroda potensial).",
+            )
         l_half = numbers(mn, "mn", positive=True, drop_missing=False) / 2
         same_length(a=aa, mn=l_half)
         if np.any(l_half >= aa):
@@ -432,10 +468,16 @@ def apparent_resistivity(
         k = np.pi * (aa**2 - l_half**2) / (2 * l_half)
     else:
         if n is None:
-            raise problem(f"{array} needs n= (the separation factor).", f"{array} memerlukan n= (faktor pemisahan).")
+            raise problem(
+                f"{array} needs n= (the separation factor).", f"{array} memerlukan n= (faktor pemisahan)."
+            )
         nn = numbers(n, "n", positive=True, drop_missing=False)
         same_length(a=aa, n=nn)
-        k = np.pi * aa * nn * (nn + 1) * (nn + 2) if array == "dipole-dipole" else 2 * np.pi * aa * nn * (nn + 1)
+        k = (
+            np.pi * aa * nn * (nn + 1) * (nn + 2)
+            if array == "dipole-dipole"
+            else 2 * np.pi * aa * nn * (nn + 1)
+        )
     rho = k * v / i
     tab = pd.DataFrame({"a": aa, "K": k, "voltage": v, "current": i, "apparent_resistivity": rho})
     return make_report(
@@ -468,12 +510,17 @@ def apparent_resistivity(
     )
 
 
-def _two_layer(spacing: np.ndarray, rho1: float, rho2: float, h: float, array: str, terms: int = 200) -> np.ndarray:
+def _two_layer(
+    spacing: np.ndarray, rho1: float, rho2: float, h: float, array: str, terms: int = 200
+) -> np.ndarray:
     kref = (rho2 - rho1) / (rho2 + rho1)
     nn = np.arange(1, terms + 1)[:, None]
     if array == "wenner":
         a = spacing[None, :]
-        s = np.sum(kref**nn * (1 / np.sqrt(1 + (2 * nn * h / a) ** 2) - 1 / np.sqrt(4 + (2 * nn * h / a) ** 2)), axis=0)
+        s = np.sum(
+            kref**nn * (1 / np.sqrt(1 + (2 * nn * h / a) ** 2) - 1 / np.sqrt(4 + (2 * nn * h / a) ** 2)),
+            axis=0,
+        )
         return np.asarray(rho1 * (1 + 4 * s))
     big_l = spacing[None, :]
     s = np.sum(kref**nn * big_l**3 / (big_l**2 + (2 * nn * h) ** 2) ** 1.5, axis=0)
@@ -504,7 +551,9 @@ def resistivity_sounding(spacing: Any, apparent: Any, array: str = "schlumberger
     ra = numbers(apparent, "apparent", positive=True, drop_missing=False)
     same_length(spacing=s, apparent=ra)
     if s.size < 5:
-        raise problem("A sounding needs at least 5 readings.", "Sounding memerlukan paling sedikit 5 pembacaan.")
+        raise problem(
+            "A sounding needs at least 5 readings.", "Sounding memerlukan paling sedikit 5 pembacaan."
+        )
     order = np.argsort(s)
     s, ra = s[order], ra[order]
 
@@ -587,17 +636,23 @@ def refraction(offset: Any, time: Any, crossover: float | None = None) -> FieldR
     order = np.argsort(x)
     x, t = x[order], t[order]
     if x.size < 6:
-        raise problem("Need at least 6 first arrivals (3 on each line).", "Perlu paling sedikit 6 waktu tiba pertama (3 pada setiap garis).")
+        raise problem(
+            "Need at least 6 first arrivals (3 on each line).",
+            "Perlu paling sedikit 6 waktu tiba pertama (3 pada setiap garis).",
+        )
 
     def split_fit(k: int) -> tuple[float, Any, Any]:
         f1 = stats.linregress(x[:k], t[:k])
         f2 = stats.linregress(x[k:], t[k:])
-        sse = float(np.sum((t[:k] - (f1.intercept + f1.slope * x[:k])) ** 2) + np.sum((t[k:] - (f2.intercept + f2.slope * x[k:])) ** 2))
+        sse = float(
+            np.sum((t[:k] - (f1.intercept + f1.slope * x[:k])) ** 2)
+            + np.sum((t[k:] - (f2.intercept + f2.slope * x[k:])) ** 2)
+        )
         return sse, f1, f2
 
     if crossover is None:
         cands = [(split_fit(k), k) for k in range(3, x.size - 2)]
-        valid = [(c, k) for c, k in cands if c[1].slope > c[2].slope > 0]
+        valid = [(c, k) for c, k in cands if c[1].slope > 1.01 * c[2].slope > 0]
         if not valid:
             raise problem(
                 "No split gives a slower direct wave and a faster refracted wave; check the picks or give crossover=.",
@@ -607,12 +662,18 @@ def refraction(offset: Any, time: Any, crossover: float | None = None) -> FieldR
     else:
         k = int(np.searchsorted(x, float(crossover)))
         if k < 2 or x.size - k < 2:
-            raise problem("crossover leaves too few points on one line.", "crossover menyisakan terlalu sedikit titik pada satu garis.")
+            raise problem(
+                "crossover leaves too few points on one line.",
+                "crossover menyisakan terlalu sedikit titik pada satu garis.",
+            )
         _, f1, f2 = split_fit(k)
     v1, v2 = 1 / f1.slope, 1 / f2.slope
     ti = float(f2.intercept)
-    if v2 <= v1:
-        raise problem("The refracted wave is not faster than the direct wave; check the picks.", "Gelombang bias tidak lebih cepat dari gelombang langsung; periksa picking.")
+    if v2 <= 1.01 * v1 or ti <= 0:
+        raise problem(
+            "The refracted wave is not faster than the direct wave; check the picks.",
+            "Gelombang bias tidak lebih cepat dari gelombang langsung; periksa picking.",
+        )
     h = ti * v1 * v2 / (2 * np.sqrt(v2**2 - v1**2))
     xc = (ti - f1.intercept) / (f1.slope - f2.slope)
 
@@ -650,12 +711,21 @@ def refraction(offset: Any, time: Any, crossover: float | None = None) -> FieldR
                 ],
             )
         ],
-        values={"v1": float(v1), "v2": float(v2), "depth": float(h), "intercept_time": ti, "crossover": float(xc), "n_direct": k},
+        values={
+            "v1": float(v1),
+            "v2": float(v2),
+            "depth": float(h),
+            "intercept_time": ti,
+            "crossover": float(xc),
+            "n_direct": k,
+        },
         plotter=draw,
     )
 
 
-def locate_event(stations: Any, arrivals: Any, velocity: float, start: Any = None, sigma: float | None = None) -> FieldReport:
+def locate_event(
+    stations: Any, arrivals: Any, velocity: float, start: Any = None, sigma: float | None = None
+) -> FieldReport:
     """Locate an earthquake (or a microseismic or acoustic event) from arrival times: Geiger's method.
 
     Parameters
@@ -685,9 +755,16 @@ def locate_event(stations: Any, arrivals: Any, velocity: float, start: Any = Non
     if ta.size != st.shape[0]:
         raise problem("Give one arrival time per station.", "Berikan satu waktu tiba per stasiun.")
     if ta.size < 4:
-        raise problem("At least 4 stations are needed to find x, y, z and the origin time.", "Paling sedikit 4 stasiun diperlukan untuk mencari x, y, z, dan waktu asal.")
+        raise problem(
+            "At least 4 stations are needed to find x, y, z and the origin time.",
+            "Paling sedikit 4 stasiun diperlukan untuk mencari x, y, z, dan waktu asal.",
+        )
     v = positive_number(velocity, "velocity")
-    p0 = np.array([*st.mean(axis=0)[:2], st[:, 2].mean() + 1.0, ta.min() - 0.1]) if start is None else np.asarray(start, dtype=float)
+    p0 = (
+        np.array([*st.mean(axis=0)[:2], st[:, 2].mean() + 1.0, ta.min() - 0.1])
+        if start is None
+        else np.asarray(start, dtype=float)
+    )
 
     def resid(p: np.ndarray) -> np.ndarray:
         d = np.linalg.norm(st - p[:3], axis=1)
@@ -736,6 +813,16 @@ def locate_event(stations: Any, arrivals: Any, velocity: float, start: Any = Non
                 tab,
             )
         ],
-        values={"x": float(p[0]), "y": float(p[1]), "z": float(p[2]), "t0": float(p[3]), "x_se": float(se[0]), "y_se": float(se[1]), "z_se": float(se[2]), "t0_se": float(se[3]), "rms": rms},
+        values={
+            "x": float(p[0]),
+            "y": float(p[1]),
+            "z": float(p[2]),
+            "t0": float(p[3]),
+            "x_se": float(se[0]),
+            "y_se": float(se[1]),
+            "z_se": float(se[2]),
+            "t0_se": float(se[3]),
+            "rms": rms,
+        },
         tables={"stations": tab},
     )

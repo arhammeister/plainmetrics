@@ -19,6 +19,7 @@ Ranges are normal-approximation (delta method) intervals, as in Coles (2001) §3
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -142,7 +143,9 @@ def _hessian(f: Any, theta: np.ndarray) -> np.ndarray:
 
 
 def _minimise(f: Any, start: np.ndarray) -> np.ndarray:
-    res = optimize.minimize(f, start, method="Nelder-Mead", options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 20000})
+    res = optimize.minimize(
+        f, start, method="Nelder-Mead", options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 20000}
+    )
     res2 = optimize.minimize(f, res.x, method="BFGS", options={"gtol": 1e-9})
     best = res2.x if np.isfinite(res2.fun) and res2.fun <= res.fun else res.x
     return np.asarray(best, dtype=float)
@@ -186,9 +189,7 @@ def _gev_fit(x: np.ndarray, gumbel: bool) -> ExtremeFit:
     fits = [_minimise(f3, s) for s in starts]
     theta = min(fits, key=f3)
     cov = _cov(f3, theta)
-    return ExtremeFit(
-        "gev", {"loc": theta[0], "scale": theta[1], "shape": theta[2]}, cov, x.size, -f3(theta)
-    )
+    return ExtremeFit("gev", {"loc": theta[0], "scale": theta[1], "shape": theta[2]}, cov, x.size, -f3(theta))
 
 
 # --------------------------------------------------------------------------------------------------
@@ -237,7 +238,9 @@ def _return_level(fit: ExtremeFit, period: float, rate_uncertainty: bool = True)
     return float(z), float(np.sqrt(var)) if var >= 0 else float("nan")
 
 
-def _level_table(fit: ExtremeFit, periods: Sequence[float], level: float, rate_uncertainty: bool = True) -> pd.DataFrame:
+def _level_table(
+    fit: ExtremeFit, periods: Sequence[float], level: float, rate_uncertainty: bool = True
+) -> pd.DataFrame:
     zcrit = float(stats.norm.ppf(0.5 + level / 2))
     rows = []
     for t in periods:
@@ -272,7 +275,10 @@ def _check_periods(periods: Sequence[float] | float) -> list[float]:
 _KIND = {
     "gev": ("Generalised extreme value (GEV) fit", "Pemasangan distribusi nilai ekstrem umum (GEV)"),
     "gumbel": ("Gumbel (extreme value type I) fit", "Pemasangan distribusi Gumbel (nilai ekstrem tipe I)"),
-    "gpd": ("Peaks over threshold (generalised Pareto) fit", "Puncak di atas ambang (distribusi Pareto umum)"),
+    "gpd": (
+        "Peaks over threshold (generalised Pareto) fit",
+        "Puncak di atas ambang (distribusi Pareto umum)",
+    ),
 }
 
 
@@ -416,10 +422,14 @@ def _report(
     rate_uncertainty: bool = True,
 ) -> FieldReport:
     table = _level_table(fit, periods, level, rate_uncertainty)
-    dense = _level_table(fit, np.unique(np.geomspace(1.01, max(max(periods), 100) * 2, 60)), level, rate_uncertainty)
+    dense = _level_table(
+        fit, np.unique(np.geomspace(1.01, max(max(periods), 100) * 2, 60)), level, rate_uncertainty
+    )
     u = f" {unit}" if unit else ""
     p = fit.params
-    names = {"gev": ["loc", "scale", "shape"], "gumbel": ["loc", "scale"], "gpd": ["scale", "shape"]}[fit.kind]
+    names = {"gev": ["loc", "scale", "shape"], "gumbel": ["loc", "scale"], "gpd": ["scale", "shape"]}[
+        fit.kind
+    ]
     ses = np.sqrt(np.diag(fit.cov))
     ptab = pd.DataFrame({"estimate": [p[k] for k in names], "se": list(ses)}, index=names)
     pct = int(round(level * 100))
@@ -680,7 +690,15 @@ def mean_excess(values: Any, thresholds: Sequence[float] | None = None) -> pd.Da
             continue
         m, s = float(np.mean(y)), float(np.std(y, ddof=1))
         half = 1.96 * s / np.sqrt(y.size)
-        rows.append({"threshold": float(u), "mean_excess": m, "n_above": int(y.size), "lower": m - half, "upper": m + half})
+        rows.append(
+            {
+                "threshold": float(u),
+                "mean_excess": m,
+                "n_above": int(y.size),
+                "lower": m - half,
+                "upper": m + half,
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -690,12 +708,16 @@ def gumbel_frequency_factor(return_period: float | Sequence[float]) -> np.ndarra
     K_T = -(sqrt(6)/pi) (0.5772 + ln(ln(T/(T-1)))) (Chow, Maidment & Mays, 1988,
     *Applied Hydrology*, eq. 12.3.8); K_100 = 3.137.
     """
-    t = np.asarray(_check_periods(return_period if not isinstance(return_period, (int, float)) else [return_period]))
+    t = np.asarray(
+        _check_periods(return_period if not isinstance(return_period, (int, float)) else [return_period])
+    )
     k = -np.sqrt(6) / np.pi * (0.5772 + np.log(np.log(t / (t - 1))))
     return float(k[0]) if isinstance(return_period, (int, float)) else k
 
 
-def _lp3_table(x: np.ndarray, periods: Sequence[float], level: float) -> tuple[pd.DataFrame, dict[str, float]]:
+def _lp3_table(
+    x: np.ndarray, periods: Sequence[float], level: float
+) -> tuple[pd.DataFrame, dict[str, float]]:
     """Log-Pearson type III by moments of log10 values (no regional skew or outlier tests)."""
     y = np.log10(x)
     n = y.size
@@ -871,13 +893,21 @@ def idf_curves(
         if depth:
             v = v / (durations[j] / 60)
         inten[j] = np.mean(v) + k * np.std(v, ddof=1)
-    itab = pd.DataFrame(inten, index=pd.Index(durations, name="duration_min"), columns=[f"T{fmt(t, 0)}" for t in periods])
+    itab = pd.DataFrame(
+        inten, index=pd.Index(durations, name="duration_min"), columns=[f"T{fmt(t, 0)}" for t in periods]
+    )
     forms = []
     for j, t in enumerate(periods):
         try:
-            popt, _ = optimize.curve_fit(
-                _sherman, durations, inten[:, j], p0=[float(inten[0, j] * (durations[0] + 10) ** 0.8), 10.0, 0.8], maxfev=20000
-            )
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", optimize.OptimizeWarning)
+                popt, _ = optimize.curve_fit(
+                    _sherman,
+                    durations,
+                    inten[:, j],
+                    p0=[float(inten[0, j] * (durations[0] + 10) ** 0.8), 10.0, 0.8],
+                    maxfev=20000,
+                )
             fitted = _sherman(durations, *popt)
             r2 = 1 - np.sum((inten[:, j] - fitted) ** 2) / np.sum((inten[:, j] - inten[:, j].mean()) ** 2)
             forms.append({"return_period": t, "c": popt[0], "b": popt[1], "e": popt[2], "r_squared": r2})

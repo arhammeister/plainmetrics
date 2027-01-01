@@ -5,7 +5,7 @@ geophysical work:
 
 - :func:`spectrum`: which frequencies carry the power (periodogram or Welch);
 - :func:`filter_signal`: zero-phase Butterworth low-, high-, band-pass or band-stop;
-- :func:`autocorrelation`: how long a signal remembers itself;
+- :func:`signal_autocorrelation`: how long a signal remembers itself;
 - :func:`snr`: signal-to-noise ratio in decibels;
 - :func:`sta_lta`: short-term / long-term average trigger for events such as earthquakes;
 - :func:`wavelet_energy`: how the energy splits across scales (Haar wavelet).
@@ -35,9 +35,10 @@ from ._field_core import (
     positive_number,
     problem,
     same_length,
+    trapezoid,
 )
 
-__all__ = ["autocorrelation", "filter_signal", "snr", "spectrum", "sta_lta", "wavelet_energy"]
+__all__ = ["signal_autocorrelation", "filter_signal", "snr", "spectrum", "sta_lta", "wavelet_energy"]
 
 
 def _peaks(freq: np.ndarray, psd: np.ndarray, k: int = 3) -> pd.DataFrame:
@@ -45,7 +46,7 @@ def _peaks(freq: np.ndarray, psd: np.ndarray, k: int = 3) -> pd.DataFrame:
     if idx.size == 0:
         idx = np.array([int(np.argmax(psd))])
     top = idx[np.argsort(psd[idx])[::-1][:k]]
-    total = float(np.trapezoid(psd, freq)) if hasattr(np, "trapezoid") else float(np.trapz(psd, freq))
+    total = trapezoid(psd, freq)
     return pd.DataFrame(
         {
             "frequency": freq[top],
@@ -140,7 +141,10 @@ def spectrum(
         ),
     ]
     return make_report(
-        ("Power spectrum" + (" (Welch)" if method == "welch" else " (periodogram)"), "Spektrum daya" + (" (Welch)" if method == "welch" else " (periodogram)")),
+        (
+            "Power spectrum" + (" (Welch)" if method == "welch" else " (periodogram)"),
+            "Spektrum daya" + (" (Welch)" if method == "welch" else " (periodogram)"),
+        ),
         (
             "Splits the signal into waves of different frequencies and shows how strong each one is.",
             "Memecah sinyal menjadi gelombang berbagai frekuensi dan menunjukkan kekuatan masing-masing.",
@@ -157,7 +161,12 @@ def spectrum(
                 ],
             ),
         ],
-        values={"dominant_frequency": dom, "dominant_period": 1 / dom if dom > 0 else float("inf"), "nyquist": nyq, "variance": float(np.var(v))},
+        values={
+            "dominant_frequency": dom,
+            "dominant_period": 1 / dom if dom > 0 else float("inf"),
+            "nyquist": nyq,
+            "variance": float(np.var(v)),
+        },
         tables={"spectrum": table, "peaks": peaks},
         plotter=draw,
     )
@@ -258,7 +267,7 @@ def filter_signal(
     )
 
 
-def autocorrelation(x: Any, max_lag: int | None = None, fs: float = 1.0) -> FieldReport:
+def signal_autocorrelation(x: Any, max_lag: int | None = None, fs: float = 1.0) -> FieldReport:
     """Autocorrelation: how much the signal looks like itself shifted by each lag.
 
     Returns ``.tables["acf"]`` (lag, time, acf) as R's ``acf`` and
@@ -274,7 +283,10 @@ def autocorrelation(x: Any, max_lag: int | None = None, fs: float = 1.0) -> Fiel
     d = v - v.mean()
     denom = float(np.sum(d * d))
     if denom == 0:
-        raise problem("The signal is constant, so it has no autocorrelation.", "Sinyal konstan, sehingga tidak memiliki autokorelasi.")
+        raise problem(
+            "The signal is constant, so it has no autocorrelation.",
+            "Sinyal konstan, sehingga tidak memiliki autokorelasi.",
+        )
     acf = np.array([np.sum(d[: n - k] * d[k:]) / denom for k in range(max_lag + 1)])
     below = np.nonzero(acf < np.exp(-1))[0]
     lag_e = int(below[0]) if below.size else None
@@ -346,12 +358,23 @@ def snr(signal: Any, noise: Any = None, *, reference: Any = None) -> FieldReport
         ps = float(np.mean((s - s.mean()) ** 2))
     pn = float(np.mean((nz - nz.mean()) ** 2))
     if pn == 0:
-        raise problem("The noise has no power, so the ratio is infinite.", "Derau tidak memiliki daya, sehingga rasionya tak hingga.")
+        raise problem(
+            "The noise has no power, so the ratio is infinite.",
+            "Derau tidak memiliki daya, sehingga rasionya tak hingga.",
+        )
     db = 10 * np.log10(ps / pn) if ps > 0 else float("-inf")
     quality = (
         ("excellent (above 30 dB)", "sangat baik (di atas 30 dB)")
         if db > 30
-        else (("good (20-30 dB)", "baik (20-30 dB)") if db > 20 else (("fair (10-20 dB)", "cukup (10-20 dB)") if db > 10 else ("poor (below 10 dB)", "buruk (di bawah 10 dB)")))
+        else (
+            ("good (20-30 dB)", "baik (20-30 dB)")
+            if db > 20
+            else (
+                ("fair (10-20 dB)", "cukup (10-20 dB)")
+                if db > 10
+                else ("poor (below 10 dB)", "buruk (di bawah 10 dB)")
+            )
+        )
     )
     return make_report(
         ("Signal-to-noise ratio", "Rasio sinyal terhadap derau"),
@@ -440,7 +463,9 @@ def sta_lta(
             events.append({"start": start / fs, "end": i / fs, "peak_ratio": float(ratio[start:i].max())})
             active = False
     if active:
-        events.append({"start": start / fs, "end": (v.size - 1) / fs, "peak_ratio": float(ratio[start:].max())})
+        events.append(
+            {"start": start / fs, "end": (v.size - 1) / fs, "peak_ratio": float(ratio[start:].max())}
+        )
     tab = pd.DataFrame(events, columns=["start", "end", "peak_ratio"])
     t = np.arange(v.size) / fs
 
@@ -508,7 +533,9 @@ def wavelet_energy(x: Any, levels: int | None = None, fs: float = 1.0) -> FieldR
     max_levels = int(np.floor(np.log2(v.size)))
     levels = min(8, max_levels) if levels is None else int(levels)
     if not 1 <= levels <= max_levels:
-        raise problem(f"levels must be between 1 and {max_levels}.", f"levels harus antara 1 dan {max_levels}.")
+        raise problem(
+            f"levels must be between 1 and {max_levels}.", f"levels harus antara 1 dan {max_levels}."
+        )
     n = (v.size // 2**levels) * 2**levels
     a = v[:n] - v[:n].mean()
     total = float(np.sum(a**2))
@@ -525,7 +552,14 @@ def wavelet_energy(x: Any, levels: int | None = None, fs: float = 1.0) -> FieldR
                 "energy": float(np.sum(d**2)),
             }
         )
-    rows.append({"level": f"s{levels}", "period_from": 2 ** (levels + 1) / fs, "period_to": np.inf, "energy": float(np.sum(a**2))})
+    rows.append(
+        {
+            "level": f"s{levels}",
+            "period_from": 2 ** (levels + 1) / fs,
+            "period_to": np.inf,
+            "energy": float(np.sum(a**2)),
+        }
+    )
     tab = pd.DataFrame(rows)
     tab["share"] = tab["energy"] / total if total > 0 else np.nan
     top = tab.iloc[int(tab["energy"].idxmax())]

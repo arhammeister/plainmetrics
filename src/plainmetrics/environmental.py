@@ -135,46 +135,42 @@ def seasonal_kendall(
             "Mencari kenaikan atau penurunan tetap dari tahun ke tahun dengan membandingkan Januari dengan Januari, Februari dengan Februari, dan seterusnya.",
         ),
         [Section(("Result", "Hasil"), lines, tab)],
-        values={"S": s_tot, "var_S": v_tot, "z": float(z), "p_value": p, "slope": slope, "tau": float(tau), "trend": bool(trend)},
+        values={
+            "S": s_tot,
+            "var_S": v_tot,
+            "z": float(z),
+            "p_value": p,
+            "slope": slope,
+            "tau": float(tau),
+            "trend": bool(trend),
+        },
         tables={"seasons": tab},
     )
 
 
 def _km_left(x: np.ndarray, detected: np.ndarray) -> tuple[pd.DataFrame, float, float]:
-    """Kaplan-Meier for left-censored data by flipping: returns the table, mean and median."""
+    """Kaplan-Meier for left-censored data by flipping: returns the table, mean and median.
+
+    Reuses the survival module's Kaplan-Meier (pm.kaplan_meier) on the flipped scale.
+    """
+    from .survival import _first_below, _km_table
+
     flip = float(x.max()) + 1.0
     y = flip - x  # left-censored at L becomes right-censored at flip - L
-    order = np.lexsort((~detected, y))  # at ties, events before censorings (survival convention)
-    y, ev = y[order], detected[order]
-    times = np.unique(y[ev])
-    surv = 1.0
-    rows = []
-    for t in times:
-        at_risk = int(np.sum(y >= t))
-        d = int(np.sum((y == t) & ev))
-        surv *= 1 - d / at_risk
-        rows.append({"value": flip - t, "n_at_risk": at_risk, "n_detected": d, "share_below": surv})
-    tab = pd.DataFrame(rows)  # share_below = F(value) on the original scale: P(X < value)
+    km = _km_table(y, detected.astype(int), 1.96, "log")
+    km = km[km["events"] > 0].reset_index(drop=True)
+    times = km["time"].to_numpy(float)
+    surv = km["survival"].to_numpy(float)
+    # share_below = F(value) on the original scale: P(X < value)
+    tab = pd.DataFrame(
+        {"value": flip - times, "n_at_risk": km["n_risk"], "n_detected": km["events"], "share_below": surv}
+    )
     # Mean on the flipped scale: area under the survival curve up to the largest flipped value
     # (R's survfit restricted mean, as used by NADA::cenfit).
-    s_prev, t_prev, area = 1.0, 0.0, 0.0
-    for t, s in zip(times, tab["share_below"], strict=True):
-        area += s_prev * (t - t_prev)
-        s_prev, t_prev = float(s), float(t)
-    area += s_prev * (float(y.max()) - t_prev)
-    mean = flip - area
-    # Median as in R's survfit: the first time the curve reaches 0.5; if it sits exactly at 0.5,
-    # the midpoint between that time and the next one.
-    surv = tab["share_below"].to_numpy(float)
-    median = float("nan")
-    hit = np.nonzero(surv <= 0.5 + 1e-12)[0]
-    if hit.size:
-        k = int(hit[0])
-        t_med = float(times[k])
-        if abs(surv[k] - 0.5) < 1e-12 and k + 1 < times.size:
-            t_med = (t_med + float(times[k + 1])) / 2
-        median = float(flip - t_med)
-    return tab, float(mean), median
+    steps = np.diff(np.concatenate([[0.0], times, [float(y.max())]]))
+    area = float(np.sum(np.concatenate([[1.0], surv]) * steps))
+    t_med = _first_below(times, surv)
+    return tab, float(flip - area), float(flip - t_med)
 
 
 def censored_stats(values: Any, detected: Any = None, limit_marker: str = "<") -> FieldReport:
@@ -260,12 +256,21 @@ def censored_stats(values: Any, detected: Any = None, limit_marker: str = "<") -
             )
         )
     return make_report(
-        ("Statistics for values below a detection limit (Kaplan-Meier)", "Statistik untuk nilai di bawah batas deteksi (Kaplan-Meier)"),
+        (
+            "Statistics for values below a detection limit (Kaplan-Meier)",
+            "Statistik untuk nilai di bawah batas deteksi (Kaplan-Meier)",
+        ),
         (
             "Uses what is known about every value, including 'less than' results, instead of guessing a number for them.",
             "Memakai apa yang diketahui tentang setiap nilai, termasuk hasil 'kurang dari', alih-alih menebak angkanya.",
         ),
         [Section(("Summary", "Ringkasan"), lines, tab)],
-        values={"mean": mean, "median": median, "n": int(x.size), "n_censored": n_c, "mean_is_upper_bound": lowest_censored},
+        values={
+            "mean": mean,
+            "median": median,
+            "n": int(x.size),
+            "n_censored": n_c,
+            "mean_is_upper_bound": lowest_censored,
+        },
         tables={"km": tab},
     )

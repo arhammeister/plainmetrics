@@ -88,7 +88,11 @@ class Distribution:
 
     @property
     def mean(self) -> float:
-        return self.a if self.kind in ("normal", "lognormal", "gumbel", "constant") else float(self.frozen().mean())
+        return (
+            self.a
+            if self.kind in ("normal", "lognormal", "gumbel", "constant")
+            else float(self.frozen().mean())
+        )
 
     @property
     def sd(self) -> float:
@@ -178,7 +182,8 @@ def _n(n: int, name: str = "n") -> int:
 
 def _call(func: Callable[..., Any], samples: Mapping[str, np.ndarray]) -> np.ndarray:
     try:
-        out = np.asarray(func(**samples), dtype=float)
+        with np.errstate(all="ignore"):
+            out = np.asarray(func(**samples), dtype=float)
     except TypeError as exc:
         raise problem(
             "The function must take the input names as arguments, for example def f(load, area): return load / area.",
@@ -247,7 +252,8 @@ def _gradient(func: Callable[..., Any], dists: dict[str, Distribution]) -> np.nd
         dn[i] -= h
         fu = _call(func, {n: np.array([up[j]]) for j, n in enumerate(names)})[0]
         fd = _call(func, {n: np.array([dn[j]]) for j, n in enumerate(names)})[0]
-        grad[i] = (fu - fd) / (2 * h)
+        with np.errstate(all="ignore"):
+            grad[i] = (fu - fd) / (2 * h)
     return grad
 
 
@@ -305,7 +311,9 @@ def propagate(
             f"correlation harus tabel simetris {d} x {d} dengan angka 1 di diagonal.",
         )
     if np.any(np.linalg.eigvalsh(corr) < -1e-10):
-        raise problem("correlation is not a valid correlation table.", "correlation bukan tabel korelasi yang sah.")
+        raise problem(
+            "correlation is not a valid correlation table.", "correlation bukan tabel korelasi yang sah."
+        )
     grad = _gradient(func, dists)
     cov = np.outer(sds, sds) * corr
     var_t = float(grad @ cov @ grad)
@@ -332,11 +340,15 @@ def propagate(
                 "Rumus memberi hasil kosong atau tak hingga untuk sebagian input (misalnya pembagian dengan 0). Persempit rentang input.",
             )
         mean, sd = float(y.mean()), float(y.std(ddof=1))
-        rho = np.array(
-            [float(stats.spearmanr(sample[k], y)[0]) if dists[k].sd > 0 else 0.0 for k in names]
-        )
+        rho = np.array([float(stats.spearmanr(sample[k], y)[0]) if dists[k].sd > 0 else 0.0 for k in names])
         r2 = np.nan_to_num(rho**2)
-        ctab = pd.DataFrame({"input": names, "rank_correlation": rho, "share_of_variance": r2 / r2.sum() if r2.sum() > 0 else r2})
+        ctab = pd.DataFrame(
+            {
+                "input": names,
+                "rank_correlation": rho,
+                "share_of_variance": r2 / r2.sum() if r2.sum() > 0 else r2,
+            }
+        )
         values.update(
             {
                 "mean": mean,
@@ -403,8 +415,12 @@ def propagate(
 
     return make_report(
         (
-            "Uncertainty propagation (" + ("first-order Taylor / GUM" if method == "taylor" else "Latin hypercube") + ")",
-            "Perambatan ketidakpastian (" + ("Taylor orde pertama / GUM" if method == "taylor" else "Latin hypercube") + ")",
+            "Uncertainty propagation ("
+            + ("first-order Taylor / GUM" if method == "taylor" else "Latin hypercube")
+            + ")",
+            "Perambatan ketidakpastian ("
+            + ("Taylor orde pertama / GUM" if method == "taylor" else "Latin hypercube")
+            + ")",
         ),
         (
             "Shows how sure you can be of a calculated result when the inputs are not known exactly.",
@@ -433,7 +449,10 @@ def sobol_indices(
     fixed = {k: v for k, v in dists.items() if v.kind == "constant"}
     d = len(names)
     if d < 2:
-        raise problem("Sobol indices need at least two uncertain inputs.", "Indeks Sobol memerlukan paling sedikit dua input tidak pasti.")
+        raise problem(
+            "Sobol indices need at least two uncertain inputs.",
+            "Indeks Sobol memerlukan paling sedikit dua input tidak pasti.",
+        )
     n = _n(n)
     base = qmc.Sobol(d=2 * d, scramble=True, seed=seed).random(n)
     eps = 1e-12
@@ -448,7 +467,10 @@ def sobol_indices(
     fa, fb = run(a_u), run(b_u)
     var = float(np.var(np.concatenate([fa, fb]), ddof=1))
     if var == 0:
-        raise problem("The result does not vary, so there is nothing to explain.", "Hasil tidak bervariasi, sehingga tidak ada yang perlu dijelaskan.")
+        raise problem(
+            "The result does not vary, so there is nothing to explain.",
+            "Hasil tidak bervariasi, sehingga tidak ada yang perlu dijelaskan.",
+        )
     rows = []
     for i, k in enumerate(names):
         ab = a_u.copy()
@@ -496,7 +518,11 @@ def sobol_indices(
                 tab,
             )
         ],
-        values={"variance": var, **{f"S1_{r['input']}": r["S1"] for _, r in tab.iterrows()}, **{f"ST_{r['input']}": r["ST"] for _, r in tab.iterrows()}},
+        values={
+            "variance": var,
+            **{f"S1_{r['input']}": r["S1"] for _, r in tab.iterrows()},
+            **{f"ST_{r['input']}": r["ST"] for _, r in tab.iterrows()},
+        },
         tables={"indices": tab},
         plotter=draw,
     )
@@ -529,8 +555,11 @@ def stress_strength(strength: Any, stress: Any) -> FieldReport:
         ``.values``: ``reliability``, ``p_failure``, ``beta`` (reliability index),
         ``safety_factor`` (mean strength / mean stress) and ``safety_margin``.
     """
+
     def as_dist(v: Any, name: str) -> Distribution | np.ndarray:
-        if isinstance(v, (tuple, Mapping, Distribution)) or (isinstance(v, list) and len(v) == 2 and name == ""):
+        if isinstance(v, (tuple, Mapping, Distribution)) or (
+            isinstance(v, list) and len(v) == 2 and name == ""
+        ):
             return _parse(name, v)
         return numbers(v, name, min_n=10)
 
@@ -540,12 +569,12 @@ def stress_strength(strength: Any, stress: Any) -> FieldReport:
     if isinstance(rr, Distribution) and isinstance(ss, Distribution):
         mr, sr, ms, s_s = rr.mean, rr.sd, ss.mean, ss.sd
         if rr.kind == ss.kind == "normal":
-            beta = (mr - ms) / np.sqrt(sr**2 + s_s**2)
+            beta = float((mr - ms) / np.sqrt(sr**2 + s_s**2))
             rel = float(stats.norm.cdf(beta))
             method = "exact (normal)"
         elif rr.kind == ss.kind == "lognormal":
             vr, vs = np.log(1 + (sr / mr) ** 2), np.log(1 + (s_s / ms) ** 2)
-            beta = (np.log(mr / ms) - 0.5 * (vr - vs)) / np.sqrt(vr + vs)
+            beta = float((np.log(mr / ms) - 0.5 * (vr - vs)) / np.sqrt(vr + vs))
             rel = float(stats.norm.cdf(beta))
             method = "exact (lognormal)"
         else:
@@ -553,13 +582,22 @@ def stress_strength(strength: Any, stress: Any) -> FieldReport:
 
             lo = min(rr.ppf(np.array([1e-10]))[0], ss.ppf(np.array([1e-10]))[0])
             hi = max(rr.ppf(np.array([1 - 1e-10]))[0], ss.ppf(np.array([1 - 1e-10]))[0])
-            rel = float(integrate.quad(lambda v: float(ss.cdf(np.array([v]))[0] * rr.pdf(np.array([v]))[0]), lo, hi, limit=200)[0])
+            rel = float(
+                integrate.quad(
+                    lambda v: float(ss.cdf(np.array([v]))[0] * rr.pdf(np.array([v]))[0]), lo, hi, limit=200
+                )[0]
+            )
             beta = float(stats.norm.ppf(rel))
     else:
         r_s = rr if isinstance(rr, np.ndarray) else rr.ppf(_lhs_unit(20000, 1, 1)[:, 0])
         s_s_ = ss if isinstance(ss, np.ndarray) else ss.ppf(_lhs_unit(20000, 1, 2)[:, 0])
         rel = _interference_samples(r_s, s_s_)
-        mr, sr, ms, s_s = float(r_s.mean()), float(r_s.std(ddof=1)), float(s_s_.mean()), float(s_s_.std(ddof=1))
+        mr, sr, ms, s_s = (
+            float(r_s.mean()),
+            float(r_s.std(ddof=1)),
+            float(s_s_.mean()),
+            float(s_s_.std(ddof=1)),
+        )
         beta = float(stats.norm.ppf(min(max(rel, 1e-15), 1 - 1e-15)))
         method = "from data"
     pf = 1 - rel
@@ -630,7 +668,10 @@ def form(
     names = list(dists)
     rand = [k for k in names if dists[k].kind != "constant"]
     if not rand:
-        raise problem("FORM needs at least one uncertain input.", "FORM memerlukan paling sedikit satu input tidak pasti.")
+        raise problem(
+            "FORM needs at least one uncertain input.",
+            "FORM memerlukan paling sedikit satu input tidak pasti.",
+        )
 
     def to_x(u: np.ndarray) -> dict[str, np.ndarray]:
         x = {k: np.array([dists[k].a]) for k in names if dists[k].kind == "constant"}
@@ -649,7 +690,7 @@ def form(
     # Hasofer-Lind / Rackwitz-Fiessler steps first (fast for most problems) ...
     it = 0
     converged = False
-    for it in range(1, int(max_iter) + 1):
+    for it in range(1, int(max_iter) + 1):  # noqa: B007 - read after the loop
         gu = g(u)
         h = 1e-6
         grad = np.array([(g(u + h * e) - g(u - h * e)) / (2 * h) for e in np.eye(u.size)])
@@ -740,7 +781,12 @@ def _events(tree: Gate, out: list[str]) -> None:
         if tree not in out:
             out.append(tree)
         return
-    if not isinstance(tree, (tuple, list)) or len(tree) < 3 or str(tree[0]).lower() not in ("and", "or") and not str(tree[0]).lower().startswith(("vote", "k/")):
+    if (
+        not isinstance(tree, (tuple, list))
+        or len(tree) < 3
+        or str(tree[0]).lower() not in ("and", "or")
+        and not str(tree[0]).lower().startswith(("vote", "k/"))
+    ):
         raise problem(
             "A fault tree is a basic event name or a tuple such as ('or', 'pump fails', ('and', 'valve A', 'valve B')). "
             "Gates: 'and', 'or' or ('vote', k, ...) for k-out-of-n.",
@@ -771,7 +817,10 @@ def _cut_sets(tree: Gate) -> list[frozenset[str]]:
     if gate.startswith(("vote", "k/")):
         k = int(tree[1])
         kids = list(tree[2:])
-        expanded: Gate = ("or", *[("and", *combo) if len(combo) > 1 else combo[0] for combo in itertools.combinations(kids, k)])
+        expanded: Gate = (
+            "or",
+            *[("and", *combo) if len(combo) > 1 else combo[0] for combo in itertools.combinations(kids, k)],
+        )
         return _cut_sets(expanded)
     parts = [_cut_sets(c) for c in tree[1:]]
     if gate == "or":
@@ -813,7 +862,9 @@ def fault_tree(tree: Gate, probabilities: Mapping[str, float]) -> FieldReport:
     for k in names:
         v = float(probabilities[k])
         if not 0 <= v <= 1:
-            raise problem(f"The chance of {k!r} must be between 0 and 1.", f"Peluang {k!r} harus antara 0 dan 1.")
+            raise problem(
+                f"The chance of {k!r} must be between 0 and 1.", f"Peluang {k!r} harus antara 0 dan 1."
+            )
         p[k] = v
     if len(names) > 20:
         raise problem(
@@ -833,7 +884,10 @@ def fault_tree(tree: Gate, probabilities: Mapping[str, float]) -> FieldReport:
             return float(np.sum(probs * hit))
         i = names.index(event)
         others = [j for j in range(m) if j != i]
-        w = np.prod(np.where(states[:, others], [p[names[j]] for j in others], [1 - p[names[j]] for j in others]), axis=1)
+        w = np.prod(
+            np.where(states[:, others], [p[names[j]] for j in others], [1 - p[names[j]] for j in others]),
+            axis=1,
+        )
         mask = states[:, i] == value
         return float(np.sum(w[mask] * hit[mask]))
 
@@ -903,4 +957,3 @@ def fault_tree(tree: Gate, probabilities: Mapping[str, float]) -> FieldReport:
         values={"p_top": ptop, "n_cut_sets": len(ctab)},
         tables={"cut_sets": ctab, "importance": itab},
     )
-

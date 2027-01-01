@@ -302,7 +302,9 @@ def _fit_one(emp: pd.DataFrame, model: str, nugget: bool) -> tuple[VariogramMode
         s = start.copy()
         s[1] = start[1] * scale
         try:
-            res = optimize.least_squares(resid, s, bounds=(lower, upper), x_scale="jac", xtol=1e-12, ftol=1e-12, gtol=1e-12)
+            res = optimize.least_squares(
+                resid, s, bounds=(lower, upper), x_scale="jac", xtol=1e-12, ftol=1e-12, gtol=1e-12
+            )
         except ValueError:  # pragma: no cover - start outside bounds cannot happen
             continue
         if best is None or res.cost < best.cost:
@@ -494,7 +496,9 @@ def _krige_core(
         py = (ny[:, None] + offsets[None, :, 1]).ravel()
         c0 = vm.covariance(_dist(xs, ys, px, py)).reshape(n, nx.size, k).mean(axis=2)
         # Block averages carry no nugget (it is point-support noise), as in gstat.
-        inner = vm.psill - (vm.gamma(_dist(offsets[:, 0], offsets[:, 1], offsets[:, 0], offsets[:, 1])) - vm.nugget)
+        inner = vm.psill - (
+            vm.gamma(_dist(offsets[:, 0], offsets[:, 1], offsets[:, 0], offsets[:, 1])) - vm.nugget
+        )
         inner[np.diag_indices_from(inner)] = vm.psill
         cself = np.full(nx.size, float(inner.mean()))
     if method == "simple":
@@ -588,7 +592,11 @@ def krige(
         ax.set_ylabel("y")
         ax.set_aspect("equal", adjustable="datalim")
 
-    word = {"ordinary": ("Ordinary", "Ordinary"), "universal": ("Universal", "Universal"), "simple": ("Simple", "Simple")}[method]
+    word = {
+        "ordinary": ("Ordinary", "Ordinary"),
+        "universal": ("Universal", "Universal"),
+        "simple": ("Simple", "Simple"),
+    }[method]
     what = ("blocks", "blok") if block is not None else ("points", "titik")
     return make_report(
         (f"{word[0]} kriging", f"Kriging {word[1].lower()}"),
@@ -628,14 +636,21 @@ def krige(
                 ],
             ),
         ],
-        values={"n": int(zs.size), "m": int(nx.size), "mean_prediction": float(pred.mean()), "max_sd": float(np.sqrt(var).max())},
+        values={
+            "n": int(zs.size),
+            "m": int(nx.size),
+            "mean_prediction": float(pred.mean()),
+            "max_sd": float(np.sqrt(var).max()),
+        },
         tables={"predictions": table},
         fitted=vm,
         plotter=draw,
     )
 
 
-def _idw_core(xs: np.ndarray, ys: np.ndarray, zs: np.ndarray, nx: np.ndarray, ny: np.ndarray, power: float) -> np.ndarray:
+def _idw_core(
+    xs: np.ndarray, ys: np.ndarray, zs: np.ndarray, nx: np.ndarray, ny: np.ndarray, power: float
+) -> np.ndarray:
     d = _dist(nx, ny, xs, ys)
     out = np.empty(nx.size)
     for i in range(nx.size):
@@ -706,7 +721,13 @@ def idw(
 
 
 def _loo(
-    xs: np.ndarray, ys: np.ndarray, zs: np.ndarray, how: str, vm: VariogramModel | None, power: float, method: str
+    xs: np.ndarray,
+    ys: np.ndarray,
+    zs: np.ndarray,
+    how: str,
+    vm: VariogramModel | None,
+    power: float,
+    method: str,
 ) -> pd.DataFrame:
     rows = []
     for i in range(zs.size):
@@ -719,7 +740,9 @@ def _loo(
             assert vm is not None  # noqa: S101
             pp, vv = _krige_core(xs[m], ys[m], zs[m], xs[i : i + 1], ys[i : i + 1], vm, method, None, None)
             p, v = float(pp[0]), float(max(vv[0], 0.0))
-        rows.append({"x": xs[i], "y": ys[i], "observed": zs[i], "predicted": p, "variance": v, "residual": zs[i] - p})
+        rows.append(
+            {"x": xs[i], "y": ys[i], "observed": zs[i], "predicted": p, "variance": v, "residual": zs[i] - p}
+        )
     out = pd.DataFrame(rows)
     out["zscore"] = out["residual"] / np.sqrt(out["variance"])
     return out
@@ -826,9 +849,19 @@ def compare_interpolators(
     """Compare ordinary kriging with IDW (several powers) by leave-one-out errors and pick the best."""
     xs, ys, zs = _xyz(data, value, x, y)
     vm = _model_of(model, xs, ys, zs)
-    rows = [{"method": f"ordinary kriging ({vm.model})", **_cv_summary(_loo(xs, ys, zs, "kriging", vm, 2.0, "ordinary"))}]
+    rows = [
+        {
+            "method": f"ordinary kriging ({vm.model})",
+            **_cv_summary(_loo(xs, ys, zs, "kriging", vm, 2.0, "ordinary")),
+        }
+    ]
     for p in powers:
-        rows.append({"method": f"IDW power {fmt(float(p), 1)}", **_cv_summary(_loo(xs, ys, zs, "idw", None, positive_number(p, "power"), "ordinary"))})
+        rows.append(
+            {
+                "method": f"IDW power {fmt(float(p), 1)}",
+                **_cv_summary(_loo(xs, ys, zs, "idw", None, positive_number(p, "power"), "ordinary")),
+            }
+        )
     t = pd.DataFrame(rows).drop(columns=["mean_squared_z"], errors="ignore")
     best = t.loc[t["rmse"].idxmin(), "method"]
     return make_report(
@@ -860,7 +893,9 @@ def compare_interpolators(
     )
 
 
-def grade_tonnage(grades: Any, tonnage: Any = 1.0, cutoffs: Sequence[float] | None = None, unit: str = "") -> FieldReport:
+def grade_tonnage(
+    grades: Any, tonnage: Any = 1.0, cutoffs: Sequence[float] | None = None, unit: str = ""
+) -> FieldReport:
     """Grade-tonnage table: tonnage, mean grade and metal content above each cut-off grade.
 
     Parameters
@@ -880,13 +915,23 @@ def grade_tonnage(grades: Any, tonnage: Any = 1.0, cutoffs: Sequence[float] | No
         t = np.full(g.size, float(t[0]))
     t = numbers(t, "tonnage", nonnegative=True, drop_missing=False)
     same_length(grades=g, tonnage=t)
-    cuts = np.linspace(g.min(), g.max(), 20, endpoint=False) if cutoffs is None else numbers(cutoffs, "cutoffs")
+    cuts = (
+        np.linspace(g.min(), g.max(), 20, endpoint=False) if cutoffs is None else numbers(cutoffs, "cutoffs")
+    )
     rows = []
     for c in np.sort(cuts):
         m = g >= c
         tons = float(t[m].sum())
         mg = float(np.sum(g[m] * t[m]) / tons) if tons > 0 else float("nan")
-        rows.append({"cutoff": float(c), "tonnage": tons, "mean_grade": mg, "metal": tons * mg if tons > 0 else 0.0, "share_of_tonnage": tons / float(t.sum())})
+        rows.append(
+            {
+                "cutoff": float(c),
+                "tonnage": tons,
+                "mean_grade": mg,
+                "metal": tons * mg if tons > 0 else 0.0,
+                "share_of_tonnage": tons / float(t.sum()),
+            }
+        )
     tab = pd.DataFrame(rows)
 
     def draw(ax: Any, **_: Any) -> None:
@@ -924,7 +969,10 @@ def grade_tonnage(grades: Any, tonnage: Any = 1.0, cutoffs: Sequence[float] | No
                 tab,
             )
         ],
-        values={"total_tonnage": float(t.sum()), "mean_grade": float(np.sum(g * t) / t.sum()) if t.sum() > 0 else float("nan")},
+        values={
+            "total_tonnage": float(t.sum()),
+            "mean_grade": float(np.sum(g * t) / t.sum()) if t.sum() > 0 else float("nan"),
+        },
         tables={"grade_tonnage": tab},
         plotter=draw,
     )

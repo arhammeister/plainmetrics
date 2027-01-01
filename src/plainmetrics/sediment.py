@@ -121,10 +121,14 @@ def grain_size(sizes: Any, weights: Any, unit: str = "mm") -> FieldReport:
     w = numbers(weights, "weights", nonnegative=True, drop_missing=False)
     same_length(sizes=s, weights=w)
     if unit != "phi" and np.any(s <= 0):
-        raise problem("Sizes in mm or micrometres must be above 0.", "Ukuran dalam mm atau mikrometer harus di atas 0.")
+        raise problem(
+            "Sizes in mm or micrometres must be above 0.", "Ukuran dalam mm atau mikrometer harus di atas 0."
+        )
     phi = s if unit == "phi" else -np.log2(s / (1000.0 if unit == "um" else 1.0))
     if w.sum() <= 0 or s.size < 3:
-        raise problem("Need at least 3 fractions with some weight.", "Perlu paling sedikit 3 fraksi dengan berat.")
+        raise problem(
+            "Need at least 3 fractions with some weight.", "Perlu paling sedikit 3 fraksi dengan berat."
+        )
     order = np.argsort(phi)  # coarse (small phi) to fine
     phi, w = phi[order], w[order]
     pct = 100 * w / w.sum()
@@ -227,9 +231,11 @@ def _quasi_independence(counts: np.ndarray, max_iter: int = 10000) -> np.ndarray
     for _ in range(max_iter):
         e *= (rows / np.maximum(e.sum(axis=1), 1e-300))[:, None]
         e *= (cols / np.maximum(e.sum(axis=0), 1e-300))[None, :]
-        if np.allclose(e.sum(axis=1), rows, rtol=1e-15, atol=1e-13) and np.allclose(e.sum(axis=0), cols, rtol=1e-15, atol=1e-13):
+        if np.allclose(e.sum(axis=1), rows, rtol=1e-15, atol=1e-13) and np.allclose(
+            e.sum(axis=0), cols, rtol=1e-15, atol=1e-13
+        ):
             break
-    return e
+    return np.asarray(e)
 
 
 def markov_facies(sequence: Sequence[Any], embedded: bool | None = None, alpha: float = 0.05) -> FieldReport:
@@ -277,7 +283,10 @@ def markov_facies(sequence: Sequence[Any], embedded: bool | None = None, alpha: 
         )
     if embedded:
         if m < 3:
-            raise problem("An embedded chain needs at least 3 facies.", "Rantai tertanam memerlukan paling sedikit 3 fasies.")
+            raise problem(
+                "An embedded chain needs at least 3 facies.",
+                "Rantai tertanam memerlukan paling sedikit 3 fasies.",
+            )
         exp = _quasi_independence(counts)
         df = (m - 1) ** 2 - m
     else:
@@ -285,12 +294,18 @@ def markov_facies(sequence: Sequence[Any], embedded: bool | None = None, alpha: 
         df = (m - 1) ** 2
     mask = exp > 0
     chi2 = float(np.sum((counts[mask] - exp[mask]) ** 2 / exp[mask]))
-    g2 = float(2 * np.sum(counts[mask & (counts > 0)] * np.log(counts[mask & (counts > 0)] / exp[mask & (counts > 0)])))
+    g2 = float(
+        2
+        * np.sum(counts[mask & (counts > 0)] * np.log(counts[mask & (counts > 0)] / exp[mask & (counts > 0)]))
+    )
     p = float(stats.chi2.sf(chi2, df)) if df > 0 else float("nan")
     with np.errstate(invalid="ignore", divide="ignore"):
         prob = np.nan_to_num(counts / counts.sum(axis=1, keepdims=True))
         eprob = np.nan_to_num(exp / exp.sum(axis=1, keepdims=True))
-    frame = lambda a: pd.DataFrame(a, index=states, columns=states)  # noqa: E731
+
+    def frame(a: np.ndarray) -> pd.DataFrame:
+        return pd.DataFrame(a, index=states, columns=states)
+
     diff = prob - eprob
     i, j = np.unravel_index(np.argmax(diff), diff.shape)
     small = bool(np.mean(exp[mask] < 5) > 0.2)
@@ -311,8 +326,12 @@ def markov_facies(sequence: Sequence[Any], embedded: bool | None = None, alpha: 
             c=fmt(chi2),
             df=df,
             p=p_phrase(p),
-            v_en="the order looks random" if random else "the beds follow a preferred order (a cyclic or Markov pattern)",
-            v_id="urutannya tampak acak" if random else "lapisan mengikuti urutan tertentu (pola siklus atau Markov)",
+            v_en="the order looks random"
+            if random
+            else "the beds follow a preferred order (a cyclic or Markov pattern)",
+            v_id="urutannya tampak acak"
+            if random
+            else "lapisan mengikuti urutan tertentu (pola siklus atau Markov)",
         ),
         line(
             "Most preferred transition: {a} -> {b} ({o} observed vs {e} expected probability).",
@@ -338,7 +357,12 @@ def markov_facies(sequence: Sequence[Any], embedded: bool | None = None, alpha: 
         ),
         [Section(("Transitions", "Transisi"), lines, frame(prob))],
         values={"chi2": chi2, "g2": g2, "df": df, "p_value": p, "embedded": embedded},
-        tables={"counts": frame(counts), "probabilities": frame(prob), "expected": frame(exp), "difference": frame(diff)},
+        tables={
+            "counts": frame(counts),
+            "probabilities": frame(prob),
+            "expected": frame(exp),
+            "difference": frame(diff),
+        },
     )
 
 
@@ -354,7 +378,11 @@ def _rarefy(counts: np.ndarray, size: int) -> tuple[float, float]:
     for i in range(s):
         for j in range(i + 1, s):
             nij = n - counts[i] - counts[j]
-            pij = np.exp(lc(nij + 1) + lc(n - size + 1) - lc(nij - size + 1) - lc(n + 1)) if nij >= size else 0.0
+            pij = (
+                np.exp(lc(nij + 1) + lc(n - size + 1) - lc(nij - size + 1) - lc(n + 1))
+                if nij >= size
+                else 0.0
+            )
             var += 2 * (pij - p[i] * p[j])
     return expected, float(np.sqrt(max(var, 0.0)))
 
@@ -385,7 +413,9 @@ def diversity(counts: Any, names: Sequence[str] | None = None, rarefy_to: int | 
         counts = list(counts.values())
     c = numbers(counts, "counts", nonnegative=True, drop_missing=False)
     if np.any(c != np.round(c)):
-        raise problem("Counts must be whole numbers of individuals.", "Hitungan harus bilangan bulat individu.")
+        raise problem(
+            "Counts must be whole numbers of individuals.", "Hitungan harus bilangan bulat individu."
+        )
     labels = list(names) if names is not None else [f"sp{i + 1}" for i in range(c.size)]
     if len(labels) != c.size:
         raise problem("names must have one name per count.", "names harus berisi satu nama per hitungan.")

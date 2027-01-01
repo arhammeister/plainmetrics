@@ -51,10 +51,12 @@ def _groups(score: Any, truth: Any) -> tuple[np.ndarray, np.ndarray]:
             "truth must have exactly two groups (for example 0/1 or 'healthy'/'sick').",
             "truth harus tepat dua kelompok (misalnya 0/1 atau 'sehat'/'sakit').",
         )
-    pos_label = 1 if set(vals) <= {0, 1, True, False} else sorted(vals, key=str)[-1]
+    pos_label = 1 if set(vals) <= {0, 1} else sorted(vals, key=str)[-1]
     pos = y == pos_label
     if pos.sum() < 2 or (~pos).sum() < 2:
-        raise problem("Each group needs at least 2 cases.", "Setiap kelompok memerlukan paling sedikit 2 kasus.")
+        raise problem(
+            "Each group needs at least 2 cases.", "Setiap kelompok memerlukan paling sedikit 2 kasus."
+        )
     return s[pos], s[~pos]
 
 
@@ -70,7 +72,9 @@ def _auc_var(v10: np.ndarray, v01: np.ndarray) -> float:
     return float(np.var(v10, ddof=1) / v10.size + np.var(v01, ddof=1) / v01.size)
 
 
-def roc_curve(score: Any, truth: Any, other: Any = None, level: float = 0.95, higher_is_positive: bool | None = None) -> FieldReport:
+def roc_curve(
+    score: Any, truth: Any, other: Any = None, level: float = 0.95, higher_is_positive: bool | None = None
+) -> FieldReport:
     """ROC curve and AUC: how well a score tells two groups apart.
 
     Parameters
@@ -105,7 +109,11 @@ def roc_curve(score: Any, truth: Any, other: Any = None, level: float = 0.95, hi
     z = float(stats.norm.ppf(0.5 + level / 2))
     lo, hi = max(0.0, auc - z * np.sqrt(var)), min(1.0, auc + z * np.sqrt(var))
     allv = np.unique(np.concatenate([cases, controls]))
-    cuts = np.concatenate([[-np.inf], (allv[:-1] + allv[1:]) / 2, [np.inf]]) if higher_is_positive else np.concatenate([[np.inf], (allv[::-1][:-1] + allv[::-1][1:]) / 2, [-np.inf]])
+    cuts = (
+        np.concatenate([[-np.inf], (allv[:-1] + allv[1:]) / 2, [np.inf]])
+        if higher_is_positive
+        else np.concatenate([[np.inf], (allv[::-1][:-1] + allv[::-1][1:]) / 2, [-np.inf]])
+    )
     if higher_is_positive:
         sens = np.array([np.mean(cases >= c) for c in cuts])
         spec = np.array([np.mean(controls < c) for c in cuts])
@@ -130,7 +138,15 @@ def roc_curve(score: Any, truth: Any, other: Any = None, level: float = 0.95, hi
     grade = (
         ("no better than a coin toss", "tidak lebih baik dari lempar koin")
         if auc < 0.6
-        else (("poor", "lemah") if auc < 0.7 else (("acceptable", "dapat diterima") if auc < 0.8 else (("excellent", "sangat baik") if auc < 0.9 else ("outstanding", "luar biasa"))))
+        else (
+            ("poor", "lemah")
+            if auc < 0.7
+            else (
+                ("acceptable", "dapat diterima")
+                if auc < 0.8
+                else (("excellent", "sangat baik") if auc < 0.9 else ("outstanding", "luar biasa"))
+            )
+        )
     )
     lines = [
         line(
@@ -240,10 +256,15 @@ def diagnostic_test(
         tp, fp, fn, tn = int(np.sum(p & a)), int(np.sum(p & ~a)), int(np.sum(~p & a)), int(np.sum(~p & ~a))
     counts = [tp, fp, fn, tn]
     if any(c is None for c in counts) or any(int(c) < 0 for c in counts if c is not None):
-        raise problem("Give tp, fp, fn and tn (counts of 0 or more), or predicted= and actual=.", "Berikan tp, fp, fn, dan tn (hitungan 0 atau lebih), atau predicted= dan actual=.")
+        raise problem(
+            "Give tp, fp, fn and tn (counts of 0 or more), or predicted= and actual=.",
+            "Berikan tp, fp, fn, dan tn (hitungan 0 atau lebih), atau predicted= dan actual=.",
+        )
     tp_, fp_, fn_, tn_ = (int(c) for c in counts if c is not None)
     if tp_ + fn_ == 0 or fp_ + tn_ == 0:
-        raise problem("The table needs both positive and negative cases.", "Tabel memerlukan kasus positif dan negatif.")
+        raise problem(
+            "The table needs both positive and negative cases.", "Tabel memerlukan kasus positif dan negatif."
+        )
     rows = []
 
     def add(name: str, k: int, n: int) -> float:
@@ -255,7 +276,9 @@ def diagnostic_test(
     sens = add("sensitivity", tp_, tp_ + fn_)
     spec = add("specificity", tn_, tn_ + fp_)
     acc = add("accuracy", tp_ + tn_, tp_ + fp_ + fn_ + tn_)
-    prev = (tp_ + fn_) / (tp_ + fp_ + fn_ + tn_) if prevalence is None else probability(prevalence, "prevalence")
+    prev = (
+        (tp_ + fn_) / (tp_ + fp_ + fn_ + tn_) if prevalence is None else probability(prevalence, "prevalence")
+    )
     if prevalence is None:
         ppv = add("positive predictive value", tp_, tp_ + fp_)
         npv = add("negative predictive value", tn_, tn_ + fn_)
@@ -263,8 +286,22 @@ def diagnostic_test(
         ppv = sens * prev / (sens * prev + (1 - spec) * (1 - prev))
         npv = spec * (1 - prev) / (spec * (1 - prev) + (1 - sens) * prev)
         rows += [
-            {"measure": "positive predictive value", "estimate": ppv, "lower": np.nan, "upper": np.nan, "k": np.nan, "n": np.nan},
-            {"measure": "negative predictive value", "estimate": npv, "lower": np.nan, "upper": np.nan, "k": np.nan, "n": np.nan},
+            {
+                "measure": "positive predictive value",
+                "estimate": ppv,
+                "lower": np.nan,
+                "upper": np.nan,
+                "k": np.nan,
+                "n": np.nan,
+            },
+            {
+                "measure": "negative predictive value",
+                "estimate": npv,
+                "lower": np.nan,
+                "upper": np.nan,
+                "k": np.nan,
+                "n": np.nan,
+            },
         ]
     lr_pos = sens / (1 - spec) if spec < 1 else float("inf")
     lr_neg = (1 - sens) / spec if spec > 0 else float("inf")
@@ -299,8 +336,23 @@ def diagnostic_test(
             "Mengukur seberapa sering tes ya/tidak benar untuk kasus positif dan negatif.",
         ),
         [Section(("Result", "Hasil"), lines, tab)],
-        values={"sensitivity": sens, "specificity": spec, "accuracy": acc, "ppv": ppv, "npv": npv, "lr_positive": lr_pos, "lr_negative": lr_neg, "prevalence": prev},
-        tables={"measures": tab, "counts": pd.DataFrame({"actual positive": [tp_, fn_], "actual negative": [fp_, tn_]}, index=["test positive", "test negative"])},
+        values={
+            "sensitivity": sens,
+            "specificity": spec,
+            "accuracy": acc,
+            "ppv": ppv,
+            "npv": npv,
+            "lr_positive": lr_pos,
+            "lr_negative": lr_neg,
+            "prevalence": prev,
+        },
+        tables={
+            "measures": tab,
+            "counts": pd.DataFrame(
+                {"actual positive": [tp_, fn_], "actual negative": [fp_, tn_]},
+                index=["test positive", "test negative"],
+            ),
+        },
     )
 
 
@@ -331,7 +383,10 @@ def agreement(rater1: Any, rater2: Any, weights: str | None = None, level: float
     table = pd.crosstab(pd.Categorical(a, cats), pd.Categorical(b, cats), dropna=False).to_numpy(float)
     wt = {None: None, "linear": "linear", "quadratic": "quadratic"}.get(weights, "bad")
     if wt == "bad":
-        raise problem("weights must be None, 'linear' or 'quadratic'.", "weights harus None, 'linear', atau 'quadratic'.")
+        raise problem(
+            "weights must be None, 'linear' or 'quadratic'.",
+            "weights harus None, 'linear', atau 'quadratic'.",
+        )
     res = cohens_kappa(table, wt=wt) if wt else cohens_kappa(table)
     kappa = float(res.kappa)
     se = float(res.std_kappa)
@@ -341,7 +396,15 @@ def agreement(rater1: Any, rater2: Any, weights: str | None = None, level: float
     word = (
         ("poor", "buruk")
         if kappa < 0.2
-        else (("fair", "cukup") if kappa < 0.4 else (("moderate", "sedang") if kappa < 0.6 else (("substantial", "besar") if kappa < 0.8 else ("almost perfect", "hampir sempurna"))))
+        else (
+            ("fair", "cukup")
+            if kappa < 0.4
+            else (
+                ("moderate", "sedang")
+                if kappa < 0.6
+                else (("substantial", "besar") if kappa < 0.8 else ("almost perfect", "hampir sempurna"))
+            )
+        )
     )
     lines = [
         line(
@@ -361,18 +424,29 @@ def agreement(rater1: Any, rater2: Any, weights: str | None = None, level: float
         ),
     ]
     return make_report(
-        ("Cohen's kappa" + (f" ({weights} weights)" if weights else ""), "Kappa Cohen" + (f" (bobot {weights})" if weights else "")),
+        (
+            "Cohen's kappa" + (f" ({weights} weights)" if weights else ""),
+            "Kappa Cohen" + (f" (bobot {weights})" if weights else ""),
+        ),
         (
             "Measures how often two raters give the same category, beyond what chance would give.",
             "Mengukur seberapa sering dua penilai memberi kategori yang sama, melebihi yang diberikan kebetulan.",
         ),
-        [Section(("Result", "Hasil"), lines, pd.DataFrame(table, index=[str(c) for c in cats], columns=[str(c) for c in cats]))],
+        [
+            Section(
+                ("Result", "Hasil"),
+                lines,
+                pd.DataFrame(table, index=[str(c) for c in cats], columns=[str(c) for c in cats]),
+            )
+        ],
         values={"kappa": kappa, "se": se, "lower": lo, "upper": hi, "observed_agreement": p_obs},
         tables={"table": pd.DataFrame(table, index=[str(c) for c in cats], columns=[str(c) for c in cats])},
     )
 
 
-def benchmark(a: Any, b: Any, paired: bool = False, level: float = 0.95, lower_is_better: bool = True, unit: str = "s") -> FieldReport:
+def benchmark(
+    a: Any, b: Any, paired: bool = False, level: float = 0.95, lower_is_better: bool = True, unit: str = "s"
+) -> FieldReport:
     """Compare two systems' run times (or latencies, energy...): ratio of geometric means with a range.
 
     Parameters
@@ -431,8 +505,12 @@ def benchmark(a: Any, b: Any, paired: bool = False, level: float = 0.95, lower_i
         line(
             "{verdict_en}",
             "{verdict_id}",
-            verdict_en=("B is clearly better." if better else "B is clearly worse.") if clear else "The difference could be noise: run more repetitions or remove outside load.",
-            verdict_id=("B jelas lebih baik." if better else "B jelas lebih buruk.") if clear else "Perbedaannya bisa jadi derau: jalankan lebih banyak ulangan atau hilangkan beban luar.",
+            verdict_en=("B is clearly better." if better else "B is clearly worse.")
+            if clear
+            else "The difference could be noise: run more repetitions or remove outside load.",
+            verdict_id=("B jelas lebih baik." if better else "B jelas lebih buruk.")
+            if clear
+            else "Perbedaannya bisa jadi derau: jalankan lebih banyak ulangan atau hilangkan beban luar.",
         ),
         line(
             "Geometric means: A = {ga} {u}, B = {gb} {u}. Ratios of run times are compared on a log scale because timings are skewed.",
@@ -449,5 +527,12 @@ def benchmark(a: Any, b: Any, paired: bool = False, level: float = 0.95, lower_i
             "Membandingkan pengukuran dua sistem sebagai rasio, dengan rentang yang menunjukkan kepastian perbandingan.",
         ),
         [Section(("Result", "Hasil"), lines)],
-        values={"ratio": ratio, "lower": lo, "upper": hi, "p_value": p, "speedup": 1 / ratio, "df": float(df)},
+        values={
+            "ratio": ratio,
+            "lower": lo,
+            "upper": hi,
+            "p_value": p,
+            "speedup": 1 / ratio,
+            "df": float(df),
+        },
     )

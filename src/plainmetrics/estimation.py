@@ -44,12 +44,17 @@ def _matrix(a: Any, name: str, shape: tuple[int | None, int | None] | None = Non
     except (TypeError, ValueError) as exc:
         raise problem(f"{name} must be a table of numbers.", f"{name} harus tabel angka.") from exc
     if not np.all(np.isfinite(m)):
-        raise problem(f"{name} has missing or infinite values.", f"{name} memiliki nilai kosong atau tak hingga.")
+        raise problem(
+            f"{name} has missing or infinite values.", f"{name} memiliki nilai kosong atau tak hingga."
+        )
     if shape is not None:
         r, c = shape
         if (r is not None and m.shape[0] != r) or (c is not None and m.shape[1] != c):
             want = f"{r if r is not None else 'any'} x {c if c is not None else 'any'}"
-            raise problem(f"{name} must be {want}; got {m.shape[0]} x {m.shape[1]}.", f"{name} harus {want}; yang ada {m.shape[0]} x {m.shape[1]}.")
+            raise problem(
+                f"{name} must be {want}; got {m.shape[0]} x {m.shape[1]}.",
+                f"{name} harus {want}; yang ada {m.shape[0]} x {m.shape[1]}.",
+            )
     return m
 
 
@@ -92,7 +97,10 @@ def least_squares(
     b = numbers(observations, "observations", drop_missing=False)
     n, u = a.shape
     if b.size != n:
-        raise problem(f"There are {n} observation equations but {b.size} observations.", f"Ada {n} persamaan observasi tetapi {b.size} observasi.")
+        raise problem(
+            f"There are {n} observation equations but {b.size} observations.",
+            f"Ada {n} persamaan observasi tetapi {b.size} observasi.",
+        )
     if n <= u:
         raise problem(
             f"Least squares needs more observations ({n}) than unknowns ({u}).",
@@ -102,7 +110,11 @@ def least_squares(
         w = np.eye(n)
     else:
         wv = np.asarray(weights, dtype=float)
-        w = np.diag(numbers(wv, "weights", positive=True, drop_missing=False)) if wv.ndim == 1 else _matrix(wv, "weights", (n, n))
+        w = (
+            np.diag(numbers(wv, "weights", positive=True, drop_missing=False))
+            if wv.ndim == 1
+            else _matrix(wv, "weights", (n, n))
+        )
     nmat = a.T @ w @ a
     if np.linalg.matrix_rank(nmat) < u:
         raise problem(
@@ -139,8 +151,12 @@ def least_squares(
             "Faktor varians = {s} ({p}): {verdict_id}.",
             s=fmt(s0sq),
             p=p_phrase(p),
-            verdict_en="the observations agree with their stated precision" if ok else "the observations do not agree with their stated precision; look for a blunder or wrong weights",
-            verdict_id="observasi sesuai dengan presisi yang dinyatakan" if ok else "observasi tidak sesuai dengan presisi yang dinyatakan; cari kesalahan besar atau bobot yang salah",
+            verdict_en="the observations agree with their stated precision"
+            if ok
+            else "the observations do not agree with their stated precision; look for a blunder or wrong weights",
+            verdict_id="observasi sesuai dengan presisi yang dinyatakan"
+            if ok
+            else "observasi tidak sesuai dengan presisi yang dinyatakan; cari kesalahan besar atau bobot yang salah",
         ),
         line(
             "Largest standardised residual: observation {i} ({r}). Values beyond about 3 point to a blunder.",
@@ -156,7 +172,14 @@ def least_squares(
             "Mencari nilai yang tidak diketahui yang paling cocok dengan semua observasi, dan memeriksa observasi terhadap presisinya.",
         ),
         [Section(("Estimates", "Taksiran"), lines, est), Section(("Residuals", "Residual"), [], res)],
-        values={"variance_factor": s0sq, "dof": dof, "chi2": chi2, "p_value": p, "estimates": x, "covariance": cov},
+        values={
+            "variance_factor": s0sq,
+            "dof": dof,
+            "chi2": chi2,
+            "p_value": p,
+            "estimates": x,
+            "covariance": cov,
+        },
         tables={"estimates": est, "residuals": res},
     )
 
@@ -216,7 +239,10 @@ def kalman_filter(
     z = np.asarray(observations, dtype=float)
     z = z.reshape(-1, 1) if z.ndim == 1 else z
     if z.shape[1] != m:
-        raise problem(f"Each observation must have {m} value(s), one per row of H.", f"Setiap observasi harus berisi {m} nilai, satu per baris H.")
+        raise problem(
+            f"Each observation must have {m} value(s), one per row of H.",
+            f"Setiap observasi harus berisi {m} nilai, satu per baris H.",
+        )
     if np.isinf(z).any():
         raise problem("observations contain an infinite value.", "observations berisi nilai tak hingga.")
     t_n = z.shape[0]

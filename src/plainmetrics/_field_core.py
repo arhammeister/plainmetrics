@@ -23,7 +23,8 @@ import numpy as np
 import pandas as pd
 
 from ._advice_core import Msg
-from ._methods_core import MethodReport, Section, Text
+from ._methods_core import MethodReport, Text
+from ._methods_core import Section as _Section
 from ._result import Result, format_number
 from .easy import DataProblem
 from .easy import Text as TwoText
@@ -123,6 +124,12 @@ def numbers(
     return arr
 
 
+def trapezoid(y: np.ndarray, x: np.ndarray) -> float:
+    """Area under y(x) by the trapezoid rule (works with every NumPy version)."""
+    yy, xx = np.asarray(y, dtype=float), np.asarray(x, dtype=float)
+    return float(np.sum((yy[1:] + yy[:-1]) * np.diff(xx)) / 2)
+
+
 def same_length(**arrays: np.ndarray) -> int:
     """Check that the arrays have the same length and return it."""
     sizes = {k: int(np.size(v)) for k, v in arrays.items()}
@@ -130,7 +137,9 @@ def same_length(**arrays: np.ndarray) -> int:
         text = ", ".join(f"{k} has {n}" for k, n in sizes.items())
         raise problem(
             f"These inputs must have the same length: {text}.",
-            "Input berikut harus sama panjang: " + ", ".join(f"{k} berisi {n}" for k, n in sizes.items()) + ".",
+            "Input berikut harus sama panjang: "
+            + ", ".join(f"{k} berisi {n}" for k, n in sizes.items())
+            + ".",
         )
     return next(iter(sizes.values()))
 
@@ -222,10 +231,21 @@ class FieldReport(MethodReport):
         return ax
 
 
+def Section(  # noqa: N802 - looks like the class it builds, so modules read naturally
+    title: Text,
+    lines: Sequence[Text | Msg] = (),
+    table: pd.DataFrame | None = None,
+    table_id_columns: dict[str, str] | None = None,
+    digits: int = 3,
+) -> _Section:
+    """A report section (heading, sentences, optional table); accepts any sequence of sentences."""
+    return _Section(title, list(lines), table, dict(table_id_columns or {}), digits)
+
+
 def make_report(
     method: Text,
     about: Text,
-    sections: Iterable[Section],
+    sections: Iterable[_Section],
     *,
     values: dict[str, Any],
     tables: dict[str, pd.DataFrame] | None = None,

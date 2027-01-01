@@ -140,7 +140,14 @@ def b_value(
             "Memasang garis lurus antara magnitudo dan log jumlah gempa, untuk memperkirakan seberapa sering kejadian besar terjadi.",
         ),
         [Section(("Result", "Hasil"), lines, rec)],
-        values={"b": float(b), "b_se": float(b_se), "b_se_aki": float(b / np.sqrt(n)), "a": a, "mc": mc_used, "n": n},
+        values={
+            "b": float(b),
+            "b_se": float(b_se),
+            "b_se_aki": float(b / np.sqrt(n)),
+            "a": a,
+            "mc": mc_used,
+            "n": n,
+        },
         tables={"recurrence": rec},
         plotter=draw,
     )
@@ -168,7 +175,10 @@ def omori(times: Any, start: float = 0.0, end: float | None = None) -> FieldRepo
     e = float(t.max()) if end is None else float(end)
     t = t[(t >= s) & (t <= e)]
     if t.size < 10 or e <= s:
-        raise problem("Need at least 10 aftershocks inside the window.", "Perlu paling sedikit 10 gempa susulan di dalam jendela.")
+        raise problem(
+            "Need at least 10 aftershocks inside the window.",
+            "Perlu paling sedikit 10 gempa susulan di dalam jendela.",
+        )
 
     def integral(k: float, c: float, p: float, a: float, b: float) -> float:
         if abs(p - 1) < 1e-9:
@@ -186,7 +196,12 @@ def omori(times: Any, start: float = 0.0, end: float | None = None) -> FieldRepo
     for c0 in (0.01, 0.1, 1.0):
         for p0 in (0.9, 1.1, 1.3):
             k0 = t.size / max(integral(1.0, c0, p0, s, e), 1e-12)
-            res = optimize.minimize(nll, np.array([np.log(k0), np.log(c0), p0]), method="Nelder-Mead", options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 20000})
+            res = optimize.minimize(
+                nll,
+                np.array([np.log(k0), np.log(c0), p0]),
+                method="Nelder-Mead",
+                options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 20000},
+            )
             if best is None or res.fun < best.fun:
                 best = res
     assert best is not None  # noqa: S101
@@ -235,7 +250,16 @@ def omori(times: Any, start: float = 0.0, end: float | None = None) -> FieldRepo
             "Memasang laju gempa susulan yang menurun setelah gempa utama dan meramalkan berapa banyak yang masih akan terjadi.",
         ),
         [Section(("Result", "Hasil"), lines)],
-        values={"K": k, "c": c, "p": float(p), "K_se": float(se_k), "c_se": float(se_c), "p_se": float(se_p), "expected_next": float(nxt), "n": int(t.size)},
+        values={
+            "K": k,
+            "c": c,
+            "p": float(p),
+            "K_se": float(se_k),
+            "c_se": float(se_c),
+            "p_se": float(se_p),
+            "expected_next": float(nxt),
+            "n": int(t.size),
+        },
         plotter=draw,
     )
 
@@ -263,7 +287,9 @@ def recurrence(
     else:
         p = probability(probability_target, "probability_target")
         t = float(-w / np.log(1 - p))
-    tab = pd.DataFrame({"window_years": [1, 10, 25, 50, 100], "chance": [1 - np.exp(-y / t) for y in (1, 10, 25, 50, 100)]})
+    tab = pd.DataFrame(
+        {"window_years": [1, 10, 25, 50, 100], "chance": [1 - np.exp(-y / t) for y in (1, 10, 25, 50, 100)]}
+    )
     return make_report(
         ("Poisson recurrence", "Perulangan Poisson"),
         (
@@ -340,7 +366,9 @@ def psha(
     r = numbers(distances, "distances", positive=True)
     wr = np.full(r.size, 1 / r.size) if weights is None else numbers(weights, "weights", nonnegative=True)
     if wr.size != r.size or wr.sum() <= 0:
-        raise problem("weights must have one value per distance.", "weights harus berisi satu nilai per jarak.")
+        raise problem(
+            "weights must have one value per distance.", "weights harus berisi satu nilai per jarak."
+        )
     wr = wr / wr.sum()
     beta = bb * np.log(10)
     edges = np.linspace(m_min, m_max, int(n_mag) + 1)
@@ -352,14 +380,34 @@ def psha(
     try:
         mu, sig = gmpe(mgrid, rgrid)
     except Exception as exc:
-        raise problem("The ground-motion function failed; it must take (magnitude, distance) arrays and return (mean ln, sd).", "Fungsi gerakan tanah gagal; harus menerima array (magnitudo, jarak) dan mengembalikan (rata-rata ln, sd).") from exc
+        raise problem(
+            "The ground-motion function failed; it must take (magnitude, distance) arrays and return (mean ln, sd).",
+            "Fungsi gerakan tanah gagal; harus menerima array (magnitudo, jarak) dan mengembalikan (rata-rata ln, sd).",
+        ) from exc
     mu = np.broadcast_to(np.asarray(mu, float), mgrid.shape)
     sig = np.broadcast_to(np.asarray(sig, float), mgrid.shape)
     lam = np.array(
-        [nu * float(np.sum(pm_[:, None] * wr[None, :] * (stats.norm.sf((np.log(a) - mu) / sig) if np.all(sig > 0) else (mu > np.log(a))))) for a in lv]
+        [
+            nu
+            * float(
+                np.sum(
+                    pm_[:, None]
+                    * wr[None, :]
+                    * (stats.norm.sf((np.log(a) - mu) / sig) if np.all(sig > 0) else (mu > np.log(a)))
+                )
+            )
+            for a in lv
+        ]
     )
     p50 = 1 - np.exp(-50 * lam)
-    curve = pd.DataFrame({"level": lv, "yearly_rate": lam, "return_period": np.divide(1.0, lam, out=np.full_like(lam, np.inf), where=lam > 0), "chance_50_years": p50})
+    curve = pd.DataFrame(
+        {
+            "level": lv,
+            "yearly_rate": lam,
+            "return_period": np.divide(1.0, lam, out=np.full_like(lam, np.inf), where=lam > 0),
+            "chance_50_years": p50,
+        }
+    )
 
     def level_at(target: float) -> float:
         ok = lam > 0
@@ -454,9 +502,18 @@ def slope_stability(
     def fs(c: Any, phi: Any, gamma: Any, z: Any, beta: Any, m: Any) -> Any:
         b = np.deg2rad(beta)
         u = m * water_unit_weight * z * np.cos(b) ** 2
-        return (c + (gamma * z * np.cos(b) ** 2 - u) * np.tan(np.deg2rad(phi))) / (gamma * z * np.sin(b) * np.cos(b))
+        return (c + (gamma * z * np.cos(b) ** 2 - u) * np.tan(np.deg2rad(phi))) / (
+            gamma * z * np.sin(b) * np.cos(b)
+        )
 
-    inputs = {"c": cohesion, "phi": friction_angle, "gamma": unit_weight, "z": depth, "beta": slope_angle, "m": water_ratio}
+    inputs = {
+        "c": cohesion,
+        "phi": friction_angle,
+        "gamma": unit_weight,
+        "z": depth,
+        "beta": slope_angle,
+        "m": water_ratio,
+    }
     prop = propagate(fs, inputs, method="lhs", n=n, seed=seed)
     sample = prop.values["sample"]
     from .uncertainty import _inputs
@@ -497,7 +554,15 @@ def slope_stability(
             "Menghitung faktor keamanan lereng panjang dan, dengan sifat tanah yang tidak pasti, peluang lereng gagal.",
         ),
         [Section(("Result", "Hasil"), lines, prop.tables["contributions"])],
-        values={"fs_mean": fs_mean, "fs_p05": prop.values["p05"], "fs_p50": prop.values["p50"], "fs_p95": prop.values["p95"], "p_failure": pf, "beta": beta_f, "p_failure_form": pf_f},
+        values={
+            "fs_mean": fs_mean,
+            "fs_p05": prop.values["p05"],
+            "fs_p50": prop.values["p50"],
+            "fs_p95": prop.values["p95"],
+            "p_failure": pf,
+            "beta": beta_f,
+            "p_failure_form": pf_f,
+        },
         tables={"contributions": prop.tables["contributions"]},
         plotter=prop.plotter,
     )

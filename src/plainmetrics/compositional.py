@@ -35,14 +35,32 @@ from ._field_core import (
     problem,
 )
 
-__all__ = ["alr", "closure", "clr", "compositional_summary", "folk_sandstone", "ilr", "ilr_inverse", "ternary"]
+__all__ = [
+    "alr",
+    "closure",
+    "clr",
+    "compositional_summary",
+    "folk_sandstone",
+    "ilr",
+    "ilr_inverse",
+    "ternary",
+]
 
 
-def _parts(data: Any, columns: Sequence[str] | None = None, zeros: str = "error") -> tuple[np.ndarray, list[str], Any]:
+def _parts(
+    data: Any, columns: Sequence[str] | None = None, zeros: str = "error"
+) -> tuple[np.ndarray, list[str], Any]:
     if isinstance(data, pd.DataFrame):
-        cols = list(columns) if columns is not None else [c for c in data.columns if pd.api.types.is_numeric_dtype(data[c])]
+        cols = (
+            list(columns)
+            if columns is not None
+            else [c for c in data.columns if pd.api.types.is_numeric_dtype(data[c])]
+        )
         if len(cols) < 2:
-            raise problem("A composition needs at least 2 numeric parts (columns).", "Komposisi memerlukan paling sedikit 2 bagian (kolom) numerik.")
+            raise problem(
+                "A composition needs at least 2 numeric parts (columns).",
+                "Komposisi memerlukan paling sedikit 2 bagian (kolom) numerik.",
+            )
         x = data[cols].apply(pd.to_numeric, errors="coerce").to_numpy(float)
         index = data.index
     else:
@@ -50,10 +68,15 @@ def _parts(data: Any, columns: Sequence[str] | None = None, zeros: str = "error"
         cols = [f"part{i + 1}" for i in range(x.shape[1])] if columns is None else list(columns)
         index = None
     if np.isnan(x).any() or np.isinf(x).any():
-        raise problem("The composition has missing or infinite values.", "Komposisi memiliki nilai kosong atau tak hingga.")
+        raise problem(
+            "The composition has missing or infinite values.",
+            "Komposisi memiliki nilai kosong atau tak hingga.",
+        )
     if (x < 0).any():
         raise problem("Parts of a composition cannot be negative.", "Bagian komposisi tidak boleh negatif.")
-    if (x == 0).any():
+    if (x.sum(axis=1) <= 0).any():
+        raise problem("Each row needs at least one part above 0.", "Setiap baris memerlukan paling sedikit satu bagian di atas 0.")
+    if (x == 0).any() and zeros != "keep":
         if zeros == "replace":
             # Multiplicative replacement (Martin-Fernandez et al., 2003) with delta = 0.65 x smallest positive.
             delta = 0.65 * float(np.min(x[x > 0]))
@@ -80,7 +103,11 @@ def clr(data: Any, zeros: str = "error") -> Any:
     x, cols, index = _parts(data, zeros=zeros)
     lx = np.log(x)
     out = lx - lx.mean(axis=1, keepdims=True)
-    return pd.DataFrame(out, columns=[f"clr_{c}" for c in cols], index=index) if isinstance(data, pd.DataFrame) else out
+    return (
+        pd.DataFrame(out, columns=[f"clr_{c}" for c in cols], index=index)
+        if isinstance(data, pd.DataFrame)
+        else out
+    )
 
 
 def alr(data: Any, denominator: int | str = -1, zeros: str = "error") -> Any:
@@ -122,11 +149,15 @@ def ilr_inverse(coords: Any, parts: Sequence[str] | None = None, total: float = 
     e = np.exp(z @ _pivot_basis(d).T)
     out = total * e / e.sum(axis=1, keepdims=True)
     if parts is not None or isinstance(coords, pd.DataFrame):
-        return pd.DataFrame(out, columns=list(parts) if parts is not None else [f"part{i + 1}" for i in range(d)])
+        return pd.DataFrame(
+            out, columns=list(parts) if parts is not None else [f"part{i + 1}" for i in range(d)]
+        )
     return out
 
 
-def compositional_summary(data: Any, columns: Sequence[str] | None = None, zeros: str = "error") -> FieldReport:
+def compositional_summary(
+    data: Any, columns: Sequence[str] | None = None, zeros: str = "error"
+) -> FieldReport:
     """Centre, spread and principal components of compositions, the log-ratio way.
 
     Returns
@@ -143,7 +174,13 @@ def compositional_summary(data: Any, columns: Sequence[str] | None = None, zeros
     if n < 3:
         raise problem("Need at least 3 compositions.", "Perlu paling sedikit 3 komposisi.")
     g = np.exp(np.log(x).mean(axis=0))
-    centre = pd.DataFrame({"centre_percent": 100 * g / g.sum(), "arithmetic_mean_percent": 100 * (x / x.sum(axis=1, keepdims=True)).mean(axis=0)}, index=cols)
+    centre = pd.DataFrame(
+        {
+            "centre_percent": 100 * g / g.sum(),
+            "arithmetic_mean_percent": 100 * (x / x.sum(axis=1, keepdims=True)).mean(axis=0),
+        },
+        index=cols,
+    )
     lx = np.log(x)
     var = np.zeros((d, d))
     for i in range(d):
@@ -158,7 +195,9 @@ def compositional_summary(data: Any, columns: Sequence[str] | None = None, zeros
     share = ev / ev.sum()
     k = max(1, d - 1)
     pca = pd.DataFrame(vt[:k].T, index=cols, columns=[f"PC{i + 1}" for i in range(k)])
-    shares = pd.DataFrame({"variance": ev[:k], "share": share[:k], "cumulative": np.cumsum(share[:k])}, index=pca.columns)
+    shares = pd.DataFrame(
+        {"variance": ev[:k], "share": share[:k], "cumulative": np.cumsum(share[:k])}, index=pca.columns
+    )
     i_min = np.unravel_index(np.argmin(var + np.eye(d) * 1e9), var.shape)
     scores = c @ vt[:2].T
 
@@ -198,14 +237,19 @@ def compositional_summary(data: Any, columns: Sequence[str] | None = None, zeros
             "Summarises compositions that add up to 100% with log-ratios, which avoids the false correlations of raw percentages.",
             "Merangkum komposisi yang berjumlah 100% dengan log-rasio, yang menghindari korelasi palsu dari persentase mentah.",
         ),
-        [Section(("Centre", "Pusat"), lines, centre), Section(("Principal components (clr)", "Komponen utama (clr)"), [], pca)],
+        [
+            Section(("Centre", "Pusat"), lines, centre),
+            Section(("Principal components (clr)", "Komponen utama (clr)"), [], pca),
+        ],
         values={"total_variance": total_var, "pca_shares": share.tolist()},
         tables={"centre": centre, "variation": vtab, "pca": pca, "pca_variance": shares},
         plotter=draw,
     )
 
 
-def ternary(data: Any, columns: Sequence[str] | None = None, labels: Sequence[str] | None = None) -> FieldReport:
+def ternary(
+    data: Any, columns: Sequence[str] | None = None, labels: Sequence[str] | None = None
+) -> FieldReport:
     """Ternary diagram of three parts (each row closed to 100%).
 
     Returns ``.tables["coordinates"]`` with the closed percentages and the x, y
@@ -281,7 +325,10 @@ def folk_sandstone(quartz: Any, feldspar: Any, rock_fragments: Any) -> FieldRepo
     same_length(quartz=q, feldspar=f, rock_fragments=r)
     tot = q + f + r
     if np.any(tot <= 0):
-        raise problem("Each sample needs some quartz, feldspar or rock fragments.", "Setiap sampel memerlukan kuarsa, feldspar, atau fragmen batuan.")
+        raise problem(
+            "Each sample needs some quartz, feldspar or rock fragments.",
+            "Setiap sampel memerlukan kuarsa, feldspar, atau fragmen batuan.",
+        )
     qp = 100 * q / tot
     ratio = np.divide(f, f + r, out=np.full_like(f, 0.5), where=(f + r) > 0)
     names = []

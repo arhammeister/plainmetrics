@@ -57,6 +57,8 @@ def _back(theta: float, unit: str, axial: bool) -> float:
     t = theta / 2 if axial else theta
     period = np.pi if axial else 2 * np.pi
     t = float(np.mod(t, period))
+    if np.isclose(t, period, rtol=0, atol=1e-12):
+        t = 0.0
     return float(np.rad2deg(t)) if str(unit).lower().startswith("deg") else t
 
 
@@ -77,7 +79,9 @@ def _a1inv(x: float) -> float:
 def _rayleigh_p(n: int, rbar: float) -> float:
     """Rayleigh p-value as R's circular::rayleigh.test (Fisher 1993, eq. 4.18 corrected)."""
     z = n * rbar**2
-    p = np.exp(-z) * (1 + (2 * z - z**2) / (4 * n) - (24 * z - 132 * z**2 + 76 * z**3 - 9 * z**4) / (288 * n**2))
+    p = np.exp(-z) * (
+        1 + (2 * z - z**2) / (4 * n) - (24 * z - 132 * z**2 + 76 * z**3 - 9 * z**4) / (288 * n**2)
+    )
     return float(min(max(p, 0.0), 1.0))
 
 
@@ -145,7 +149,13 @@ def circular_stats(
         half = np.arccos(np.sqrt(n**2 - (n**2 - big_r**2) * np.exp(chi / n)) / big_r)
     if half is not None and np.isfinite(half):
         h = float(np.rad2deg(half / (2 if axial else 1))) if deg else float(half / (2 if axial else 1))
-        values.update({"ci_lower": (mean_out - h) % period if deg else mean_out - h, "ci_upper": (mean_out + h) % period if deg else mean_out + h, "ci_half_width": h})
+        values.update(
+            {
+                "ci_lower": (mean_out - h) % period if deg else mean_out - h,
+                "ci_upper": (mean_out + h) % period if deg else mean_out + h,
+                "ci_half_width": h,
+            }
+        )
     lines = [
         line(
             "Mean direction = {m}{u}; mean resultant length R-bar = {r} (0 = spread all round, 1 = all the same).",
@@ -159,8 +169,12 @@ def circular_stats(
             "Uji Rayleigh: Z = {z}, {p}: {v_id}.",
             z=fmt(n * rbar**2),
             p=p_phrase(p),
-            v_en="no clear preferred direction; the mean direction means little" if uniform else "the directions have a clear preferred trend",
-            v_id="tidak ada arah dominan yang jelas; arah rata-rata kurang bermakna" if uniform else "arah-arah memiliki kecenderungan dominan yang jelas",
+            v_en="no clear preferred direction; the mean direction means little"
+            if uniform
+            else "the directions have a clear preferred trend",
+            v_id="tidak ada arah dominan yang jelas; arah rata-rata kurang bermakna"
+            if uniform
+            else "arah-arah memiliki kecenderungan dominan yang jelas",
         ),
     ]
     if "ci_half_width" in values:
@@ -198,7 +212,10 @@ def circular_stats(
         plt.sca(pax)
 
     return make_report(
-        ("Circular statistics" + (" (axial data)" if axial else ""), "Statistik sirkular" + (" (data aksial)" if axial else "")),
+        (
+            "Circular statistics" + (" (axial data)" if axial else ""),
+            "Statistik sirkular" + (" (data aksial)" if axial else ""),
+        ),
         (
             "Averages directions as arrows, so 350 and 10 degrees average to north, not south.",
             "Merata-ratakan arah sebagai panah, sehingga 350 dan 10 derajat rata-ratanya utara, bukan selatan.",
@@ -257,7 +274,9 @@ def kuiper_test(angles: Any, unit: str = "degrees", axial: bool = False, alpha: 
                         v=fmt(v),
                         vs=fmt(vstar),
                         p=p_phrase(p),
-                        v_en="consistent with an even spread" if even else "the directions are not evenly spread",
+                        v_en="consistent with an even spread"
+                        if even
+                        else "the directions are not evenly spread",
                         v_id="sesuai dengan sebaran merata" if even else "arah-arah tidak tersebar merata",
                     )
                 ],

@@ -39,7 +39,10 @@ def roughening_matrix(n: int, order: int = 1) -> np.ndarray:
     if order == 0:
         return np.eye(n)
     if order not in (1, 2) or n <= order:
-        raise problem("order must be 0, 1 or 2, and smaller than the number of model values.", "order harus 0, 1, atau 2, dan lebih kecil dari jumlah nilai model.")
+        raise problem(
+            "order must be 0, 1 or 2, and smaller than the number of model values.",
+            "order harus 0, 1, atau 2, dan lebih kecil dari jumlah nilai model.",
+        )
     return np.diff(np.eye(n), n=order, axis=0)
 
 
@@ -103,7 +106,10 @@ def linear_inversion(
         raise problem("G has missing or infinite values.", "G memiliki nilai kosong atau tak hingga.")
     n, m = gm.shape
     if dv.size != n:
-        raise problem(f"G has {n} rows but there are {dv.size} data values.", f"G memiliki {n} baris tetapi ada {dv.size} nilai data.")
+        raise problem(
+            f"G has {n} rows but there are {dv.size} data values.",
+            f"G memiliki {n} baris tetapi ada {dv.size} nilai data.",
+        )
     if sigma is None:
         s = np.ones(n)
     else:
@@ -122,7 +128,11 @@ def linear_inversion(
         eta.append(float(np.linalg.norm(lmat @ mm)))
     lc = pd.DataFrame({"alpha": alphas, "misfit_norm": rho, "model_norm": eta})
     if alpha is None:
-        alpha_used = float(alphas[_corner(np.maximum(rho, 1e-300), np.maximum(eta, 1e-300))]) if (m > n or cond > 1e6) else 0.0
+        alpha_used = (
+            float(alphas[_corner(np.maximum(rho, 1e-300), np.maximum(eta, 1e-300))])
+            if (m > n or cond > 1e6)
+            else 0.0
+        )
     else:
         alpha_used = float(alpha)
         if alpha_used < 0:
@@ -144,7 +154,9 @@ def linear_inversion(
     }
     if sigma is not None and n_simulations > 0:
         rng = np.random.default_rng(seed)
-        sims = np.array([_solve(gw, (dv + rng.normal(0, s)) / s, lmat, alpha_used) for _ in range(int(n_simulations))])
+        sims = np.array(
+            [_solve(gw, (dv + rng.normal(0, s)) / s, lmat, alpha_used) for _ in range(int(n_simulations))]
+        )
         values["model_sd_mc"] = sims.std(axis=0, ddof=1)
     tab = pd.DataFrame({"model": model, "sd": values["model_sd"], "resolution": np.diag(res)})
     if "model_sd_mc" in values:
@@ -157,8 +169,12 @@ def linear_inversion(
             n=n,
             m=m,
             c=fmt(cond),
-            how_en=f"Tikhonov order {order} with alpha = {fmt(alpha_used)}." if alpha_used > 0 else "Plain least squares (no regularisation).",
-            how_id=f"Tikhonov orde {order} dengan alpha = {fmt(alpha_used)}." if alpha_used > 0 else "Kuadrat terkecil biasa (tanpa regularisasi).",
+            how_en=f"Tikhonov order {order} with alpha = {fmt(alpha_used)}."
+            if alpha_used > 0
+            else "Plain least squares (no regularisation).",
+            how_id=f"Tikhonov orde {order} dengan alpha = {fmt(alpha_used)}."
+            if alpha_used > 0
+            else "Kuadrat terkecil biasa (tanpa regularisasi).",
         ),
         line(
             "Data misfit chi-square = {chi} (with correct sigma it should be near the number of data, {n}).",
@@ -177,14 +193,23 @@ def linear_inversion(
     def draw(ax: Any, **_: Any) -> None:
         ax.loglog(lc["misfit_norm"], lc["model_norm"], "-o", ms=3)
         if alpha_used > 0:
-            ax.loglog(np.linalg.norm(gw @ model - dw), np.linalg.norm(lmat @ model), "r*", ms=12, label="chosen alpha")
+            ax.loglog(
+                np.linalg.norm(gw @ model - dw),
+                np.linalg.norm(lmat @ model),
+                "r*",
+                ms=12,
+                label="chosen alpha",
+            )
             ax.legend()
         ax.set_xlabel("Data misfit ||G m - d||")
         ax.set_ylabel("Model size or roughness ||L m||")
         ax.set_title("L-curve")
 
     return make_report(
-        ("Linear inversion" + (" (Tikhonov)" if alpha_used > 0 else " (least squares)"), "Inversi linear" + (" (Tikhonov)" if alpha_used > 0 else " (kuadrat terkecil)")),
+        (
+            "Linear inversion" + (" (Tikhonov)" if alpha_used > 0 else " (least squares)"),
+            "Inversi linear" + (" (Tikhonov)" if alpha_used > 0 else " (kuadrat terkecil)"),
+        ),
         (
             "Finds the model that explains the data, adding a preference for small or smooth models when the data alone cannot decide.",
             "Mencari model yang menjelaskan data, dengan menambahkan preferensi model kecil atau halus ketika data saja tidak dapat memutuskan.",

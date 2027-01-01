@@ -75,7 +75,13 @@ def anomaly_threshold(values: Any, log: bool = True, unit: str = "") -> FieldRep
         "95th percentile": float(np.quantile(x, 0.95)),
         "97.5th percentile": float(np.quantile(x, 0.975)),
     }
-    tab = pd.DataFrame({"rule": list(rules), "threshold": list(rules.values()), "n_above": [int(np.sum(x > t)) for t in rules.values()]})
+    tab = pd.DataFrame(
+        {
+            "rule": list(rules),
+            "threshold": list(rules.values()),
+            "n_above": [int(np.sum(x > t)) for t in rules.values()],
+        }
+    )
     flags = x > rules["median + 2 mad"]
     u = f" {unit}" if unit else ""
     lines = [
@@ -116,7 +122,11 @@ def anomaly_threshold(values: Any, log: bool = True, unit: str = "") -> FieldRep
             "Memisahkan nilai latar biasa dari nilai yang luar biasa tinggi dengan beberapa aturan umum.",
         ),
         [Section(("Thresholds", "Ambang"), lines, tab)],
-        values={**{k.replace(" ", "_").replace("+", "plus").replace(".", ""): v for k, v in rules.items()}, "median": float(back(med)), "flags": flags},
+        values={
+            **{k.replace(" ", "_").replace("+", "plus").replace(".", ""): v for k, v in rules.items()},
+            "median": float(back(med)),
+            "flags": flags,
+        },
         tables={"thresholds": tab},
         plotter=draw,
     )
@@ -167,7 +177,14 @@ def pollution_indices(
     b = positive_number(background, "background")
     igeo = np.log2(c / (1.5 * b))
     classes = [_igeo_class(float(v)) for v in igeo]
-    tab = pd.DataFrame({"concentration": c, "igeo": igeo, "igeo_class": [k[0] for k in classes], "description": [k[1] for k in classes]})
+    tab = pd.DataFrame(
+        {
+            "concentration": c,
+            "igeo": igeo,
+            "igeo_class": [k[0] for k in classes],
+            "description": [k[1] for k in classes],
+        }
+    )
     values: dict[str, Any] = {"igeo_mean": float(igeo.mean()), "igeo_max": float(igeo.max())}
     worst = _igeo_class(float(igeo.max()))
     lines = [
@@ -236,7 +253,16 @@ def point_count(counts: Any, names: list[str] | None = None, level: float = 0.95
         lo = 0.0 if k == 0 else float(stats.beta.ppf(a / 2, k, n - k + 1))
         hi = 1.0 if k == n else float(stats.beta.ppf(1 - a / 2, k + 1, n - k))
         p = 100 * k / n
-        rows.append({"mineral": nm, "count": int(k), "percent": p, "lower": 100 * lo, "upper": 100 * hi, "two_sigma": 2 * np.sqrt(p * (100 - p) / n)})
+        rows.append(
+            {
+                "mineral": nm,
+                "count": int(k),
+                "percent": p,
+                "lower": 100 * lo,
+                "upper": 100 * hi,
+                "two_sigma": 2 * np.sqrt(p * (100 - p) / n),
+            }
+        )
     tab = pd.DataFrame(rows)
     return make_report(
         ("Point-count percentages", "Persentase hitung titik"),
@@ -321,8 +347,12 @@ def weighted_mean(values: Any, errors: Any, sigma: int = 1, level: float = 0.95)
             p=p_phrase(p),
             lo=fmt(max(0.0, 1 - rng), 2),
             hi=fmt(1 + rng, 2),
-            v_en="the values agree within their errors" if ok else "there is more scatter than the errors explain (geological scatter or underestimated errors), so the range was widened by sqrt(MSWD) and Student's t",
-            v_id="nilai-nilai sepakat dalam galatnya" if ok else "sebaran lebih besar dari yang dijelaskan galat (sebaran geologis atau galat terlalu kecil), sehingga rentang diperlebar dengan akar(MSWD) dan t Student",
+            v_en="the values agree within their errors"
+            if ok
+            else "there is more scatter than the errors explain (geological scatter or underestimated errors), so the range was widened by sqrt(MSWD) and Student's t",
+            v_id="nilai-nilai sepakat dalam galatnya"
+            if ok
+            else "sebaran lebih besar dari yang dijelaskan galat (sebaran geologis atau galat terlalu kecil), sehingga rentang diperlebar dengan akar(MSWD) dan t Student",
         ),
     ]
     if mswd < max(0.0, 1 - rng):
@@ -340,7 +370,15 @@ def weighted_mean(values: Any, errors: Any, sigma: int = 1, level: float = 0.95)
             "Merata-ratakan pengukuran sehingga yang teliti lebih berbobot, dan memeriksa apakah semuanya sepakat dalam galatnya.",
         ),
         [Section(("Result", "Hasil"), lines, tab)],
-        values={"mean": mean, "se": se, "mswd": mswd, "p_value": p, "mswd_range": (float(max(0.0, 1 - rng)), float(1 + rng)), "se_inflated": se_inf, "half_width": half},
+        values={
+            "mean": mean,
+            "se": se,
+            "mswd": mswd,
+            "p_value": p,
+            "mswd_range": (float(max(0.0, 1 - rng)), float(1 + rng)),
+            "se_inflated": se_inf,
+            "half_width": half,
+        },
         tables={"values": tab},
     )
 
@@ -369,10 +407,14 @@ def york_fit(x: Any, sx: Any, y: Any, sy: Any, r: Any = 0.0, max_iter: int = 200
     ey = numbers(sy, "sy", positive=True, drop_missing=False)
     same_length(x=xx, y=yy, sx=ex, sy=ey)
     if xx.size < 3:
-        raise problem("A York fit needs at least 3 points.", "Pemasangan York memerlukan paling sedikit 3 titik.")
+        raise problem(
+            "A York fit needs at least 3 points.", "Pemasangan York memerlukan paling sedikit 3 titik."
+        )
     rr = np.broadcast_to(np.asarray(r, dtype=float), xx.shape).astype(float)
     if np.any(np.abs(rr) >= 1):
-        raise problem("Error correlations r must be between -1 and 1.", "Korelasi galat r harus antara -1 dan 1.")
+        raise problem(
+            "Error correlations r must be between -1 and 1.", "Korelasi galat r harus antara -1 dan 1."
+        )
     wx, wy = 1 / ex**2, 1 / ey**2
     b = float(np.polyfit(xx, yy, 1)[0])
     for _ in range(int(max_iter)):
@@ -413,8 +455,12 @@ def york_fit(x: Any, sx: Any, y: Any, sy: Any, r: Any = 0.0, max_iter: int = 200
             "MSWD = {m} ({p}): {v_id}.",
             m=fmt(mswd, 2),
             p=p_phrase(p),
-            v_en="the points fit a line within their errors (an isochron)" if p >= 0.05 else "more scatter than the errors explain (an errorchron): widen the errors by sqrt(MSWD) or look for disturbed samples",
-            v_id="titik-titik cocok dengan garis dalam galatnya (isokron)" if p >= 0.05 else "sebaran lebih besar dari galat (errorkron): perlebar galat dengan akar(MSWD) atau cari sampel terganggu",
+            v_en="the points fit a line within their errors (an isochron)"
+            if p >= 0.05
+            else "more scatter than the errors explain (an errorchron): widen the errors by sqrt(MSWD) or look for disturbed samples",
+            v_id="titik-titik cocok dengan garis dalam galatnya (isokron)"
+            if p >= 0.05
+            else "sebaran lebih besar dari galat (errorkron): perlebar galat dengan akar(MSWD) atau cari sampel terganggu",
         ),
     ]
 
