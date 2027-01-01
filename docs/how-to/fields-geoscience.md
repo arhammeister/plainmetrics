@@ -17,9 +17,9 @@ import plainmetrics as pm
 
 ```python
 rain = pm.datasets.load("annual_max_rain")["rain_mm"]
-print(pm.fit_gev(rain, return_periods=(10, 50, 100), unit="mm"))   # general shape
-print(pm.fit_gumbel(rain, unit="mm"))                             # lighter tail, fewer parameters
-print(pm.flood_frequency(rain, method="lp3", unit="mm"))          # log-Pearson III (US Bulletin 17 style)
+print(pm.fit_gev(rain, return_periods=(10, 50, 100), unit="mm"))  # general shape
+print(pm.fit_gumbel(rain, unit="mm"))  # lighter tail, fewer parameters
+print(pm.flood_frequency(rain, method="lp3", unit="mm"))  # log-Pearson III (US Bulletin 17 style)
 ```
 
 With daily data instead of yearly maxima, pick a threshold with `pm.mean_excess(values)` and fit
@@ -30,7 +30,7 @@ With daily data instead of yearly maxima, pick a threshold with `pm.mean_excess(
 ```python
 rng = np.random.default_rng(1)
 maxima = pd.DataFrame({d: rng.gumbel(60 / d**0.6, 8 / d**0.6, 30) for d in (0.25, 0.5, 1, 2, 6, 24)})
-print(pm.idf_curves(maxima, unit="mm/h"))      # columns are durations in hours, rows are years
+print(pm.idf_curves(maxima, unit="mm/h"))  # columns are durations in hours, rows are years
 ```
 
 ### Map a value between measurements (kriging, IDW)
@@ -39,9 +39,9 @@ print(pm.idf_curves(maxima, unit="mm/h"))      # columns are durations in hours,
 ore = pm.datasets.load("ore_grades")
 model = pm.fit_variogram(pm.variogram(ore, "grade"))
 new = pd.DataFrame({"x": [200, 500], "y": [300, 400]})
-print(pm.krige(ore, "grade", new=new, model=model))                    # ordinary kriging
-print(pm.krige(ore, "grade", new=new, model=model, method="universal")) # with a linear trend
-print(pm.krige(ore, "grade", new=new, model=model, block=(50, 50)))      # 50 m x 50 m block averages
+print(pm.krige(ore, "grade", new=new, model=model))  # ordinary kriging
+print(pm.krige(ore, "grade", new=new, model=model, method="universal"))  # with a linear trend
+print(pm.krige(ore, "grade", new=new, model=model, block=(50, 50)))  # 50 m x 50 m block averages
 print(pm.cross_validate(ore, "grade", how="idw", power=2))
 print(pm.grade_tonnage(ore["grade"], tonnage=1e5, unit="g/t"))
 ```
@@ -52,10 +52,10 @@ print(pm.grade_tonnage(ore["grade"], tonnage=1e5, unit="g/t"))
 fs = 200.0
 t = np.arange(0, 20, 1 / fs)
 x = np.sin(2 * np.pi * 12 * t) + 0.5 * np.random.default_rng(2).normal(size=t.size)
-print(pm.spectrum(x, fs=fs))                                    # peak near 12 Hz
+print(pm.spectrum(x, fs=fs))  # peak near 12 Hz
 clean = pm.filter_signal(x, fs=fs, kind="bandpass", cutoff=(8, 16))
 print(pm.snr(clean.values["filtered"], noise=x - clean.values["filtered"]))
-print(pm.sta_lta(x, fs=fs, sta=0.5, lta=5))                      # seismic or acoustic triggers
+print(pm.sta_lta(x, fs=fs, sta=0.5, lta=5))  # seismic or acoustic triggers
 print(pm.wavelet_energy(x, fs=fs))
 ```
 
@@ -65,10 +65,11 @@ print(pm.wavelet_energy(x, fs=fs))
 def stress(load, area):
     return load / area
 
+
 inputs = {"load": ("normal", 100, 10), "area": ("uniform", 0.9, 1.1)}
-print(pm.propagate(stress, inputs, method="taylor"))            # GUM first-order formula
-print(pm.propagate(stress, inputs, n=5000, seed=1))              # Latin hypercube
-print(pm.sobol_indices(stress, inputs, seed=1))                  # which input matters most
+print(pm.propagate(stress, inputs, method="taylor"))  # GUM first-order formula
+print(pm.propagate(stress, inputs, n=5000, seed=1))  # Latin hypercube
+print(pm.sobol_indices(stress, inputs, seed=1))  # which input matters most
 print(pm.stress_strength(strength=("normal", 150, 15), stress=("normal", 100, 10)))
 print(pm.form(lambda r, s: r - s, {"r": ("lognormal", 150, 15), "s": ("gumbel", 100, 12)}))
 ```
@@ -76,7 +77,7 @@ print(pm.form(lambda r, s: r - s, {"r": ("lognormal", 150, 15), "s": ("gumbel", 
 ### Chance of a system failure from its parts (fault tree)
 
 ```python
-tree = ("or", "power", ("and", "pump_a", "pump_b"))          # power fails, or both pumps fail
+tree = ("or", "power", ("and", "pump_a", "pump_b"))  # power fails, or both pumps fail
 print(pm.fault_tree(tree, {"pump_a": 0.01, "pump_b": 0.02, "power": 0.001}))
 ```
 
@@ -109,7 +110,7 @@ print(pm.miner(counted.tables["cycles"]["range"], counted.tables["cycles"]["coun
 ```python
 truth = np.r_[np.ones(40), np.zeros(60)]
 score = truth + np.random.default_rng(5).normal(0, 0.8, 100)
-print(pm.roc_curve(score, truth))                                # AUC with DeLong interval
+print(pm.roc_curve(score, truth))  # AUC with DeLong interval
 print(pm.diagnostic_test(tp=45, fp=5, fn=10, tn=140))
 print(pm.agreement(["ok", "bad", "ok", "ok"], ["ok", "bad", "bad", "ok"]))
 print(pm.benchmark([1.2, 1.3, 1.1, 1.4, 1.2], [1.0, 1.1, 0.9, 1.0, 1.05]))
@@ -119,13 +120,21 @@ print(pm.benchmark([1.2, 1.3, 1.1, 1.4, 1.2], [1.0, 1.1, 0.9, 1.0, 1.05]))
 
 ```python
 design = np.array([[1, 0], [0, 1], [1, 1], [1, -1]])
-print(pm.least_squares(design, [10.02, 4.98, 15.01, 5.03]))    # network adjustment with a variance test
+print(pm.least_squares(design, [10.02, 4.98, 15.01, 5.03]))  # network adjustment with a variance test
 t = np.arange(10.0)
-print(pm.fit_trajectory(t, 2 + 3 * t + 0.5 * 9.8 * t**2, degree=2))   # velocity and acceleration
+print(pm.fit_trajectory(t, 2 + 3 * t + 0.5 * 9.8 * t**2, degree=2))  # velocity and acceleration
 z = t + np.random.default_rng(6).normal(0, 0.5, 10)
-print(pm.kalman_filter(z, transition=[[1, 1], [0, 1]], observation_matrix=[[1, 0]],
-                       process_noise=np.eye(2) * 1e-3, measurement_noise=[[0.25]],
-                       initial_state=[0, 1], initial_covariance=np.eye(2)))
+print(
+    pm.kalman_filter(
+        z,
+        transition=[[1, 1], [0, 1]],
+        observation_matrix=[[1, 0]],
+        process_noise=np.eye(2) * 1e-3,
+        measurement_noise=[[0.25]],
+        initial_state=[0, 1],
+        initial_covariance=np.eye(2),
+    )
+)
 ```
 
 For satellite parts, use `pm.form` and `pm.propagate` for margins, `pm.fault_tree` for redundancy,
@@ -145,7 +154,7 @@ print(pm.permeability_stats([12, 45, 150, 80, 5, 300, 20], thickness=[2, 1, 3, 2
 ```python
 joints = pm.datasets.load("joint_orientations")
 print(pm.orientation_stats(joints["strike"], joints["dip"]))
-print(pm.circular_stats([350, 10, 20, 5, 355, 15]))               # palaeocurrents
+print(pm.circular_stats([350, 10, 20, 5, 355, 15]))  # palaeocurrents
 print(pm.watson_williams([10, 20, 15, 25], [40, 50, 45, 55]))
 rock = pd.DataFrame({"SiO2": [60, 55, 70], "Al2O3": [15, 17, 14], "FeO": [7, 9, 3], "MgO": [3, 5, 1]})
 print(pm.compositional_summary(rock))
@@ -157,14 +166,19 @@ print(pm.diversity({"A": 25, "B": 10, "C": 8, "D": 5, "E": 1}, rarefy_to=30))
 sed = pm.datasets.load("stream_sediments")
 print(pm.anomaly_threshold(sed["cu_ppm"], unit="ppm"))
 print(pm.pollution_indices(sed["cu_ppm"], background=25, reference=sed["fe_pct"], reference_background=3.5))
-print(pm.weighted_mean([100.1, 100.5, 99.8], [0.3, 0.4, 0.3]))    # ages with MSWD
+print(pm.weighted_mean([100.1, 100.5, 99.8], [0.3, 0.4, 0.3]))  # ages with MSWD
 ```
 
 ## Geophysics
 
 ```python
 print(pm.apparent_resistivity([0.12], [0.5], "wenner", [10]))
-print(pm.refraction(np.arange(5, 121, 5.0), np.minimum(np.arange(5, 121, 5.0) / 500, 0.0387 + np.arange(5, 121, 5.0) / 2000)))
+print(
+    pm.refraction(
+        np.arange(5, 121, 5.0),
+        np.minimum(np.arange(5, 121, 5.0) / 500, 0.0387 + np.arange(5, 121, 5.0) / 2000),
+    )
+)
 stations = np.array([[0, 0, 0], [10, 0, 0], [0, 10, 0], [10, 10, 0], [5, -5, 0]])
 arrivals = 1 + np.linalg.norm(stations - [4, 6, 3], axis=1) / 6
 print(pm.locate_event(stations, arrivals, velocity=6))

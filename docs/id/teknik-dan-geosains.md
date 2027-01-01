@@ -7,7 +7,7 @@ menjelaskan angka dalam bahasa sederhana serta langkah berikutnya.
 ```python
 import plainmetrics as pm
 
-pm.language("id")        # penjelasan dalam Bahasa Indonesia; "both" untuk dua bahasa
+pm.language("id")  # penjelasan dalam Bahasa Indonesia; "both" untuk dua bahasa
 ```
 
 Semua data contoh di sini **buatan** (simulasi), jadi bebas dipakai. `pm.datasets.describe(nama)` menjelaskan
@@ -16,21 +16,21 @@ cara membuatnya.
 ## Contoh cepat
 
 ```python
-hujan = pm.datasets.load("annual_max_rain")           # hujan harian terbesar tiap tahun
-print(pm.flood_frequency(hujan["rain_mm"], unit="mm"))   # nilai rencana 2 sampai 100 tahun
+hujan = pm.datasets.load("annual_max_rain")  # hujan harian terbesar tiap tahun
+print(pm.flood_frequency(hujan["rain_mm"], unit="mm"))  # nilai rencana 2 sampai 100 tahun
 
-bijih = pm.datasets.load("ore_grades")                # kadar emas di 150 lubang bor
+bijih = pm.datasets.load("ore_grades")  # kadar emas di 150 lubang bor
 model = pm.fit_variogram(pm.variogram(bijih, "grade"))
-print(pm.krige(bijih, "grade", model=model))          # peta taksiran beserta variansnya
+print(pm.krige(bijih, "grade", model=model))  # peta taksiran beserta variansnya
 
 log = pm.datasets.load("well_log")
-print(pm.well_log(log))                               # ketebalan lapisan produktif (net pay)
+print(pm.well_log(log))  # ketebalan lapisan produktif (net pay)
 
 kekar = pm.datasets.load("joint_orientations")
-print(pm.orientation_stats(kekar["strike"], kekar["dip"]))   # arah rata-rata dan kerucut 95%
+print(pm.orientation_stats(kekar["strike"], kekar["dip"]))  # arah rata-rata dan kerucut 95%
 
 gempa = pm.datasets.load("earthquake_catalogue")
-print(pm.b_value(gempa["magnitude"], years=10))       # nilai b Gutenberg-Richter
+print(pm.b_value(gempa["magnitude"], years=10))  # nilai b Gutenberg-Richter
 ```
 
 ## Arti istilah penting

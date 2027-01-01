@@ -75,7 +75,15 @@ ves_s = np.geomspace(1, 300, 20)
 from plainmetrics import geophysics as _gp  # noqa: E402
 
 ves = pd.DataFrame({"ab2": ves_s, "rho": _gp._two_layer(ves_s, 50, 500, 8, "schlumberger")})
-res = pd.DataFrame({"v": [0.1, 0.2, 0.15, 0.3], "i": [0.5, 0.5, 0.5, 0.5], "a": [10, 20, 30, 40], "n": [1, 2, 3, 1], "mn": [2, 2, 2, 2]})
+res = pd.DataFrame(
+    {
+        "v": [0.1, 0.2, 0.15, 0.3],
+        "i": [0.5, 0.5, 0.5, 0.5],
+        "a": [10, 20, 30, 40],
+        "n": [1, 2, 3, 1],
+        "mn": [2, 2, 2, 2],
+    }
+)
 xs = np.arange(-500, 501, 10.0)
 prof = pd.DataFrame({"x": xs, "g": 80 / ((xs - 30) ** 2 + 80**2)})
 grid = pd.DataFrame({"x": rng.uniform(0, 100, 40), "y": rng.uniform(0, 100, 40)})

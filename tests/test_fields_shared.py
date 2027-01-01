@@ -568,3 +568,18 @@ def test_fault_tree():
 def test_theis_well_function_table():
     # Standard W(u) table values (Kruseman & de Ridder, 1994, Annex 3.1).
     np.testing.assert_allclose(special.exp1([0.01, 0.1, 1.0]), [4.0379, 1.8229, 0.2194], atol=1e-4)
+
+
+def test_leave_one_out_shortcut_equals_refitting():
+    d = csv("ore_grades")
+    xs, ys, zs = gs._xyz(d, "grade", "x", "y")
+    vm = gs._model_of(None, xs, ys, zs)
+    for method in ("ordinary", "universal"):
+        fast = gs._loo_fast(xs, ys, zs, vm, method)
+        for i in (0, 57, 149):
+            keep = np.arange(zs.size) != i
+            p, v = gs._krige_core(
+                xs[keep], ys[keep], zs[keep], xs[i : i + 1], ys[i : i + 1], vm, method, None, None
+            )
+            assert fast["predicted"].iloc[i] == pytest.approx(p[0], abs=1e-10)
+            assert fast["variance"].iloc[i] == pytest.approx(v[0], abs=1e-10)

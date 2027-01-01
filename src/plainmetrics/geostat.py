@@ -729,6 +729,9 @@ def _loo(
     power: float,
     method: str,
 ) -> pd.DataFrame:
+    if how == "kriging" and method != "simple":
+        assert vm is not None  # noqa: S101
+        return _loo_fast(xs, ys, zs, vm, method)
     rows = []
     for i in range(zs.size):
         m = np.ones(zs.size, bool)
@@ -744,6 +747,38 @@ def _loo(
             {"x": xs[i], "y": ys[i], "observed": zs[i], "predicted": p, "variance": v, "residual": zs[i] - p}
         )
     out = pd.DataFrame(rows)
+    out["zscore"] = out["residual"] / np.sqrt(out["variance"])
+    return out
+
+
+def _loo_fast(
+    xs: np.ndarray, ys: np.ndarray, zs: np.ndarray, vm: VariogramModel, method: str
+) -> pd.DataFrame:
+    """Leave-one-out kriging from one inverse of the full system (Dubrule, 1983).
+
+    With A the kriging matrix (covariances and drift) and B = A^-1, the error at point i is
+    (B [z; 0])_i / B_ii and its kriging variance 1 / B_ii: the same numbers as refitting n times.
+    """
+    n = zs.size
+    f = _drift(xs, ys, method)
+    p = f.shape[1]
+    a = np.zeros((n + p, n + p))
+    a[:n, :n] = vm.covariance(_dist(xs, ys, xs, ys))
+    a[:n, n:] = f
+    a[n:, :n] = f.T
+    try:
+        inv = np.linalg.inv(a)
+    except np.linalg.LinAlgError as exc:
+        raise problem(
+            "The kriging equations could not be solved; two points may share the same place. Average them first.",
+            "Persamaan kriging tidak dapat diselesaikan; mungkin ada dua titik di tempat yang sama. Rata-ratakan dulu.",
+        ) from exc
+    d = np.diag(inv)[:n]
+    resid = (inv[:n, :n] @ zs) / d
+    var = np.maximum(1 / d, 0.0)
+    out = pd.DataFrame(
+        {"x": xs, "y": ys, "observed": zs, "predicted": zs - resid, "variance": var, "residual": resid}
+    )
     out["zscore"] = out["residual"] / np.sqrt(out["variance"])
     return out
 

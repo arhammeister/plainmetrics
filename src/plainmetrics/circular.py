@@ -206,7 +206,7 @@ def circular_stats(
         pax.set_theta_direction(-1)
         edges = np.linspace(0, 2 * np.pi, int(bins) + 1)
         petals = np.concatenate([raw, raw + np.pi]) if axial else raw
-        counts, _ = np.histogram(np.mod(petals, 2 * np.pi), bins=edges)
+        counts = np.histogram(np.mod(petals, 2 * np.pi), bins=edges)[0]
         pax.bar(edges[:-1], np.sqrt(counts), width=edges[1] - edges[0], align="edge", edgecolor="k")
         pax.set_title("Rose diagram (petal radius ~ sqrt(count))")
         plt.sca(pax)
